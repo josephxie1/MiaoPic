@@ -920,7 +920,7 @@ private slots:
             ctrl.initialize(nullptr, nullptr, cfgDir.path());
             QCOMPARE(ctrl.appVersion(), QStringLiteral("1.1.0"));
             QCOMPARE(ctrl.ffiVersion(), QStringLiteral("1.1.0"));
-            QCOMPARE(ctrl.repoUrl(), QStringLiteral("https://github.com/LLLEIHH/MiaoPic"));
+            QCOMPARE(ctrl.repoUrl(), QStringLiteral("https://github.com/josephxie1/MiaoPic"));
             QVERIFY(ctrl.licenseName().contains(QStringLiteral("GPL-3.0")));
             QVERIFY(ctrl.autoCheckEnabled());
             QCOMPARE(ctrl.updateSource(), QStringLiteral("auto"));

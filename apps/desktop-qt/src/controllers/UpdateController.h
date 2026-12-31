@@ -98,9 +98,9 @@ public:
     [[nodiscard]] QString ffiVersion() const;
     [[nodiscard]] QString qtVersion() const;
     [[nodiscard]] QString platformSummary() const;
-    [[nodiscard]] QString repoUrl() const { return QStringLiteral("https://github.com/LLLEIHH/MiaoPic"); }
+    [[nodiscard]] QString repoUrl() const { return QStringLiteral("https://github.com/josephxie1/MiaoPic"); }
     [[nodiscard]] QString releasesUrl() const { return QStringLiteral("https://github.com/josephxie1/MiaoPic/releases"); }
-    [[nodiscard]] QString issuesUrl() const { return QStringLiteral("https://github.com/LLLEIHH/MiaoPic/issues"); }
+    [[nodiscard]] QString issuesUrl() const { return QStringLiteral("https://github.com/josephxie1/MiaoPic/issues"); }
     [[nodiscard]] QString licenseName() const { return QStringLiteral("GNU General Public License v3.0 (GPL-3.0)"); }
     [[nodiscard]] QString licenseUrl() const { return QStringLiteral("https://github.com/LLLEIHH/MiaoPic/blob/main/LICENSE"); }
 
