@@ -1567,7 +1567,7 @@ dependencies = [
 
 [[package]]
 name = "miaopic-ai"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "base64",
  "blake3",
@@ -1584,7 +1584,7 @@ dependencies = [
 
 [[package]]
 name = "miaopic-ai-worker"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "base64",
  "fast_image_resize",
@@ -1596,18 +1596,18 @@ dependencies = [
 
 [[package]]
 name = "miaopic-codec-abi"
-version = "1.0.2"
+version = "1.1.0"
 
 [[package]]
 name = "miaopic-codec-reference"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "miaopic-codec-abi",
 ]
 
 [[package]]
 name = "miaopic-core"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "avif-decode",
  "blake3",
@@ -1651,7 +1651,7 @@ dependencies = [
 
 [[package]]
 name = "miaopic-ffi"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "cbindgen",
  "miaopic-ai",
@@ -1666,7 +1666,7 @@ dependencies = [
 
 [[package]]
 name = "miaopic-installer"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -1678,7 +1678,7 @@ dependencies = [
 
 [[package]]
 name = "miaopic-mcp"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "base64",
  "miaopic-ai",
@@ -1692,7 +1692,7 @@ dependencies = [
 
 [[package]]
 name = "miaopic-plugin-library-converter"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "miaopic-plugin-sdk",
  "serde",
@@ -1701,7 +1701,7 @@ dependencies = [
 
 [[package]]
 name = "miaopic-plugin-sdk"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",

@@ -1,6 +1,6 @@
 [package]
 name = "miaopic-codec-abi"
-version = "1.0.2"
+version = "1.1.0"
 description = "MiaoPic L3 宿主内存托管动态编解码插件稳定 C ABI 定义（零重型依赖）"
 license = "GPL-3.0-or-later"
 edition = "2021"

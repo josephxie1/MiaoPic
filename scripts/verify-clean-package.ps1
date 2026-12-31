@@ -8,7 +8,7 @@
        - 验证 Qt 6 Quick + QML（含 QtQuick.Shapes / Qt6Svg）+ RHI 正常加载（依赖隔离 qt.conf，不接触宿主机 Qt SDK）
        - 验证 Rust miaopic_ffi.dll 异步引擎正常心跳
        - 验证内置更纱黑体 UI 简体中文（Sarasa UI SC）自安装目录 assets/fonts/Sarasa UI/ 加载成功
-    4. 校验 HKCU Uninstall 注册表项字段完整（DisplayVersion=1.0.2）。
+    4. 校验 HKCU Uninstall 注册表项字段完整（DisplayVersion=1.1.0）。
     5. 运行 Uninstall MiaoPic.exe --silent-uninstall 卸载并验证注册表项与安装目录零残留。
 #>
 [CmdletBinding()]
@@ -118,7 +118,7 @@ try {
             throw "未写入 HKCU 卸载注册表项：$regPath"
         }
         $regProps = Get-ItemProperty -Path $regPath
-        if ($regProps.DisplayName -ne "MiaoPic" -or $regProps.DisplayVersion -ne "1.0.2") {
+        if ($regProps.DisplayName -ne "MiaoPic" -or $regProps.DisplayVersion -ne "1.1.0") {
             throw "卸载注册表信息异常：DisplayName=$($regProps.DisplayName), DisplayVersion=$($regProps.DisplayVersion)"
         }
         if ($regProps.InstallLocation -ne $installDir) {

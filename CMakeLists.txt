@@ -7,7 +7,7 @@ endif()
 # 这里与 Qt 6.8 官方预编译包一致（macOS 12）。必须在 project() 之前设定才生效，其他平台忽略此变量。
 set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "macOS 最低支持版本")
 
-project(MiaoPic VERSION 1.0.2 LANGUAGES CXX)
+project(MiaoPic VERSION 1.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

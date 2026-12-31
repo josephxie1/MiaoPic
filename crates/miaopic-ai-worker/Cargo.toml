@@ -1,6 +1,6 @@
 [package]
 name = "miaopic-ai-worker"
-version = "1.0.2"
+version = "1.1.0"
 description = "MiaoPic 独立本地多模态推理 Sidecar（空闲自动退出 100% 归还显存，支持 ONNX Runtime DirectML/CPU 动态加载与离线视觉回退）"
 license = "GPL-3.0"
 edition = "2021"

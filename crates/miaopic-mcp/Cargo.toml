@@ -1,6 +1,6 @@
 [package]
 name = "miaopic-mcp"
-version = "1.0.2"
+version = "1.1.0"
 description = "MiaoPic 混合形态 MCP Server（桌面内嵌 Streamable HTTP + 独立 stdio 自动代理/离线桥接器）"
 license = "GPL-3.0"
 edition = "2021"

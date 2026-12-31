@@ -8,7 +8,7 @@
 
 Rust 核心引擎 · Qt 6 GPU 渲染 · 全格式色彩管理 · 无限画布白板 · 本地 AI & MCP 生态
 
-[![Version](https://img.shields.io/badge/version-v1.0.2-111111?style=flat-square)](https://github.com/LLLEIHH/MiaoPic/releases)
+[![Version](https://img.shields.io/badge/version-v1.1.0-111111?style=flat-square)](https://github.com/josephxie1/MiaoPic/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6?style=flat-square)](https://github.com/LLLEIHH/MiaoPic/releases)
 [![Stack](https://img.shields.io/badge/built%20with-Rust%20%2B%20Qt%206-E46F2A?style=flat-square)](#架构与源码构建)
 [![License](https://img.shields.io/badge/license-GPL--3.0-2EA043?style=flat-square)](LICENSE)

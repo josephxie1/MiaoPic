@@ -1,6 +1,6 @@
 [package]
 name = "miaopic-core"
-version = "1.0.2"
+version = "1.1.0"
 description = "MiaoPic 纯 Rust 核心引擎：数据库、媒体管线、色彩、检索、排版、白板、监听、同步（架构无关）"
 license = "GPL-3.0"
 edition = "2021"
