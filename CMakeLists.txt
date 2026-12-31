@@ -3,6 +3,10 @@ if(POLICY CMP0141)
     cmake_policy(SET CMP0141 NEW)
 endif()
 
+# macOS 最低支持版本。不显式指定时 CMake 取构建机的系统版本，编出来的 App 只能在同版本及以上运行；
+# 这里与 Qt 6.8 官方预编译包一致（macOS 12）。必须在 project() 之前设定才生效，其他平台忽略此变量。
+set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "macOS 最低支持版本")
+
 project(MiaoPic VERSION 1.0.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -71,11 +75,18 @@ if(EXISTS "${_local_cargo_vendor}" AND NOT DEFINED ENV{MIAOPIC_NO_VENDOR})
     )
 endif()
 
+# 非 Windows 平台没有独立的导入库（implib 与动态库是同一个文件），
+# 同一路径在 BYPRODUCTS 里出现两次会被 Ninja 判为「重复输出」而拒绝生成，先去重。
+set(_miaopic_ffi_byproducts
+    "${MIAOPIC_FFI_DLL}" "${MIAOPIC_FFI_IMPLIB}" "${MIAOPIC_FFI_HEADER}" "${MIAOPIC_MCP_BRIDGE}" "${MIAOPIC_AI_WORKER}"
+)
+list(REMOVE_DUPLICATES _miaopic_ffi_byproducts)
+
 if(NOT MIAOPIC_SKIP_CARGO_BUILD)
     add_custom_target(miaopic_ffi_build ALL
         COMMAND "${CARGO_EXECUTABLE}" build -p miaopic-ffi -p miaopic-mcp -p miaopic-ai-worker ${MIAOPIC_CARGO_PROFILE_ARGS} ${MIAOPIC_CARGO_EXTRA_ARGS}
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        BYPRODUCTS "${MIAOPIC_FFI_DLL}" "${MIAOPIC_FFI_IMPLIB}" "${MIAOPIC_FFI_HEADER}" "${MIAOPIC_MCP_BRIDGE}" "${MIAOPIC_AI_WORKER}"
+        BYPRODUCTS ${_miaopic_ffi_byproducts}
         COMMENT "Building Rust FFI library, MCP bridge & local AI worker (${_miaopic_rust_profile_label})"
         COMMAND_EXPAND_LISTS
         USES_TERMINAL

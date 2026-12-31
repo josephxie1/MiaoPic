@@ -3,6 +3,32 @@ if(MIAOPIC_BUILD_TESTS)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
 endif()
 
+# Qt 6.8.x 的 FindWrapOpenGL.cmake 在 macOS 上无条件把 AGL.framework 加进 WrapOpenGL 的链接库：
+# find_library 能在运行系统的 /System/Library/Frameworks 下找到 AGL 的空壳目录，
+# 但新版 macOS SDK 已彻底移除 AGL，链接器按 SDK 找不到，报 `ld: framework 'AGL' not found`。
+# 以「链接用的 SDK 里有没有 AGL」为准：没有就把这一项摘掉（本工程在 macOS 上走 Metal，不依赖 AGL）。
+if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
+    set(_miaopic_macos_sdk "${CMAKE_OSX_SYSROOT}")
+    if(NOT IS_DIRECTORY "${_miaopic_macos_sdk}")
+        # CMake 4 起 CMAKE_OSX_SYSROOT 默认为空（或只是 SDK 名），向 xcrun 问编译器实际使用的 SDK 路径。
+        execute_process(
+            COMMAND xcrun --show-sdk-path
+            OUTPUT_VARIABLE _miaopic_macos_sdk
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET
+        )
+    endif()
+    if(IS_DIRECTORY "${_miaopic_macos_sdk}"
+       AND NOT EXISTS "${_miaopic_macos_sdk}/System/Library/Frameworks/AGL.framework")
+        get_target_property(_miaopic_wrap_gl_libs WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+        if(_miaopic_wrap_gl_libs)
+            list(FILTER _miaopic_wrap_gl_libs EXCLUDE REGEX "(^-framework AGL$|/AGL\\.framework$)")
+            set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES
+                INTERFACE_LINK_LIBRARIES "${_miaopic_wrap_gl_libs}")
+        endif()
+    endif()
+endif()
+
 qt_standard_project_setup(REQUIRES 6.8)
 
 # 统一在构建期将 Rust FFI 动态库与伴生工具同步到输出目录一次，
@@ -479,6 +505,50 @@ endif()
 set_target_properties(MiaoPic PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
+
+# ---- macOS：主程序做成 MiaoPic.app ----
+# 非 Windows 平台可执行文件没有后缀，裸文件 `MiaoPic` 会与上面 QML 模块的输出目录
+# `${CMAKE_CURRENT_BINARY_DIR}/MiaoPic` 同名，链接器写不进去（ld: Is a directory）。
+# 做成 .app 后产物落在 MiaoPic.app/Contents/MacOS/MiaoPic，既消除冲突，也是出安装包的前提。
+if(APPLE)
+    set(MIAOPIC_MACOS_BUNDLE_ID "io.github.llleihh.miaopic" CACHE STRING
+        "macOS 应用标识（CFBundleIdentifier），签名与公证前按发行主体确认")
+    # 应用图标。Assets.car 是 Icon Composer 分层图标：macOS 26 起由系统实时渲染玻璃高光、
+    # 层间投影和深色外观；MiaoPic.icns 留给不认分层图标的旧系统。
+    # 两者由 scripts/make-macos-icon.py 从 assets/icons/MiaoPic.icon 编译后入库，构建期只拷贝，
+    # 因此日常构建不依赖完整的 Xcode。
+    set(MIAOPIC_MACOS_ICON_NAME "MiaoPic")
+    set(_miaopic_macos_resources
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/Assets.car"
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/${MIAOPIC_MACOS_ICON_NAME}.icns"
+    )
+    target_sources(MiaoPic PRIVATE ${_miaopic_macos_resources})
+    set_source_files_properties(${_miaopic_macos_resources} PROPERTIES
+        MACOSX_PACKAGE_LOCATION "Resources")
+
+    set_target_properties(MiaoPic PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/Info.plist.in"
+        MACOSX_BUNDLE_BUNDLE_NAME "MiaoPic"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "${MIAOPIC_MACOS_BUNDLE_ID}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_ICON_FILE "${MIAOPIC_MACOS_ICON_NAME}"
+        MACOSX_BUNDLE_COPYRIGHT "Copyright © MiaoPic Contributors. Licensed under GPL-3.0."
+    )
+
+    # 主程序按 applicationDirPath() 查找伴生可执行文件，在 .app 里即 Contents/MacOS，
+    # 所以 MCP 桥与本地 AI worker 要同步进包内，而不是留在构建目录。
+    add_custom_target(miaopic_stage_bundle_runtime ALL
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:MiaoPic>/MacOS"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${MIAOPIC_MCP_BRIDGE}"
+            "${MIAOPIC_AI_WORKER}"
+            "$<TARGET_BUNDLE_CONTENT_DIR:MiaoPic>/MacOS"
+        COMMENT "Staging miaopic-mcp and miaopic-ai-worker into MiaoPic.app/Contents/MacOS"
+    )
+    add_dependencies(miaopic_stage_bundle_runtime miaopic_ffi_build)
+endif()
 
 # 自动部署 Qt 运行时（发布态）或在开发态生成 qt.conf 指向本地 Qt SDK 插件/QML 路径
 if(WIN32)

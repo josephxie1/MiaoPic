@@ -38,9 +38,13 @@ int main(int argc, char* argv[]) {
 #endif
 
     const QIcon appIcon = miaopic::AppCoordinator::loadAppIcon();
+#ifndef Q_OS_MACOS
+    // macOS 的 Dock 图标取自 .app 包内的分层图标（Assets.car / .icns），由系统渲染玻璃质感与深色外观；
+    // 这里若再 setWindowIcon，Qt 会在运行期把 Dock 图标整个替换成这套压平的 PNG。
     if (!appIcon.isNull()) {
         app.setWindowIcon(appIcon);
     }
+#endif
 
     // 锁定 Basic 样式以支持全自定义 0 饱和度中性灰控件，杜绝原生样式告警
     QQuickStyle::setStyle(QStringLiteral("Basic"));
