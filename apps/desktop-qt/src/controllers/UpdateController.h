@@ -102,7 +102,7 @@ public:
     [[nodiscard]] QString releasesUrl() const { return QStringLiteral("https://github.com/josephxie1/MiaoPic/releases"); }
     [[nodiscard]] QString issuesUrl() const { return QStringLiteral("https://github.com/josephxie1/MiaoPic/issues"); }
     [[nodiscard]] QString licenseName() const { return QStringLiteral("GNU General Public License v3.0 (GPL-3.0)"); }
-    [[nodiscard]] QString licenseUrl() const { return QStringLiteral("https://github.com/LLLEIHH/MiaoPic/blob/main/LICENSE"); }
+    [[nodiscard]] QString licenseUrl() const { return QStringLiteral("https://github.com/josephxie1/MiaoPic/blob/main/LICENSE"); }
 
     [[nodiscard]] bool autoCheckEnabled() const noexcept { return m_autoCheckEnabled; }
     [[nodiscard]] QString updateSource() const { return m_updateSource; }

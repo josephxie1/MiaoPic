@@ -658,7 +658,7 @@ void UpdateController::openThirdPartyNotices() const {
         return;
     }
     QDesktopServices::openUrl(
-        QUrl(QStringLiteral("https://github.com/LLLEIHH/MiaoPic/blob/main/v3/THIRD_PARTY_NOTICES.md")));
+        QUrl(QStringLiteral("https://github.com/josephxie1/MiaoPic/blob/main/THIRD_PARTY_NOTICES.md")));
 }
 
 void UpdateController::copyDiagnostics() const {
