@@ -98,15 +98,20 @@ Item {
     FolderDialog {
         id: exportPicker
         property var pendingIds: []
-        title: "选择原图导出目录"
+        title: qsTr("选择原图导出目录")
         onAccepted: AssetContextController.exportAssetsToDir(exportPicker.pendingIds, selectedFolder.toString())
     }
 
     FileDialog {
         id: editorPicker
         property string pendingAssetId: ""
-        title: "选择外部应用"
-        nameFilters: ["应用程序 (*.exe)", "所有文件 (*)"]
+        title: qsTr("选择外部应用")
+        nameFilters: [
+            //: 文件选择框的类型筛选项。括号和里面的 *.exe 是给程序解析的通配符，翻译时必须原样保留（半角括号）
+            qsTr("应用程序 (*.exe)"),
+            //: 文件选择框的类型筛选项。括号和里面的 * 是给程序解析的通配符，翻译时必须原样保留（半角括号）
+            qsTr("所有文件 (*)")
+        ]
         onAccepted: {
             const p = AssetContextController.normalizePathOrUrl(selectedFile.toString())
             if (p.length > 0) {
@@ -125,7 +130,7 @@ Item {
         MContextMenuItem {
             visible: ctxRoot.isOffline; accent: true; enabled: ctxRoot.canWrite
             leadingIconName: "folder-open"
-            text: "重新定位根目录..."
+            text: qsTr("重新定位根目录...")
             onTriggered: ctxRoot.requestRelocateOffline()
         }
         MContextSeparator { visible: ctxRoot.isOffline }
@@ -133,17 +138,17 @@ Item {
         // ═══ 一、打开与外部流转区 ═══
         MContextMenuItem {
             leadingIconName: "eye"
-            text: "大图预览"; shortcutHint: "Space"; enabled: !ctxRoot.isOffline
+            text: qsTr("大图预览"); shortcutHint: "Space"; enabled: !ctxRoot.isOffline
             onTriggered: ctxRoot.requestOpenLightbox(ctxRoot.targetIndex >= 0 ? ctxRoot.targetIndex : 0)
         }
         MContextMenuItem {
             visible: ctxRoot.isMulti; enabled: !ctxRoot.isOffline
-            text: "对比图片 (" + Math.min(4, ctxRoot.selCount) + " 张)"
+            text: qsTr("对比图片 (%n 张)", "", Math.min(4, ctxRoot.selCount))
             onTriggered: ctxRoot.requestCompare(ctxRoot.targetAssetIds)
         }
         MContextMenuItem {
             visible: ctxRoot.isSingle; enabled: !ctxRoot.isOffline
-            text: "置顶悬浮预览"
+            text: qsTr("置顶悬浮预览")
             onTriggered: ctxRoot.requestPinnedPreview(ctxRoot.primaryId)
         }
         AssetOpenWithSubMenu {
@@ -154,7 +159,7 @@ Item {
         MContextMenuItem {
             visible: ctxRoot.isSingle; enabled: !ctxRoot.isOffline
             leadingIconName: "folder-open"
-            text: "在文件夹中显示"
+            text: qsTr("在文件夹中显示")
             onTriggered: TransferController.revealInExplorer(ctxRoot.primaryId)
         }
 
@@ -163,29 +168,29 @@ Item {
         // ═══ 二、剪贴板与白板流转区 ═══
         MContextMenuItem {
             leadingIconName: "copy"
-            text: "复制图片"; shortcutHint: "Ctrl+C"; enabled: !ctxRoot.isOffline
+            text: qsTr("复制图片"); shortcutHint: "Ctrl+C"; enabled: !ctxRoot.isOffline
             onTriggered: TransferController.copyBitmapToClipboard(ctxRoot.primaryId)
         }
         MContextMenu {
             id: copyOtherMenu
-            title: "复制其他"; autoFitWidth: true; implicitWidth: 196
+            title: qsTr("复制其他"); autoFitWidth: true; implicitWidth: 196
 
-            MContextMenuItem { leadingIconName: "copy"; text: "文件路径"; onTriggered: ctxRoot.copyAssetField("absPath", "文件路径") }
-            MContextMenuItem { text: "文件名"; onTriggered: ctxRoot.copyAssetField("fileName", "文件名") }
+            MContextMenuItem { leadingIconName: "copy"; text: qsTr("文件路径"); onTriggered: ctxRoot.copyAssetField("absPath", qsTr("文件路径")) }
+            MContextMenuItem { text: qsTr("文件名"); onTriggered: ctxRoot.copyAssetField("fileName", qsTr("文件名")) }
             MContextMenuItem {
                 visible: ctxRoot.isSingle
                 enabled: Boolean(ctxRoot.primaryMeta && ctxRoot.primaryMeta.sourceUrl && String(ctxRoot.primaryMeta.sourceUrl).length > 0)
-                text: "来源链接"
-                onTriggered: OrganizeController.copyTextToClipboard(String(ctxRoot.primaryMeta.sourceUrl), "来源链接")
+                text: qsTr("来源链接")
+                onTriggered: OrganizeController.copyTextToClipboard(String(ctxRoot.primaryMeta.sourceUrl), qsTr("来源链接"))
             }
             MContextMenuItem {
-                visible: ctxRoot.isSingle; text: "主色调 Hex"
+                visible: ctxRoot.isSingle; text: qsTr("主色调 Hex")
                 onTriggered: AssetContextController.copyPrimaryColorHex(ctxRoot.primaryId)
             }
         }
         MContextMenu {
             id: sendBoardMenu
-            title: "发送到白板"
+            title: qsTr("发送到白板")
             leadingIconName: "board"
             menuVisible: !ctxRoot.inTrashView
             enabled: ctxRoot.canWrite && !ctxRoot.inTrashView
@@ -207,7 +212,7 @@ Item {
             MContextSeparator { visible: ctxRoot.recentBoardList.length > 0 }
             MContextMenuItem {
                 leadingIconName: "plus"
-                text: "新建白板并发送..."
+                text: qsTr("新建白板并发送...")
                 onTriggered: ctxRoot.requestCreateBoardForAssets(ctxRoot.targetAssetIds)
             }
         }
@@ -223,7 +228,7 @@ Item {
         }
         MContextMenuItem {
             visible: !ctxRoot.inTrashView; enabled: ctxRoot.canWrite
-            leadingIconName: "tag"; text: "编辑标签"
+            leadingIconName: "tag"; text: qsTr("编辑标签")
             onTriggered: ctxRoot.requestEditTags(ctxRoot.targetAssetIds)
         }
         Item {
@@ -247,7 +252,7 @@ Item {
                     }
                 }
 
-                MText { text: "评分"; color: ctxRoot.canWrite ? Theme.textBody : Theme.textMuted; fontSize: Theme.fontSizeSm }
+                MText { text: qsTr("评分"); color: ctxRoot.canWrite ? Theme.textBody : Theme.textMuted; fontSize: Theme.fontSizeSm }
                 Item { Layout.fillWidth: true }
                 MStarRatingRow {
                     rating: ctxRoot.currentRating
@@ -268,7 +273,7 @@ Item {
         MContextMenuItem {
             visible: !ctxRoot.inTrashView; enabled: ctxRoot.canWrite && !ctxRoot.isOffline
             leadingIconName: "edit"
-            text: ctxRoot.isMulti ? "批量重命名…" : "重命名…"; shortcutHint: "F2"
+            text: ctxRoot.isMulti ? qsTr("批量重命名…") : qsTr("重命名…"); shortcutHint: "F2"
             onTriggered: ctxRoot.requestRename(ctxRoot.targetAssetIds)
         }
 
@@ -278,35 +283,35 @@ Item {
         MContextMenuItem {
             visible: ctxRoot.isSingle && !ctxRoot.inTrashView; enabled: !ctxRoot.isOffline
             leadingIconName: "image-search"
-            text: "查找相似图"
+            text: qsTr("查找相似图")
             onTriggered: AssetContextController.findSimilarImages(ctxRoot.primaryId)
         }
         MContextMenuItem {
             visible: ctxRoot.isSingle && !ctxRoot.inTrashView; enabled: !ctxRoot.isOffline
             leadingIconName: "pinterest"
-            text: "Pinterest 搜索相似图"
+            text: qsTr("Pinterest 搜索相似图")
             onTriggered: AssetContextController.searchOnPinterest(ctxRoot.primaryId)
         }
         MContextMenuItem {
             visible: ctxRoot.isSingle && !ctxRoot.inTrashView
-            text: "搜索相近色调"
+            text: qsTr("搜索相近色调")
             onTriggered: AssetContextController.searchSimilarColor(ctxRoot.primaryId)
         }
         MContextMenu {
             id: moreOpsMenu
-            title: "更多操作"; leadingIconName: "more-horizontal"; menuVisible: !ctxRoot.inTrashView; autoFitWidth: true; implicitWidth: 206
+            title: qsTr("更多操作"); leadingIconName: "more-horizontal"; menuVisible: !ctxRoot.inTrashView; autoFitWidth: true; implicitWidth: 206
 
             MContextMenuItem {
-                enabled: ctxRoot.canWrite && !ctxRoot.isOffline; leadingIconName: "refresh"; text: "刷新缩略图与信息"
+                enabled: ctxRoot.canWrite && !ctxRoot.isOffline; leadingIconName: "refresh"; text: qsTr("刷新缩略图与信息")
                 onTriggered: AssetContextController.refreshThumbnails(ctxRoot.targetAssetIds)
             }
             MContextMenuItem {
                 enabled: ctxRoot.canWrite && !ctxRoot.isOffline && !AiMcpController.aiMetaRescanning
-                leadingIconName: "smart"; text: "解析 EXIF / AI 参数"
+                leadingIconName: "smart"; text: qsTr("解析 EXIF / AI 参数")
                 onTriggered: AiMcpController.rescanAiMetadata(ctxRoot.targetAssetIds)
             }
             MContextMenuItem {
-                visible: ctxRoot.isSingle; leadingIconName: "board"; text: "查看引用的白板"
+                visible: ctxRoot.isSingle; leadingIconName: "board"; text: qsTr("查看引用的白板")
                 onTriggered: ctxRoot.requestBoardRefs(ctxRoot.primaryId)
             }
         }
@@ -318,7 +323,7 @@ Item {
         PluginDirectItem { slotIndex: 2 }
         MContextMenu {
             id: pluginSubMenu
-            title: "插件动作 (" + ctxRoot.pluginActions.length + ")"
+            title: qsTr("插件动作 (%1)").arg(String(ctxRoot.pluginActions.length))
             leadingIconName: "zap"
             menuVisible: ctxRoot.collapsePlugins && !ctxRoot.inTrashView
             enabled: !PluginController.running && !ctxRoot.isOffline
@@ -344,44 +349,44 @@ Item {
         // ═══ 六、格式转换、导出与安全删除区（强制视觉置底） ═══
         MContextMenu {
             id: convertFormatMenu
-            title: "转换格式"; leadingIconName: "swap"; reserveLeadingIconSpace: false; menuVisible: !ctxRoot.inTrashView; enabled: !ctxRoot.isOffline
+            title: qsTr("转换格式"); leadingIconName: "swap"; reserveLeadingIconSpace: false; menuVisible: !ctxRoot.inTrashView; enabled: !ctxRoot.isOffline
             autoFitWidth: true; implicitWidth: 204
 
-            FormatMenuItem { text: "WebP"; shortcutHint: "高压缩"; fmt: "webp" }
-            FormatMenuItem { text: "JPEG (.jpg)"; shortcutHint: "通用"; fmt: "jpg" }
-            FormatMenuItem { text: "PNG"; shortcutHint: "无损"; fmt: "png" }
-            FormatMenuItem { text: "BMP"; shortcutHint: "位图"; fmt: "bmp" }
-            FormatMenuItem { text: "TIFF"; shortcutHint: "归档"; fmt: "tiff" }
-            FormatMenuItem { text: "GIF"; shortcutHint: "256色"; fmt: "gif" }
+            FormatMenuItem { text: "WebP"; /*: 「转换格式」子菜单里 WebP 一项右侧的特点说明：压缩率高 */ shortcutHint: qsTr("高压缩"); fmt: "webp" }
+            FormatMenuItem { text: "JPEG (.jpg)"; /*: 「转换格式」子菜单里 JPEG 一项右侧的特点说明：通用、兼容性好 */ shortcutHint: qsTr("通用"); fmt: "jpg" }
+            FormatMenuItem { text: "PNG"; /*: 「转换格式」子菜单里 PNG 一项右侧的特点说明：无损压缩 */ shortcutHint: qsTr("无损"); fmt: "png" }
+            FormatMenuItem { text: "BMP"; /*: 「转换格式」子菜单里 BMP 一项右侧的特点说明：未压缩的位图 */ shortcutHint: qsTr("位图"); fmt: "bmp" }
+            FormatMenuItem { text: "TIFF"; /*: 「转换格式」子菜单里 TIFF 一项右侧的特点说明：适合存档保存 */ shortcutHint: qsTr("归档"); fmt: "tiff" }
+            FormatMenuItem { text: "GIF"; /*: 「转换格式」子菜单里 GIF 一项右侧的特点说明：最多 256 种颜色 */ shortcutHint: qsTr("256色"); fmt: "gif" }
             MContextSeparator {}
-            FormatMenuItem { text: "AVIF"; shortcutHint: "扩展"; fmt: "avif" }
-            FormatMenuItem { text: "ICO 图标"; shortcutHint: "扩展"; fmt: "ico" }
+            FormatMenuItem { text: "AVIF"; /*: 「转换格式」子菜单里 AVIF、ICO 右侧的说明：属于常用格式之外的扩展格式 */ shortcutHint: qsTr("扩展"); fmt: "avif" }
+            FormatMenuItem { text: qsTr("ICO 图标"); shortcutHint: qsTr("扩展"); fmt: "ico" }
         }
         MContextMenuItem {
             leadingIconName: "export"
-            text: "导出图片…"; shortcutHint: "Ctrl+E"; enabled: !ctxRoot.isOffline
+            text: qsTr("导出图片…"); shortcutHint: "Ctrl+E"; enabled: !ctxRoot.isOffline
             onTriggered: ctxRoot.openExportPicker(ctxRoot.targetAssetIds)
         }
         MContextSeparator {}
         MContextMenuItem {
-            visible: ctxRoot.inTrashView; enabled: ctxRoot.canWrite; leadingIconName: "undo"; text: "恢复到素材库"
+            visible: ctxRoot.inTrashView; enabled: ctxRoot.canWrite; leadingIconName: "undo"; text: qsTr("恢复到素材库")
             onTriggered: { OrganizeController.removeAssets(ctxRoot.targetAssetIds, "restore"); ctxRoot.requestClearSelection() }
         }
         MContextMenuItem {
             visible: !ctxRoot.inTrashView; enabled: ctxRoot.canWrite
             leadingIconName: "trash"
-            text: "移入回收站"; shortcutHint: "Del"
+            text: qsTr("移入回收站"); shortcutHint: "Del"
             onTriggered: { ctxRoot.triggerRemove("trash"); if (!ctxRoot.isIndexedMode) ctxRoot.requestClearSelection() }
         }
         MContextMenuItem {
             visible: !ctxRoot.inTrashView && ctxRoot.isLocalIndexedOnly; enabled: ctxRoot.canWrite
-            text: "仅从图库移除索引"
+            text: qsTr("仅从图库移除索引")
             onTriggered: { ctxRoot.triggerRemove("index_only"); ctxRoot.requestClearSelection() }
         }
         MContextMenuItem {
             danger: true; enabled: ctxRoot.canWrite && !ctxRoot.isOffline
             leadingIconName: ctxRoot.inTrashView ? "trash" : ""
-            text: ctxRoot.isNasShared ? "移入系统回收站 / NAS 隔离区" : "移入系统回收站"; shortcutHint: "Shift+Del"
+            text: ctxRoot.isNasShared ? qsTr("移入系统回收站 / NAS 隔离区") : qsTr("移入系统回收站"); shortcutHint: "Shift+Del"
             onTriggered: {
                 if (ctxRoot.isIndexedMode) ctxRoot.triggerRemove("system_trash")
                 else ctxRoot.requestSystemTrashConfirm(ctxRoot.targetAssetIds)

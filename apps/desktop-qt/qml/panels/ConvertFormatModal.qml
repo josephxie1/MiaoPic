@@ -36,14 +36,14 @@ MModal {
     readonly property bool supportsCmyk: ["jpg", "tiff"].indexOf(targetFormat) >= 0
     readonly property bool isWebp: targetFormat === "webp"
     readonly property string targetFileExt: targetFormat === "ultrahdr" ? "jpg" : targetFormat
-    readonly property var formatNames: ({ webp: "WebP", jpg: "JPEG (.jpg)", ultrahdr: "UltraHDR JPEG", png: "PNG", bmp: "BMP", tiff: "TIFF", gif: "GIF", avif: "AVIF", ico: "ICO 图标" })
+    readonly property var formatNames: ({ webp: "WebP", jpg: "JPEG (.jpg)", ultrahdr: "UltraHDR JPEG", png: "PNG", bmp: "BMP", tiff: "TIFF", gif: "GIF", avif: "AVIF", ico: qsTr("ICO 图标") })
     readonly property var losslessHints: ({
-        png: "无损格式，保留透明通道。",
-        tiff: "无损格式，适合印刷与归档。",
-        bmp: "无压缩位图，透明区域填充为白色。"
+        png: qsTr("无损格式，保留透明通道。"),
+        tiff: qsTr("无损格式，适合印刷与归档。"),
+        bmp: qsTr("无压缩位图，透明区域填充为白色。")
     })
 
-    title: cvtModal.confirmStep ? "确认覆盖原图" : ("转换格式 · " + formatDisplayName(cvtModal.targetFormat))
+    title: cvtModal.confirmStep ? qsTr("确认覆盖原图") : qsTr("转换格式 · %1").arg(String(formatDisplayName(cvtModal.targetFormat)))
     dialogWidth: 536
 
     function formatDisplayName(fmt: string): string { return cvtModal.formatNames[fmt] || fmt.toUpperCase() }
@@ -142,7 +142,7 @@ MModal {
             const m = LibraryController.assetById(String(cvtModal.assetIds[i]))
             if (m && m.fileName) lines.push("• " + String(m.fileName) + "  (" + (m.ext ? String(m.ext).toUpperCase() : "") + " → " + fmtUpper + ")")
         }
-        if (cvtModal.assetCount > limit) lines.push("• … 以及其余 " + (cvtModal.assetCount - limit) + " 张图片")
+        if (cvtModal.assetCount > limit) lines.push(qsTr("• … 以及其余 %n 张图片", "", cvtModal.assetCount - limit))
         return lines
     }
 
@@ -176,10 +176,11 @@ MModal {
 
     FileDialog {
         id: saveFilePicker
-        title: "另存为图片文件"
+        title: qsTr("另存为图片文件")
         fileMode: FileDialog.SaveFile
         defaultSuffix: cvtModal.targetFileExt
-        nameFilters: [cvtModal.formatDisplayName(cvtModal.targetFormat) + " (*." + cvtModal.targetFileExt + ")", "所有文件 (*)"]
+        //: 文件对话框的类型过滤器；括号里的 (*) 是通配符，译文必须原样保留
+        nameFilters: [cvtModal.formatDisplayName(cvtModal.targetFormat) + " (*." + cvtModal.targetFileExt + ")", qsTr("所有文件 (*)")]
         onAccepted: {
             const p = AssetContextController.normalizePathOrUrl(selectedFile.toString())
             if (p.length > 0) { cvtModal.splitPickedFilePath(p); cvtModal.finishPickedPath() }
@@ -189,7 +190,7 @@ MModal {
 
     FolderDialog {
         id: saveFolderPicker
-        title: "选择另存为目标文件夹"
+        title: qsTr("选择另存为目标文件夹")
         onAccepted: {
             const p = AssetContextController.normalizePathOrUrl(selectedFolder.toString())
             if (p.length > 0) { cvtModal.saveAsDir = p; cvtModal.finishPickedPath() }
@@ -205,10 +206,12 @@ MModal {
 
         RowLayout {
             Layout.fillWidth: true; spacing: 6
-            MPill { label: "共 " + cvtModal.assetCount + " 张"; active: true }
-            MPill { visible: cvtModal.hdrAssetCount > 0; label: "含 " + cvtModal.hdrAssetCount + " 张 HDR"; active: true }
+            //: 待转换图片的总张数
+            MPill { label: qsTr("共 %n 张", "", cvtModal.assetCount); active: true }
+            MPill { visible: cvtModal.hdrAssetCount > 0; /*: 待转换图片里 HDR 图片的张数 */ label: qsTr("含 %n 张 HDR", "", cvtModal.hdrAssetCount); active: true }
             Item { Layout.fillWidth: true }
-            MText { text: "目标：" + cvtModal.formatDisplayName(cvtModal.targetFormat); color: Theme.textSecondary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
+            //: 转换格式弹窗里的提示，%1 是目标图片格式名（如 WebP）
+            MText { text: qsTr("目标：%1").arg(String(cvtModal.formatDisplayName(cvtModal.targetFormat))); color: Theme.textSecondary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
         }
 
         // 1. 质量控制区
@@ -218,8 +221,8 @@ MModal {
             GlassSliderRow {
                 visible: cvtModal.supportsQuality
                 Layout.fillWidth: true
-                label: "编码质量"
-                valueText: (cvtModal.isWebp && cvtModal.lossless) ? "无损" : (cvtModal.quality + "%")
+                label: qsTr("编码质量")
+                valueText: (cvtModal.isWebp && cvtModal.lossless) ? qsTr("无损") : (cvtModal.quality + "%")
                 minValue: 1; maxValue: 100; stepSize: 1; value: cvtModal.quality
                 showSteppers: true; writable: !(cvtModal.isWebp && cvtModal.lossless)
                 onValuePreviewed: (v) => cvtModal.quality = Math.round(v)
@@ -241,7 +244,7 @@ MModal {
                 MToggleSwitch {
                     visible: cvtModal.isWebp
                     compact: true
-                    label: "无损压缩"
+                    label: qsTr("无损压缩")
                     labelPosition: "left"
                     checked: cvtModal.lossless
                     onToggled: (next) => cvtModal.lossless = next
@@ -251,7 +254,7 @@ MModal {
             MText {
                 visible: !cvtModal.supportsQuality
                 Layout.fillWidth: true
-                text: cvtModal.losslessHints[cvtModal.targetFormat] || "GIF 自动转为 256 色输出。"
+                text: cvtModal.losslessHints[cvtModal.targetFormat] || qsTr("GIF 自动转为 256 色输出。")
                 color: Theme.textSecondary; fontSize: Theme.fontSizeXs; wrap: true
             }
         }
@@ -259,10 +262,10 @@ MModal {
         // 2. 长边限制与目标色域 / 隐私清洗
         RowLayout {
             Layout.fillWidth: true; spacing: 6
-            MText { text: "尺寸限制"; color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
+            MText { text: qsTr("尺寸限制"); color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
             Item { Layout.fillWidth: true }
             MOptionChipsRow {
-                model: [{ px: 0, label: "原尺寸" }, { px: 3840, label: "4K" }, { px: 2048, label: "2K" }, { px: 1920, label: "1920px" }, { px: 1024, label: "1024px" }]
+                model: [{ px: 0, label: qsTr("原尺寸") }, { px: 3840, label: "4K" }, { px: 2048, label: "2K" }, { px: 1920, label: "1920px" }, { px: 1024, label: "1024px" }]
                 currentValue: cvtModal.maxEdge
                 onSelected: (v) => cvtModal.maxEdge = Number(v)
             }
@@ -270,7 +273,7 @@ MModal {
 
         RowLayout {
             Layout.fillWidth: true; spacing: 6
-            MText { text: "导出色域"; color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
+            MText { text: qsTr("导出色域"); color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
             Item { Layout.fillWidth: true }
             MOptionChipsRow {
                 model: [
@@ -283,7 +286,7 @@ MModal {
             }
             MToggleSwitch {
                 compact: true
-                label: "移除元数据"
+                label: qsTr("移除元数据")
                 labelPosition: "left"
                 checked: cvtModal.stripMetadata
                 onToggled: (next) => cvtModal.stripMetadata = next
@@ -298,8 +301,8 @@ MModal {
 
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
-                MText { text: "HDR 转 SDR"; color: Theme.textPrimary; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis }
-                MButton { compact: true; variant: "ghost"; text: cvtModal.showHdrOptions ? "收起" : "更多选项"; onClicked: cvtModal.showHdrOptions = !cvtModal.showHdrOptions }
+                MText { text: qsTr("HDR 转 SDR"); color: Theme.textPrimary; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis }
+                MButton { compact: true; variant: "ghost"; /*: 按钮，把「HDR 转 SDR」下面展开的更多选项收起来 */ text: cvtModal.showHdrOptions ? qsTr("收起") : qsTr("更多选项"); onClicked: cvtModal.showHdrOptions = !cvtModal.showHdrOptions }
                 Item { Layout.fillWidth: true }
                 MToggleSwitch {
                     compact: true
@@ -314,17 +317,17 @@ MModal {
 
                 RowLayout {
                     Layout.fillWidth: true; spacing: 6
-                    MText { text: "映射方式"; color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
+                    MText { text: qsTr("映射方式"); color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
                     Item { Layout.fillWidth: true }
                     MOptionChipsRow {
-                        model: [{ id: "auto", label: "自动" }, { id: "agx", label: "AgX" }, { id: "bt2390", label: "BT.2390" }, { id: "aces", label: "ACES" }, { id: "reinhard", label: "Reinhard" }]
+                        model: [{ id: "auto", label: qsTr("自动") }, { id: "agx", label: "AgX" }, { id: "bt2390", label: "BT.2390" }, { id: "aces", label: "ACES" }, { id: "reinhard", label: "Reinhard" }]
                         currentValue: cvtModal.toneMap
                         onSelected: (v) => cvtModal.toneMap = String(v)
                     }
                 }
 
                 GlassSliderRow {
-                    Layout.fillWidth: true; label: "曝光补偿 (EV)"
+                    Layout.fillWidth: true; label: qsTr("曝光补偿 (EV)")
                     valueText: (cvtModal.exposureEv > 0 ? "+" : "") + cvtModal.exposureEv.toFixed(2) + " EV"
                     minValue: -3.0; maxValue: 3.0; stepSize: 0.25; value: cvtModal.exposureEv
                     onValuePreviewed: (v) => cvtModal.exposureEv = Math.round(v * 4) / 4
@@ -340,13 +343,13 @@ MModal {
 
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
-                MText { text: "保存方式"; color: Theme.textPrimary; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis }
+                MText { text: qsTr("保存方式"); color: Theme.textPrimary; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis }
                 Item { Layout.fillWidth: true }
                 MOptionChipsRow {
                     model: [
-                        { id: "same_dir", label: "保存到原图目录" },
-                        { id: "save_as", label: "另存为..." },
-                        { id: "overwrite", label: "覆盖原图", danger: true, enabled: cvtModal.canWrite }
+                        { id: "same_dir", label: qsTr("保存到原图目录") },
+                        { id: "save_as", label: qsTr("另存为...") },
+                        { id: "overwrite", label: qsTr("覆盖原图"), danger: true, enabled: cvtModal.canWrite }
                     ]
                     currentValue: cvtModal.saveMode
                     onSelected: (v) => {
@@ -360,7 +363,7 @@ MModal {
 
             MText {
                 visible: cvtModal.saveMode === "same_dir"; Layout.fillWidth: true
-                text: "保存在原图目录，同名时自动编号，不会覆盖原图。"
+                text: qsTr("保存在原图目录，同名时自动编号，不会覆盖原图。")
                 color: Theme.textMuted; fontSize: Theme.fontSizeXs; wrap: true
             }
 
@@ -376,23 +379,23 @@ MModal {
                         MText {
                             anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                             text: cvtModal.saveAsDir.length > 0 ? cvtModal.saveAsDir
-                                : (cvtModal.isSingle ? "未选择保存位置..." : "未选择目标文件夹...")
+                                : (cvtModal.isSingle ? qsTr("未选择保存位置...") : qsTr("未选择目标文件夹..."))
                             color: cvtModal.saveAsDir.length > 0 ? Theme.textPrimary : Theme.textMuted
                             fontSize: Theme.fontSizeXs; elideRight: true
                         }
                     }
-                    MButton { visible: cvtModal.isSingle; compact: true; text: "选文件..."; onClicked: cvtModal.openSaveAsPicker(false) }
-                    MButton { compact: true; text: cvtModal.isSingle ? "选目录..." : "选择目录..."; onClicked: cvtModal.openSaveFolderOnly() }
+                    MButton { visible: cvtModal.isSingle; compact: true; text: qsTr("选文件..."); onClicked: cvtModal.openSaveAsPicker(false) }
+                    MButton { compact: true; text: cvtModal.isSingle ? qsTr("选目录...") : qsTr("选择目录..."); onClicked: cvtModal.openSaveFolderOnly() }
                 }
 
                 RowLayout {
                     visible: cvtModal.isSingle; Layout.fillWidth: true; spacing: 6
-                    MText { text: "文件名"; color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
+                    MText { text: qsTr("文件名"); color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
                     MTextField {
                         id: customNameInput
                         bgColor: Theme.bgInputFocus
                         fontSize: Theme.fontSizeXs
-                        placeholder: cvtModal.originalStem.length > 0 ? ("默认：" + cvtModal.originalStem) : "留空保留原文件名"
+                        placeholder: cvtModal.originalStem.length > 0 ? qsTr("默认：%1").arg(String(cvtModal.originalStem)) : qsTr("留空保留原文件名")
                         onEdited: (txt) => cvtModal.customFileName = txt
                         Binding {
                             target: customNameInput
@@ -407,7 +410,7 @@ MModal {
 
                 MText {
                     visible: !cvtModal.isSingle; Layout.fillWidth: true
-                    text: "保留各自原文件名，同名时自动编号。"
+                    text: qsTr("保留各自原文件名，同名时自动编号。")
                     color: Theme.textMuted; fontSize: Theme.fontSizeXs; wrap: true
                 }
             }
@@ -415,7 +418,7 @@ MModal {
             MWarningCard {
                 visible: cvtModal.saveMode === "overwrite"
                 cardPadding: 6
-                bullets: [{ text: "覆盖原图将替换磁盘原文件，下一步需要再次确认。", danger: true }]
+                bullets: [{ text: qsTr("覆盖原图将替换磁盘原文件，下一步需要再次确认。"), danger: true }]
             }
         }
 
@@ -424,12 +427,12 @@ MModal {
         RowLayout {
             Layout.fillWidth: true; spacing: 8
             Item { Layout.fillWidth: true }
-            MButton { text: "取消"; variant: "ghost"; onClicked: cvtModal.open = false }
+            MButton { text: qsTr("取消"); variant: "ghost"; onClicked: cvtModal.open = false }
             MButton {
                 enabled: !AssetContextController.busy
                 variant: cvtModal.saveMode === "overwrite" ? "danger" : "primary"
-                text: cvtModal.saveMode === "overwrite" ? "下一步"
-                    : (cvtModal.saveMode === "save_as" && cvtModal.saveAsDir.length === 0 ? "选择路径并转换..." : "开始转换")
+                text: cvtModal.saveMode === "overwrite" ? qsTr("下一步")
+                    : (cvtModal.saveMode === "save_as" && cvtModal.saveAsDir.length === 0 ? qsTr("选择路径并转换...") : qsTr("开始转换"))
                 onClicked: cvtModal.handlePrimaryAction()
             }
         }
@@ -441,18 +444,17 @@ MModal {
         Layout.fillWidth: true; spacing: 12
 
         MWarningCard {
-            heading: "确认覆盖原图文件？"
-            bodyText: "将以 " + cvtModal.formatDisplayName(cvtModal.targetFormat)
-                + " 替换以下原图，旧文件会被删除且无法撤销。"
-            previewHeader: "将覆盖（共 " + cvtModal.assetCount + " 张）："
+            heading: qsTr("确认覆盖原图文件？")
+            bodyText: qsTr("将以 %1 替换以下原图，旧文件会被删除且无法撤销。").arg(String(cvtModal.formatDisplayName(cvtModal.targetFormat)))
+            previewHeader: qsTr("将覆盖（共 %n 张）：", "", cvtModal.assetCount)
             previewLines: cvtModal.confirmStep ? cvtModal.affectedPreviewLines() : []
         }
 
         RowLayout {
             Layout.fillWidth: true; spacing: 8
             Item { Layout.fillWidth: true }
-            MButton { text: "返回"; variant: "ghost"; onClicked: cvtModal.confirmStep = false }
-            MButton { enabled: !AssetContextController.busy; text: "确认覆盖"; variant: "danger"; onClicked: cvtModal.submitConversion(true) }
+            MButton { text: qsTr("返回"); variant: "ghost"; onClicked: cvtModal.confirmStep = false }
+            MButton { enabled: !AssetContextController.busy; text: qsTr("确认覆盖"); variant: "danger"; onClicked: cvtModal.submitConversion(true) }
         }
     }
 }

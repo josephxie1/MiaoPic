@@ -18,9 +18,11 @@ MGlassPopover {
     signal dragFinished()
 
     readonly property var weightPresets: [
-        { weight: 100, name: "极细" }, { weight: 200, name: "纤细" }, { weight: 300, name: "细体" },
-        { weight: 400, name: "常规" }, { weight: 500, name: "中等" }, { weight: 600, name: "半粗" },
-        { weight: 700, name: "粗体" }, { weight: 800, name: "特粗" }, { weight: 900, name: "黑体" }
+        { weight: 100, name: qsTr("极细") }, { weight: 200, name: qsTr("纤细") }, { weight: 300, name: qsTr("细体") },
+        { weight: 400, name: qsTr("常规") }, { weight: 500, name: qsTr("中等") }, { weight: 600, name: qsTr("半粗") },
+        { weight: 700, name: qsTr("粗体") }, { weight: 800, name: qsTr("特粗") },
+        //: 字重预设名（900，最粗的一档，对应 Black），不是「黑体」这种字体
+        { weight: 900, name: qsTr("黑体") }
     ]
 
     popoverWidth: 214
@@ -79,7 +81,7 @@ MGlassPopover {
         id: weightSlider
         objectName: "weightPopoverSlider"
         Layout.fillWidth: true
-        label: "滑动字重"
+        label: qsTr("滑动字重")
         valueText: String(popRoot.currentWeight)
         minValue: 100; maxValue: 900; stepSize: 10
         value: popRoot.currentWeight

@@ -369,19 +369,20 @@ Item {
             spacing: 6
 
             MButton {
-                text: "应用裁剪 (Enter)"
+                text: qsTr("应用裁剪 (Enter)")
                 compact: true
                 variant: "primary"
                 onClicked: cropRoot.applyCrop()
             }
             MButton {
-                text: "重置"
+                //: 裁剪叠层底部按钮，把裁剪框恢复为整张图
+                text: qsTr("重置")
                 compact: true
                 variant: "ghost"
                 onClicked: { cropRoot.cropX = 0; cropRoot.cropY = 0; cropRoot.cropW = 1; cropRoot.cropH = 1 }
             }
             MButton {
-                text: "取消 (Esc)"
+                text: qsTr("取消 (Esc)")
                 compact: true
                 variant: "ghost"
                 onClicked: cropRoot.cancelCrop()

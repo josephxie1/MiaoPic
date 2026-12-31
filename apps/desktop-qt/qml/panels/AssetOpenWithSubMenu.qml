@@ -9,7 +9,7 @@ MContextMenu {
     property string primaryId: ""
     signal requestPickEditor(string assetId)
 
-    title: "打开方式"
+    title: qsTr("打开方式")
     leadingIconName: "external"
     autoFitWidth: true
     implicitWidth: 224
@@ -32,16 +32,16 @@ MContextMenu {
 
     MContextMenuItem {
         leadingIconName: "external"
-        text: "默认应用"
+        text: qsTr("默认应用")
         onTriggered: TransferController.openWithDefaultApp(openWithMenu.primaryId)
     }
     MContextMenuItem {
-        text: "选择应用..."
+        text: qsTr("选择应用...")
         onTriggered: AssetContextController.openWithSystemPicker(openWithMenu.primaryId)
     }
     MContextMenuItem {
         leadingIconName: "plus"
-        text: "添加外部编辑器..."
+        text: qsTr("添加外部编辑器...")
         onTriggered: openWithMenu.requestPickEditor(openWithMenu.primaryId)
     }
 }

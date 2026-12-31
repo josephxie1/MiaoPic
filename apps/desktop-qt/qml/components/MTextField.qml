@@ -151,7 +151,7 @@ Rectangle {
                     input.forceActiveFocus()
                 }
             }
-            MTooltip { visible: clearMouse.containsMouse; text: "清空" }
+            MTooltip { visible: clearMouse.containsMouse; /*: 输入框右侧清除按钮的悬停提示，指清空已输入的文字 */ text: qsTr("清空") }
         }
     }
 }

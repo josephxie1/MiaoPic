@@ -233,7 +233,8 @@ public:
     Q_INVOKABLE void replaceImageNodeAsset(const QString& nodeId, const QString& newAssetId);
 
     // 分组、小画板、锁定、便签形态与对齐、克隆、剪贴板与拼图导出
-    Q_INVOKABLE QString wrapSelectedInFrame(const QString& title = QStringLiteral("小画板"),
+    //: 白板里 Frame 分组容器的默认标题
+    Q_INVOKABLE QString wrapSelectedInFrame(const QString& title = tr("小画板"),
                                             double padding = 24.0);
     Q_INVOKABLE void detachSelectedFromFrame();
     Q_INVOKABLE void attachNodeToOverlappingFrame(const QString& nodeId);

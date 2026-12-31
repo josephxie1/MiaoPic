@@ -22,13 +22,15 @@ MModal {
     readonly property int itemCount: isDeleteKind
         ? (plan && plan.affectedCount ? Number(plan.affectedCount) : 1)
         : (plan && plan.conflictCount ? Number(plan.conflictCount) : 1)
-    readonly property string sampleName: plan && plan.sampleFileName ? String(plan.sampleFileName) : "所选素材"
+    readonly property string sampleName: plan && plan.sampleFileName ? String(plan.sampleFileName) : qsTr("所选素材")
     readonly property string itemPrefix: itemCount > 1
-        ? ("「" + sampleName + "」等 " + itemCount + " 项素材")
-        : ("「" + sampleName + "」")
-    readonly property string targetFolderName: plan && plan.targetFolderName ? String(plan.targetFolderName) : "目标文件夹"
+        //: 作为句子开头的素材描述，后面会接「已在其他文件夹中…」之类的谓语。%1 是其中一个文件名，%n 是素材总数
+        ? qsTr("「%1」等 %n 项素材", "", itemCount).arg(String(sampleName))
+        //: 作为句子开头的素材描述（只有一项素材时），%1 是文件名；各语言按自己的习惯换引号
+        : qsTr("「%1」").arg(String(sampleName))
+    readonly property string targetFolderName: plan && plan.targetFolderName ? String(plan.targetFolderName) : qsTr("目标文件夹")
     readonly property string sourceFolderId: plan && plan.sourceFolderId ? String(plan.sourceFolderId) : ""
-    readonly property string sourceFolderName: plan && plan.sourceFolderName ? String(plan.sourceFolderName) : "当前文件夹"
+    readonly property string sourceFolderName: plan && plan.sourceFolderName ? String(plan.sourceFolderName) : qsTr("当前文件夹")
     readonly property var candidateFolders: (plan && plan.candidateFolders) ? plan.candidateFolders : []
 
     readonly property string selectedTargetFolderName: {
@@ -41,9 +43,9 @@ MModal {
     signal selectionCleared()
     signal proceedSystemTrash(var assetIds)
 
-    title: isDeleteKind ? "原图正被其他文件夹引用"
-         : (isImportDupKind ? "导入的素材已在库中"
-         : (pureUncategorized ? "归入文件夹" : "添加到目标文件夹"))
+    title: isDeleteKind ? qsTr("原图正被其他文件夹引用")
+         : (isImportDupKind ? qsTr("导入的素材已在库中")
+         : (pureUncategorized ? qsTr("归入文件夹") : qsTr("添加到目标文件夹")))
     dialogWidth: 480
 
     function openWithPlan(nextPlan: var): void {
@@ -96,7 +98,7 @@ MModal {
                     text: optCard.titleText; color: Theme.textPrimary
                     fontSize: Theme.fontSizeMd; fontWeight: Theme.weightEmphasis
                 }
-                MPill { visible: optCard.recommended; label: "推荐"; active: true }
+                MPill { visible: optCard.recommended; /*: 选项卡片标题旁的角标，表示这是推荐的选项 */ label: qsTr("推荐"); active: true }
                 Item { Layout.fillWidth: true }
             }
 
@@ -121,41 +123,41 @@ MModal {
         MText {
             Layout.fillWidth: true; Layout.minimumWidth: 0
             text: actionModal.isImportDupKind
-                ? (actionModal.itemPrefix + "已在索引库其他目录中。导入「"
-                    + actionModal.targetFolderName + "」时，请选择文件保存方式：")
+                //: %1 是素材描述（「文件名」或「文件名」等 N 项素材），%2 是目标文件夹名
+                ? qsTr("%1已在索引库其他目录中。导入「%2」时，请选择文件保存方式：").arg(String(actionModal.itemPrefix)).arg(String(actionModal.targetFolderName))
                 : (actionModal.pureUncategorized
-                    ? (actionModal.itemPrefix + "当前位于「未分类」。归入「"
-                        + actionModal.targetFolderName + "」时，请选择磁盘文件处理方式：")
-                    : (actionModal.itemPrefix + "已在其他文件夹中。归入「"
-                        + actionModal.targetFolderName + "」时，请选择文件保存方式："))
+                    //: %1 是素材描述（「文件名」或「文件名」等 N 项素材），%2 是目标文件夹名
+                    ? qsTr("%1当前位于「未分类」。归入「%2」时，请选择磁盘文件处理方式：").arg(String(actionModal.itemPrefix)).arg(String(actionModal.targetFolderName))
+                    //: %1 是素材描述（「文件名」或「文件名」等 N 项素材），%2 是目标文件夹名
+                    : qsTr("%1已在其他文件夹中。归入「%2」时，请选择文件保存方式：").arg(String(actionModal.itemPrefix)).arg(String(actionModal.targetFolderName)))
             color: Theme.textSecondary; fontSize: Theme.fontSizeSm; wrap: true
         }
 
         ChoiceOptionCard {
             visible: actionModal.canMoveOption
             recommended: true
-            titleText: "移动到目标文件夹"
-            descText: "将硬盘上的原文件直接移入「" + actionModal.targetFolderName + "」目录并切换归属（可在偏好设置中设为默认）。"
+            titleText: qsTr("移动到目标文件夹")
+            descText: qsTr("将硬盘上的原文件直接移入「%1」目录并切换归属（可在偏好设置中设为默认）。").arg(String(actionModal.targetFolderName))
             onChosen: actionModal.commitAssign("move")
         }
 
         ChoiceOptionCard {
             recommended: !actionModal.canMoveOption
-            titleText: "只保留一份（仅引用）"
-            descText: "文件留在原目录，在「" + actionModal.targetFolderName + "」中仅建立引用，不占额外空间。"
+            titleText: qsTr("只保留一份（仅引用）")
+            descText: qsTr("文件留在原目录，在「%1」中仅建立引用，不占额外空间。").arg(String(actionModal.targetFolderName))
             onChosen: actionModal.commitAssign("reference")
         }
 
         ChoiceOptionCard {
-            titleText: "额外复制一份"
-            descText: "将文件复制到「" + actionModal.targetFolderName + "」目录，作为独立副本保存。"
+            titleText: qsTr("额外复制一份")
+            descText: qsTr("将文件复制到「%1」目录，作为独立副本保存。").arg(String(actionModal.targetFolderName))
             onChosen: actionModal.commitAssign("copy")
         }
 
         RowLayout {
             Layout.fillWidth: true; Layout.topMargin: 2
             Item { Layout.fillWidth: true }
-            MButton { text: "取消"; variant: "ghost"; compact: true; onClicked: actionModal.cancelAndClose() }
+            MButton { text: qsTr("取消"); variant: "ghost"; compact: true; onClicked: actionModal.cancelAndClose() }
         }
     }
 
@@ -166,8 +168,8 @@ MModal {
 
         MText {
             Layout.fillWidth: true; Layout.minimumWidth: 0
-            text: actionModal.itemPrefix + "的原文件在「" + actionModal.sourceFolderName
-                + "」中，且正被其他文件夹引用。是否先将文件移至其他文件夹？"
+            //: %1 是素材描述（「文件名」或「文件名」等 N 项素材），%2 是原文件所在的文件夹名
+            text: qsTr("%1的原文件在「%2」中，且正被其他文件夹引用。是否先将文件移至其他文件夹？").arg(String(actionModal.itemPrefix)).arg(String(actionModal.sourceFolderName))
             color: Theme.textSecondary; fontSize: Theme.fontSizeSm; wrap: true
         }
 
@@ -181,7 +183,7 @@ MModal {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
                 spacing: 6
 
-                MText { text: "移入目标文件夹："; color: Theme.textEmphasis; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
+                MText { text: qsTr("移入目标文件夹："); color: Theme.textEmphasis; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
 
                 Flow {
                     Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 6
@@ -202,12 +204,12 @@ MModal {
         RowLayout {
             Layout.fillWidth: true; Layout.topMargin: 2; spacing: 8
 
-            MButton { text: "取消"; variant: "ghost"; compact: true; onClicked: actionModal.cancelAndClose() }
+            MButton { text: qsTr("取消"); variant: "ghost"; compact: true; onClicked: actionModal.cancelAndClose() }
             Item { Layout.fillWidth: true }
 
             MButton {
-                text: actionModal.actionType === "remove_from_folder" ? "保持原文件，仅移出分组"
-                    : (actionModal.actionType === "system_trash" ? "不迁移，直接删除" : "不迁移，直接移除")
+                text: actionModal.actionType === "remove_from_folder" ? qsTr("保持原文件，仅移出分组")
+                    : (actionModal.actionType === "system_trash" ? qsTr("不迁移，直接删除") : qsTr("不迁移，直接移除"))
                 variant: actionModal.actionType === "remove_from_folder" ? "default" : "danger"
                 compact: true
                 onClicked: {
@@ -220,7 +222,7 @@ MModal {
             }
 
             MButton {
-                text: actionModal.selectedTargetFolderName.length > 0 ? ("移至「" + actionModal.selectedTargetFolderName + "」") : "移至引用文件夹"
+                text: actionModal.selectedTargetFolderName.length > 0 ? qsTr("移至「%1」").arg(String(actionModal.selectedTargetFolderName)) : qsTr("移至引用文件夹")
                 variant: "primary"; compact: true; enabled: actionModal.selectedTargetFolderId.length > 0
                 onClicked: {
                     const p = actionModal.plan

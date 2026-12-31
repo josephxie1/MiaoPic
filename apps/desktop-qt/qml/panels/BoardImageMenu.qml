@@ -37,7 +37,7 @@ MContextMenu {
         accent: true
         enabled: imgMenu.canWrite
         leadingIconName: "swap"
-        text: "替换为其他素材..."
+        text: qsTr("替换为其他素材...")
         onTriggered: imgMenu.requestReplaceAsset(imgMenu.nodeId)
     }
     MContextMenuItem {
@@ -45,7 +45,7 @@ MContextMenu {
         accent: true
         enabled: imgMenu.canWrite
         leadingIconName: "folder-open"
-        text: "重新定位根目录..."
+        text: qsTr("重新定位根目录...")
         onTriggered: imgMenu.requestRelocateOffline()
     }
     MContextSeparator { visible: imgMenu.isMissing || imgMenu.isOffline }
@@ -55,19 +55,19 @@ MContextMenu {
         visible: !imgMenu.isMissing
         enabled: !imgMenu.isOffline
         leadingIconName: "eye"
-        text: "大图预览"
+        text: qsTr("大图预览")
         shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqOpenLightbox)
         onTriggered: imgMenu.requestLightbox(imgMenu.assetId, imgMenu.node)
     }
     MContextMenuItem {
         visible: !imgMenu.isMissing
         leadingIconName: "locate"
-        text: "在素材库中定位"
+        text: qsTr("在素材库中定位")
         onTriggered: imgMenu.requestLocateInLibrary(imgMenu.assetId)
     }
     MContextMenu {
         id: openWithSub
-        title: "打开方式"
+        title: qsTr("打开方式")
         leadingIconName: "external"
         menuVisible: !imgMenu.isMissing
         enabled: !imgMenu.isOffline
@@ -90,21 +90,21 @@ MContextMenu {
         MContextSeparator { visible: AssetContextController.externalEditors.length > 0 }
         MContextMenuItem {
             leadingIconName: "external"
-            text: "默认应用"
+            text: qsTr("默认应用")
             onTriggered: TransferController.openWithDefaultApp(imgMenu.assetId)
         }
         MContextMenuItem {
-            text: "选择应用..."
+            text: qsTr("选择应用...")
             onTriggered: AssetContextController.openWithSystemPicker(imgMenu.assetId)
         }
         MContextMenuItem {
             leadingIconName: "folder-open"
-            text: "在文件夹中显示"
+            text: qsTr("在文件夹中显示")
             onTriggered: TransferController.revealInExplorer(imgMenu.assetId)
         }
         MContextMenuItem {
             leadingIconName: "plus"
-            text: "添加外部编辑器..."
+            text: qsTr("添加外部编辑器...")
             onTriggered: imgMenu.requestPickEditor(imgMenu.assetId)
         }
     }
@@ -112,14 +112,16 @@ MContextMenu {
         visible: !imgMenu.isMissing
         enabled: !imgMenu.isOffline
         leadingIconName: "copy"
-        text: "复制图片"
+        //: 白板图片右键菜单：把图片位图复制到系统剪贴板
+        text: qsTr("复制图片")
         shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqCopyBitmap)
         onTriggered: BoardController.copySelectedNodesToClipboard()
     }
     MContextMenuItem {
         visible: !imgMenu.isMissing
         enabled: imgMenu.canWrite
-        text: "复制副本"
+        //: 白板图片右键菜单：在白板上原地克隆一份该节点（不是复制到剪贴板）
+        text: qsTr("复制副本")
         shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardClone)
         onTriggered: BoardController.cloneSelectedNodes()
     }
@@ -131,12 +133,12 @@ MContextMenu {
         visible: !imgMenu.isMissing
         enabled: imgMenu.canWrite && !imgMenu.isOffline && !imgMenu.isLocked
         leadingIconName: "crop"
-        text: "裁剪图片"
+        text: qsTr("裁剪图片")
         onTriggered: imgMenu.requestStartCrop(imgMenu.nodeId)
     }
     MContextMenu {
         id: transformSub
-        title: "视图变换"
+        title: qsTr("视图变换")
         leadingIconName: "rotate-cw"
         menuVisible: !imgMenu.isMissing
         enabled: imgMenu.canWrite && !imgMenu.isOffline && !imgMenu.isLocked
@@ -147,19 +149,19 @@ MContextMenu {
             leadingIconName: "flip-h"
             checkedIndicator: imgMenu.isFlipH
             accent: imgMenu.isFlipH
-            text: "水平镜像"
+            text: qsTr("水平镜像")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardFlipH)
             onTriggered: BoardController.toggleImageFlipH([imgMenu.nodeId])
         }
         MContextMenuItem {
             checkedIndicator: imgMenu.isFlipV
             accent: imgMenu.isFlipV
-            text: "垂直翻转"
+            text: qsTr("垂直翻转")
             onTriggered: BoardController.toggleImageFlipV([imgMenu.nodeId])
         }
         MContextMenuItem {
             leadingIconName: "rotate-cw"
-            text: "顺时针旋转 90°"
+            text: qsTr("顺时针旋转 90°")
             onTriggered: BoardController.rotateImageCw90([imgMenu.nodeId])
         }
         MContextSeparator {}
@@ -167,13 +169,13 @@ MContextMenu {
             leadingIconName: "grayscale"
             checkedIndicator: imgMenu.isGrayscale
             accent: imgMenu.isGrayscale
-            text: "灰度显示"
+            text: qsTr("灰度显示")
             onTriggered: BoardController.toggleImageGrayscale([imgMenu.nodeId])
         }
     }
     MContextMenu {
         id: resetSub
-        title: "重置变换"
+        title: qsTr("重置变换")
         leadingIconName: "undo"
         menuVisible: !imgMenu.isMissing
         enabled: imgMenu.canWrite && !imgMenu.isLocked
@@ -182,16 +184,16 @@ MContextMenu {
 
         MContextMenuItem {
             leadingIconName: "undo"
-            text: "恢复原始尺寸"
+            text: qsTr("恢复原始尺寸")
             onTriggered: BoardController.resetImageSize1to1(imgMenu.nodeId)
         }
         MContextMenuItem {
             enabled: imgMenu.hasCrop
-            text: "清除裁剪"
+            text: qsTr("清除裁剪")
             onTriggered: BoardController.clearImageCrop(imgMenu.nodeId)
         }
         MContextMenuItem {
-            text: "重置全部变换"
+            text: qsTr("重置全部变换")
             onTriggered: BoardController.resetImageTransforms(imgMenu.nodeId)
         }
     }
@@ -209,18 +211,18 @@ MContextMenu {
         visible: !imgMenu.isMissing
         enabled: imgMenu.canWrite
         leadingIconName: "board"
-        text: imgMenu.inFrame ? "移出当前小画板" : "用小画板包裹"
+        text: imgMenu.inFrame ? qsTr("移出当前小画板") : qsTr("用小画板包裹")
         shortcutHint: imgMenu.inFrame ? "" : ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardWrapFrame)
         onTriggered: {
             if (imgMenu.inFrame) BoardController.detachSelectedFromFrame()
-            else BoardController.wrapSelectedInFrame("小画板", 24.0)
+            else BoardController.wrapSelectedInFrame(qsTr("小画板"), 24.0)
         }
     }
     MContextMenuItem {
         visible: !imgMenu.isMissing
         enabled: imgMenu.canWrite
         leadingIconName: imgMenu.isLocked ? "unlock" : "lock"
-        text: imgMenu.isLocked ? "解锁节点" : "锁定节点"
+        text: imgMenu.isLocked ? qsTr("解锁节点") : qsTr("锁定节点")
         shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardToggleLock)
         onTriggered: BoardController.toggleLockSelected()
     }
@@ -232,7 +234,7 @@ MContextMenu {
         danger: true
         enabled: imgMenu.canWrite
         leadingIconName: "trash"
-        text: "移出白板"
+        text: qsTr("移出白板")
         shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqDelete)
         onTriggered: BoardController.deleteSelectedNodes()
     }

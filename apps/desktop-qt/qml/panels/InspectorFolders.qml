@@ -75,7 +75,8 @@ ColumnLayout {
         MText {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            text: "文件夹"
+            //: 详情面板里的小节标题：这张素材所属的文件夹
+            text: qsTr("文件夹")
             color: Theme.textSecondary
             fontSize: Theme.fontSizeXs
             fontWeight: Theme.weightEmphasis
@@ -96,7 +97,7 @@ ColumnLayout {
             buttonSize: 22
             circular: true
             active: folderPicker.visible
-            tooltipText: "分配文件夹"
+            tooltipText: qsTr("分配文件夹")
             onClicked: foldersRoot.togglePicker()
         }
     }
@@ -164,7 +165,8 @@ ColumnLayout {
     // 未归属时提供直接可点击的添加胶囊，省去无效静态提示词
     MButton {
         visible: (!foldersRoot.folders || foldersRoot.folders.length === 0) && !foldersRoot.readOnly && foldersRoot.assetId.length > 0
-        text: "+ 添加"
+        //: 详情面板「文件夹」小节：素材还没放进任何文件夹时显示的按钮，点击后选择要加入的文件夹
+        text: qsTr("+ 添加")
         compact: true
         pill: true
         variant: "ghost"

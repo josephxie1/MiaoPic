@@ -113,14 +113,16 @@ QString BoardController::addSimpleNode(const QString& nodeType, const QString& p
 
 QString BoardController::addFrameNode(const QString& title, double worldX, double worldY,
                                       double width, double height) {
-    const QString label = title.trimmed().isEmpty() ? QStringLiteral("小画板") : title.trimmed();
+    //: 白板里 Frame 分组容器的默认标题
+    const QString label = title.trimmed().isEmpty() ? tr("小画板") : title.trimmed();
     return addSimpleNode(QStringLiteral("frame"), QStringLiteral("title"), label, worldX, worldY,
                          120.0, 100.0, width, height);
 }
 
 QString BoardController::addTextNode(const QString& text, double worldX, double worldY,
                                      double width, double height) {
-    const QString body = text.isEmpty() ? QStringLiteral("双击编辑文字...") : text;
+    //: 白板新建文字便签时的默认占位内容
+    const QString body = text.isEmpty() ? tr("双击编辑文字...") : text;
     return addSimpleNode(QStringLiteral("text"), QStringLiteral("text"), body, worldX, worldY,
                          120.0, 60.0, width, height);
 }
@@ -135,7 +137,8 @@ QVariantMap BoardController::hitTestDropFrameAtWorld(double worldX, double world
             best = QVariantMap{
                 {QStringLiteral("id"), n.id},
                 {QStringLiteral("title"),
-                 n.cachedTitle.isEmpty() ? QStringLiteral("小画板") : n.cachedTitle},
+                 //: 白板里 Frame 分组容器的默认标题
+                 n.cachedTitle.isEmpty() ? tr("小画板") : n.cachedTitle},
                 {QStringLiteral("wx"), fw.x()},
                 {QStringLiteral("wy"), fw.y()},
                 {QStringLiteral("width"), n.width},
@@ -231,9 +234,8 @@ void BoardController::addImageNodesInternal(const QVector<BoardImageDropInput>& 
 
     if (showFeedbackToast) {
         const QString msg = targetFrameId.isEmpty()
-                                ? QStringLiteral("已将 %1 项素材放入白板").arg(created.size())
-                                : QStringLiteral("已将 %1 项素材放入「%2」")
-                                      .arg(created.size())
+                                ? tr("已将 %n 项素材放入白板", nullptr, static_cast<int>(created.size()))
+                                : tr("已将 %n 项素材放入「%1」", nullptr, static_cast<int>(created.size()))
                                       .arg(targetFrameTitle);
         showToast(msg, QStringLiteral("ok"));
     }
@@ -362,7 +364,7 @@ void BoardController::deleteSelectedNodes() {
     }
     if (toRemove.isEmpty()) {
         if (lockedSkipped > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法删除"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法删除"), QStringLiteral("info"));
         }
         return;
     }
@@ -399,7 +401,7 @@ void BoardController::deleteSelectedNodes() {
     emit selectionChanged();
     flushDirtyPatch();
     if (lockedSkipped > 0) {
-        showToast(QStringLiteral("已跳过 %1 个已锁定节点").arg(lockedSkipped), QStringLiteral("info"));
+        showToast(tr("已跳过 %n 个已锁定节点", nullptr, lockedSkipped), QStringLiteral("info"));
     }
 }
 

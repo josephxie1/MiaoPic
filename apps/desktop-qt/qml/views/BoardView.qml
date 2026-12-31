@@ -61,17 +61,17 @@ Item {
     }
     readonly property string activeDropHintText: {
         const frameTitle = (boardView.dropTargetFrame && boardView.dropTargetFrame.id)
-            ? String(boardView.dropTargetFrame.title || "小画板") : ""
+            ? String(boardView.dropTargetFrame.title || qsTr("小画板")) : ""
         if (boardView.extDragActive) {
             return frameTitle.length > 0
-                ? ("松手导入并放入「" + frameTitle + "」")
-                : ("松手导入并放入白板" + (boardView.extDragCount > 1 ? (" (" + boardView.extDragCount + " 项)") : ""))
+                ? qsTr("松手导入并放入「%1」").arg(String(frameTitle))
+                : (boardView.extDragCount > 1 ? qsTr("松手导入并放入白板 (%n 项)", "", boardView.extDragCount) : qsTr("松手导入并放入白板"))
         }
         const cnt = boardView.drawerDragActive ? 1
             : (boardView.internalDragActive ? boardView.internalDragCount : OrganizeController.cardDragCount)
         return frameTitle.length > 0
-            ? ("松手将 " + cnt + " 项放入「" + frameTitle + "」")
-            : ("松手将 " + cnt + " 项放入白板")
+            ? qsTr("松手将 %n 项放入「%1」", "", cnt).arg(String(frameTitle))
+            : qsTr("松手将 %n 项放入白板", "", cnt)
     }
 
     signal requestOpenLightboxAsset(string assetId, var nodeMeta)
@@ -184,7 +184,7 @@ Item {
         else if (act === "paste") BoardController.pasteAtWorld(c.x - 100, c.y - 80)
         else if (act === "clone") BoardController.cloneSelectedNodes()
         else if (act === "selectAll") BoardController.selectAllNodes()
-        else if (act === "wrapFrame") BoardController.wrapSelectedInFrame("小画板", 24.0)
+        else if (act === "wrapFrame") BoardController.wrapSelectedInFrame(qsTr("小画板"), 24.0)
         else if (act === "ungroupFrame") {
             if (String(sum.mode || "") === "single_frame") BoardController.ungroupFrame(String(sum.primaryId || ""))
         } else if (act === "toggleLock") BoardController.toggleLockSelected()
@@ -194,8 +194,8 @@ Item {
             if (BoardController.selectedCount >= 2) BoardController.autoArrangeSelected("compact", 12)
         } else if (act === "layerUp") BoardController.bringSelectedForward()
         else if (act === "layerDown") BoardController.sendSelectedBackward()
-        else if (act === "newText") BoardController.addTextNode("双击编辑文字...", c.x - 120, c.y - 55, 240, 110)
-        else if (act === "newFrame") BoardController.addFrameNode("小画板", c.x - 280, c.y - 200, 560, 400)
+        else if (act === "newText") BoardController.addTextNode(qsTr("双击编辑文字..."), c.x - 120, c.y - 55, 240, 110)
+        else if (act === "newFrame") BoardController.addFrameNode(qsTr("小画板"), c.x - 280, c.y - 200, 560, 400)
         else if (act === "editText") {
             if (String(sum.mode || "") === "single_text") boardView.startEditNode(String(sum.primaryId || ""))
         } else if (act === "editFrame") {
@@ -367,11 +367,11 @@ Item {
         canvasZoom: canvas.viewportZoom
         onAddFrameRequested: {
             const c = boardView.centerWorldPoint()
-            BoardController.addFrameNode("小画板", c.x - 280, c.y - 200, 560, 400)
+            BoardController.addFrameNode(qsTr("小画板"), c.x - 280, c.y - 200, 560, 400)
         }
         onAddTextRequested: {
             const c = boardView.centerWorldPoint()
-            BoardController.addTextNode("双击编辑文字...", c.x - 120, c.y - 55, 240, 110)
+            BoardController.addTextNode(qsTr("双击编辑文字..."), c.x - 120, c.y - 55, 240, 110)
         }
         onToggleDrawerRequested: {
             boardView.replacingNodeId = ""
@@ -407,7 +407,7 @@ Item {
                 Layout.fillWidth: true
                 MText {
                     Layout.fillWidth: true
-                    text: boardView.replacingNodeId.length > 0 ? "选择图片替换" : "点击图片加入白板"
+                    text: boardView.replacingNodeId.length > 0 ? qsTr("选择图片替换") : qsTr("点击图片加入白板")
                     color: boardView.replacingNodeId.length > 0 ? Theme.accentText : Theme.textEmphasis
                     fontSize: Theme.fontSizeMd
                     fontWeight: Theme.weightEmphasis
@@ -549,7 +549,7 @@ Item {
 
         MText {
             Layout.alignment: Qt.AlignHCenter
-            text: "尚未打开白板"
+            text: qsTr("尚未打开白板")
             color: Theme.textPrimary
             fontSize: Theme.fontSizeLg
             fontWeight: Theme.weightEmphasis
@@ -557,10 +557,11 @@ Item {
 
         MButton {
             Layout.alignment: Qt.AlignHCenter
-            text: "+ 新建白板"
+            text: qsTr("+ 新建白板")
             variant: "primary"
             enabled: LibraryController.libraryOpen && !LibraryController.readOnly
-            onClicked: BoardController.createBoard("新建白板", "dots", true)
+            //: 新建白板时的默认名称
+            onClicked: BoardController.createBoard(qsTr("新建白板"), "dots", true)
         }
     }
 
@@ -756,9 +757,10 @@ Item {
     // .mboard 分享包导出对话框
     FileDialog {
         id: exportDialog
-        title: "导出白板包 (.mboard)"
+        title: qsTr("导出白板包 (.mboard)")
         fileMode: FileDialog.SaveFile
-        nameFilters: ["MiaoPic 白板包 (*.mboard)"]
+        //: 文件对话框的类型筛选项；括号里的 (*.mboard) 是匹配模式，必须原样保留
+        nameFilters: [qsTr("MiaoPic 白板包 (*.mboard)")]
         onAccepted: BoardController.exportMboard(selectedFile.toString(), true)
     }
 }

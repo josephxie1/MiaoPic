@@ -16,7 +16,7 @@ MModal {
     property bool creatingNew: false
     property string newLibName: ""
 
-    title: "素材库管理"
+    title: qsTr("素材库管理")
     dialogWidth: 580
     topPadding: 12
     bottomPadding: 16
@@ -34,12 +34,12 @@ MModal {
 
     FolderDialog {
         id: openLibPicker
-        title: "选择已有素材库"
+        title: qsTr("选择已有素材库")
         onAccepted: { SyncController.openLibraryFromDir(selectedFolder.toString()); managerModal.closed() }
     }
     FolderDialog {
         id: createLibPicker
-        title: "选择新托管库保存位置"
+        title: qsTr("选择新托管库保存位置")
         onAccepted: {
             SyncController.createManagedLibrary(selectedFolder.toString(), managerModal.newLibName)
             managerModal.newLibName = ""
@@ -49,7 +49,7 @@ MModal {
     }
     FolderDialog {
         id: createIndexedLibPicker
-        title: "选择索引库文件夹"
+        title: qsTr("选择索引库文件夹")
         onAccepted: {
             SyncController.createIndexedLibrary(selectedFolder.toString())
             managerModal.creatingNew = false
@@ -58,7 +58,7 @@ MModal {
     }
     FolderDialog {
         id: joinNasLibPicker
-        title: "选择 NAS 共享文件夹"
+        title: qsTr("选择 NAS 共享文件夹")
         onAccepted: {
             SyncController.joinOrCreateNasSharedLibrary(selectedFolder.toString())
             managerModal.creatingNew = false
@@ -68,7 +68,7 @@ MModal {
     FolderDialog {
         id: exportLibFolderPicker
         objectName: "exportLibFolderPicker"
-        title: "选择素材库导出目标文件夹"
+        title: qsTr("选择素材库导出目标文件夹")
         onAccepted: {
             OrganizeController.exportLibraryToFolder(selectedFolder.toString())
             managerModal.closed()
@@ -77,10 +77,13 @@ MModal {
     FileDialog {
         id: exportLibPackPicker
         objectName: "exportLibPackPicker"
-        title: "导出素材库为素材包 (.miaopack)"
+        title: qsTr("导出素材库为素材包 (.miaopack)")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "miaopack"
-        nameFilters: ["MiaoPic 素材包 (*.miaopack)", "所有文件 (*)"]
+        //: 保存对话框的文件类型过滤器。括号里的 (*.miaopack) 是程序解析的匹配规则，必须原样保留，只翻译括号前的名称
+        nameFilters: [qsTr("MiaoPic 素材包 (*.miaopack)"),
+            //: 保存对话框的文件类型过滤器。括号里的 (*) 是程序解析的匹配规则，必须原样保留，只翻译括号前的名称
+            qsTr("所有文件 (*)")]
         onAccepted: {
             OrganizeController.exportLibraryToPack(selectedFile.toString())
             managerModal.closed()
@@ -96,14 +99,14 @@ MModal {
             objectName: "exportLibraryAsFolderItem"
             enabled: LibraryController.libraryOpen && !OrganizeController.exporting
             leadingIconName: "folder-open"
-            text: "导出为文件夹（按目录层级）…"
+            text: qsTr("导出为文件夹（按目录层级）…")
             onTriggered: exportLibFolderPicker.open()
         }
         MContextMenuItem {
             objectName: "exportLibraryAsPackItem"
             enabled: LibraryController.libraryOpen && !OrganizeController.exporting
             leadingIconName: "package"
-            text: "导出为素材包 (.miaopack)…"
+            text: qsTr("导出为素材包 (.miaopack)…")
             onTriggered: {
                 const suggested = OrganizeController.suggestedPackSaveUrl(LibraryController.libraryName)
                 if (suggested.toString().length > 0) exportLibPackPicker.selectedFile = suggested
@@ -154,19 +157,19 @@ MModal {
                     }
 
                     MPill {
-                        label: LibraryController.readOnly ? "只读"
-                             : (LibraryController.libraryKind === "nas_shared" || SyncController.isNasShared ? "NAS 共享库"
-                             : (LibraryController.libraryKind === "indexed" ? "本地索引库" : "托管库"))
+                        label: LibraryController.readOnly ? qsTr("只读")
+                             : (LibraryController.libraryKind === "nas_shared" || SyncController.isNasShared ? qsTr("NAS 共享库")
+                             : (LibraryController.libraryKind === "indexed" ? qsTr("本地索引库") : qsTr("托管库")))
                         active: LibraryController.readOnly || LibraryController.libraryKind === "nas_shared" || SyncController.isNasShared
                     }
                 }
 
                 MText {
                     Layout.fillWidth: true
-                    text: LibraryController.countAll + " 项 · "
+                    text: qsTr("%n 项", "", LibraryController.countAll) + " · "
                         + LibraryController.watcherSummary
                         + (SyncController.lastSyncedAt > 0
-                            ? " · 已同步"
+                            ? (" · " + qsTr("已同步"))
                             : (LibraryController.lastCheckpointSummary.length > 0
                                 ? (" · " + LibraryController.lastCheckpointSummary) : ""))
                     color: Theme.textMuted
@@ -179,37 +182,38 @@ MModal {
                     spacing: 6
 
                     MButton {
-                        text: "导入素材"; compact: true; pill: true; variant: "primary"
+                        text: qsTr("导入素材"); compact: true; pill: true; variant: "primary"
                         enabled: LibraryController.libraryOpen && !LibraryController.readOnly
                         onClicked: { managerModal.openImportModal(); managerModal.closed() }
                     }
                     MButton {
                         id: exportLibBtn
                         objectName: "exportLibraryBtn"
-                        text: OrganizeController.exporting ? "导出中…" : "导出素材库"
+                        text: OrganizeController.exporting ? qsTr("导出中…") : qsTr("导出素材库")
                         compact: true; pill: true
                         enabled: LibraryController.libraryOpen && !OrganizeController.exporting
                         onClicked: exportLibMenu.popup(exportLibBtn, 0, exportLibBtn.height + 4)
                     }
                     MButton {
                         visible: LibraryController.libraryKind === "indexed" && !LibraryController.readOnly
-                        text: ImportController.importing ? "扫描中…" : "扫描磁盘更新"
+                        text: ImportController.importing ? qsTr("扫描中…") : qsTr("扫描磁盘更新")
                         compact: true; pill: true
                         enabled: LibraryController.libraryOpen && !ImportController.importing
                         onClicked: { ImportController.rescanIndexedLibrary(false); managerModal.closed() }
                     }
                     MButton {
                         visible: SyncController.syncSupported && !LibraryController.readOnly
-                        text: SyncController.syncing ? "同步中…" : "立即同步"; compact: true; pill: true
+                        text: SyncController.syncing ? qsTr("同步中…") : qsTr("立即同步"); compact: true; pill: true
                         enabled: !SyncController.syncing
                         onClicked: SyncController.syncNow()
                     }
                     MButton {
-                        text: "同步配置"; variant: "ghost"; compact: true; pill: true
+                        text: qsTr("同步配置"); variant: "ghost"; compact: true; pill: true
                         onClicked: { managerModal.openSyncModal(); managerModal.closed() }
                     }
                     MButton {
-                        text: "检测离线"; variant: "ghost"; compact: true; pill: true
+                        //: 按钮，重新检测素材库里哪些文件夹 / 磁盘当前处于离线（未挂载）状态
+                        text: qsTr("检测离线"); variant: "ghost"; compact: true; pill: true
                         onClicked: { LibraryController.refreshOffline(true); LibraryController.refreshSnapshot() }
                     }
                     Item { Layout.fillWidth: true }
@@ -227,7 +231,7 @@ MModal {
                 spacing: 6
 
                 MText {
-                    text: "最近素材库"
+                    text: qsTr("最近素材库")
                     color: Theme.textEmphasis
                     fontSize: Theme.fontSizeXs
                     fontWeight: Theme.weightEmphasis
@@ -235,7 +239,7 @@ MModal {
                 Item { Layout.fillWidth: true }
                 MText {
                     visible: SyncController.recentLibraries && SyncController.recentLibraries.length > 0
-                    text: (SyncController.recentLibraries ? SyncController.recentLibraries.length : 0) + " 个库"
+                    text: qsTr("%n 个库", "", SyncController.recentLibraries ? SyncController.recentLibraries.length : 0)
                     color: Theme.textMuted
                     fontSize: Theme.fontSizeXs
                     fontFamily: Theme.fontMono
@@ -338,7 +342,7 @@ MModal {
 
                                             MText {
                                                 Layout.fillWidth: true
-                                                text: String(libRow.modelData.name || "未命名库")
+                                                text: String(libRow.modelData.name || qsTr("未命名库"))
                                                 color: libRow.isCur ? Theme.textPrimary
                                                     : (libRow.isMissing ? Theme.textMuted : Theme.textBody)
                                                 fontSize: Theme.fontSizeMd
@@ -347,17 +351,19 @@ MModal {
                                             }
                                             MPill {
                                                 visible: libRow.isCur
-                                                label: "当前"
+                                                //: 最近素材库列表里的徽章，标出当前正在使用的那个素材库
+                                                label: qsTr("当前")
                                                 active: true
                                             }
                                             MPill {
                                                 visible: libRow.isNas
-                                                label: libRow.isNasOffline ? "NAS 离线" : "NAS"
+                                                label: libRow.isNasOffline ? qsTr("NAS 离线") : "NAS"
                                                 active: libRow.isCur && !libRow.isNasOffline
                                             }
                                             MPill {
                                                 visible: libRow.isMissing && !libRow.isCur
-                                                label: "不可达"
+                                                //: 最近素材库列表里的徽章，表示这个素材库的路径当前访问不到（磁盘未挂载或目录已删除）
+                                                label: qsTr("不可达")
                                                 active: false
                                             }
                                         }
@@ -374,7 +380,8 @@ MModal {
                                     MText {
                                         visible: !libRow.isCur && libRowMouse.containsMouse && !libRow.isMissing
                                         Layout.alignment: Qt.AlignVCenter
-                                        text: "切换"
+                                        //: 鼠标悬停在最近素材库列表的某一行时显示，表示点击即可切换到这个素材库
+                                        text: qsTr("切换")
                                         color: Theme.accentText
                                         fontSize: Theme.fontSizeXs
                                         fontWeight: Theme.weightEmphasis
@@ -383,7 +390,7 @@ MModal {
                                     MIconButton {
                                         visible: !libRow.isCur
                                         Layout.alignment: Qt.AlignVCenter
-                                        iconName: "close"; tooltipText: "从最近列表移除"
+                                        iconName: "close"; tooltipText: qsTr("从最近列表移除")
                                         buttonSize: 26; iconSize: 13; circular: true
                                         onClicked: SyncController.removeRecentLibrary(libRow.rowDb)
                                     }
@@ -415,7 +422,7 @@ MModal {
 
                             MText {
                                 anchors.centerIn: parent
-                                text: "暂无历史素材库记录"
+                                text: qsTr("暂无历史素材库记录")
                                 color: Theme.textMuted
                                 fontSize: Theme.fontSizeXs
                             }
@@ -438,7 +445,7 @@ MModal {
                 fontSize: Theme.fontSizeMd
                 bgColor: Theme.bgCanvas
                 textColor: Theme.textBody
-                placeholder: "输入新托管素材库名称..."
+                placeholder: qsTr("输入新托管素材库名称...")
                 onEdited: (t) => managerModal.newLibName = t
                 Binding {
                     target: newLibInput
@@ -450,7 +457,7 @@ MModal {
             }
 
             MButton {
-                text: "选择存放目录…"; compact: true; variant: "primary"
+                text: qsTr("选择存放目录…"); compact: true; variant: "primary"
                 onClicked: createLibPicker.open()
             }
         }
@@ -465,9 +472,9 @@ MModal {
 
             Repeater {
                 model: [
-                    { id: "nas", text: "连接 NAS 共享库" },
-                    { id: "open", text: "打开已有库…" },
-                    { id: "indexed", text: "新建索引库" },
+                    { id: "nas", text: qsTr("连接 NAS 共享库") },
+                    { id: "open", text: qsTr("打开已有库…") },
+                    { id: "indexed", text: qsTr("新建索引库") },
                     { id: "managed", text: "" }
                 ]
                 delegate: MButton {
@@ -480,7 +487,7 @@ MModal {
                     Layout.preferredHeight: 36
                     leftPadding: 14
                     rightPadding: 14
-                    text: isManagedBtn ? (managerModal.creatingNew ? "取消新建" : "新建托管库") : String(gridActBtn.modelData.text)
+                    text: isManagedBtn ? (managerModal.creatingNew ? qsTr("取消新建") : qsTr("新建托管库")) : String(gridActBtn.modelData.text)
                     variant: (isManagedBtn && managerModal.creatingNew) ? "ghost" : "default"
                     onClicked: {
                         const actId = String(gridActBtn.modelData.id)
@@ -497,8 +504,8 @@ MModal {
             Layout.fillWidth: true
             Layout.preferredHeight: 34
             text: PluginController.running && PluginController.runningPluginId === "miaopic.library-converter"
-                ? "正在转换外部素材库…"
-                : "转换 Eagle / 外部素材库（托管库 / 索引库）…"
+                ? qsTr("正在转换外部素材库…")
+                : qsTr("转换 Eagle / 外部素材库（托管库 / 索引库）…")
             enabled: !PluginController.running
             onClicked: {
                 managerModal.closed()

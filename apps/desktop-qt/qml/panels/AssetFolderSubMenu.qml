@@ -11,7 +11,8 @@ MContextMenu {
     property var targetAssetIds: []
     property bool inFolderView: false
 
-    title: "分组"
+    //: 素材右键菜单里的子菜单标题，展开后是「添加到文件夹 / 移动到文件夹」
+    title: qsTr("分组")
     leadingIconName: "folder"
     autoFitWidth: true
     implicitWidth: 184
@@ -79,7 +80,7 @@ MContextMenu {
                         focusBgColor: Theme.bgInputFocus
                         leadingIconName: "search"
                         clearable: true
-                        placeholder: "搜索文件夹..."
+                        placeholder: qsTr("搜索文件夹...")
                         onEdited: (t) => pickerRoot.searchQuery = t
                         onAccepted: {
                             if (pickerRoot.rowCount > 0 && pickerRoot.folders[0]) {
@@ -103,7 +104,7 @@ MContextMenu {
 
                     MText {
                         anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                        text: pickerRoot.searching ? ("搜索结果 (" + pickerRoot.rowCount + ")") : "最近查看"
+                        text: pickerRoot.searching ? qsTr("搜索结果 (%1)").arg(String(pickerRoot.rowCount)) : qsTr("最近查看")
                         color: Theme.textMuted
                         fontSize: Theme.fontSizeXs
                         elideRight: true
@@ -117,7 +118,7 @@ MContextMenu {
                     MText {
                         visible: pickerRoot.rowCount === 0
                         anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                        text: pickerRoot.searching ? "未找到匹配的文件夹" : "暂无最近查看，可上方搜索"
+                        text: pickerRoot.searching ? qsTr("未找到匹配的文件夹") : qsTr("暂无最近查看，可上方搜索")
                         color: Theme.textMuted
                         fontSize: Theme.fontSizeXs
                         elideRight: true
@@ -172,14 +173,14 @@ MContextMenu {
         }
     }
 
-    FolderAssignSubMenu { title: "添加到文件夹"; leadingIconName: "folder-plus"; assignMode: "add" }
-    FolderAssignSubMenu { title: "移动到文件夹"; assignMode: "replace" }
+    FolderAssignSubMenu { title: qsTr("添加到文件夹"); leadingIconName: "folder-plus"; assignMode: "add" }
+    FolderAssignSubMenu { title: qsTr("移动到文件夹"); assignMode: "replace" }
 
     MContextSeparator { visible: folderMenu.inFolderView }
     MContextMenuItem {
         visible: folderMenu.inFolderView
         leadingIconName: "folder-minus"
-        text: "从当前文件夹移除"
+        text: qsTr("从当前文件夹移除")
         onTriggered: OrganizeController.assignFolders(folderMenu.targetAssetIds, [LibraryController.activeFolderId], "remove")
     }
 }

@@ -32,13 +32,14 @@ ColumnLayout {
         active: false
         sourceComponent: Component {
             FileDialog {
-                title: "选择外部编辑器"
-                nameFilters: ["应用程序 (*.exe)", "所有文件 (*)"]
+                title: qsTr("选择外部编辑器")
+                //: 文件对话框的类型筛选项；括号里的通配符（*.png、*.exe、*）由程序解析，必须原样保留
+                nameFilters: [qsTr("应用程序 (*.exe)"), qsTr("所有文件 (*)")]
                 onAccepted: {
                     const p = AssetContextController.normalizePathOrUrl(selectedFile.toString())
                     if (p.length > 0) {
                         AssetContextController.addExternalEditor("", p)
-                        AppShellController.showToast("已添加外部编辑器", "ok")
+                        AppShellController.showToast(qsTr("已添加外部编辑器"), "ok")
                     }
                 }
             }
@@ -47,14 +48,14 @@ ColumnLayout {
 
     // 1. 默认导入模式
     MSettingsRow {
-        title: "默认导入方式"
+        title: qsTr("默认导入方式")
         description: ImportController.importMode === "indexed"
-            ? "仅记录原文件路径，不复制文件"
-            : "复制原图入库，支持多设备同步"
+            ? qsTr("仅记录原文件路径，不复制文件")
+            : qsTr("复制原图入库，支持多设备同步")
         MOptionChipsRow {
             model: [
-                { id: "indexed", label: "本地索引" },
-                { id: "managed", label: "托管复制" }
+                { id: "indexed", label: qsTr("本地索引") },
+                { id: "managed", label: qsTr("托管复制") }
             ]
             currentValue: ImportController.importMode
             onSelected: (v) => { ImportController.importMode = String(v) }
@@ -63,11 +64,11 @@ ColumnLayout {
 
     // 2. 重复文件策略
     MSettingsRow {
-        title: "重复文件"
+        title: qsTr("重复文件")
         MOptionChipsRow {
             model: [
-                { id: "skip", label: "跳过重复" },
-                { id: "keep", label: "保留副本" }
+                { id: "skip", label: qsTr("跳过重复") },
+                { id: "keep", label: qsTr("保留副本") }
             ]
             currentValue: ImportController.duplicatePolicy
             onSelected: (v) => { ImportController.duplicatePolicy = String(v) }
@@ -76,17 +77,17 @@ ColumnLayout {
 
     // 2.5 索引库 / NAS 拖拽归入文件夹默认策略
     MSettingsRow {
-        title: "索引库拖入文件夹"
+        title: qsTr("索引库拖入文件夹")
         description: AppShellController.indexedDropPolicy === "move"
-            ? "拖拽素材到文件夹时，直接将硬盘原文件移动到目标目录"
+            ? qsTr("拖拽素材到文件夹时，直接将硬盘原文件移动到目标目录")
             : (AppShellController.indexedDropPolicy === "reference"
-                ? "保持原文件不动，在目标文件夹中仅创建引用"
-                : "每次弹窗选择：移动原文件 / 仅引用 / 复制副本")
+                ? qsTr("保持原文件不动，在目标文件夹中仅创建引用")
+                : qsTr("每次弹窗选择：移动原文件 / 仅引用 / 复制副本"))
         MOptionChipsRow {
             model: [
-                { id: "ask", label: "每次询问" },
-                { id: "move", label: "默认移动" },
-                { id: "reference", label: "默认仅引用" }
+                { id: "ask", label: qsTr("每次询问") },
+                { id: "move", label: qsTr("默认移动") },
+                { id: "reference", label: qsTr("默认仅引用") }
             ]
             currentValue: AppShellController.indexedDropPolicy
             onSelected: (v) => { AppShellController.indexedDropPolicy = String(v) }
@@ -96,15 +97,15 @@ ColumnLayout {
     // 2.6 本地索引库忽略名单（仅本地索引库展示）
     MSettingsRow {
         visible: LibraryController.libraryOpen && LibraryController.libraryKind === "indexed"
-        title: "索引库忽略名单"
+        title: qsTr("索引库忽略名单")
         description: ImportController.ignoredPaths.length > 0
-            ? ("已忽略 " + ImportController.ignoredPaths.length + " 个「仅移除索引」的文件，扫盘与目录监听将跳过它们")
-            : "执行「仅从图库移除索引」的文件会记录在此，避免被重扫重新收录"
+            ? qsTr("已忽略 %n 个「仅移除索引」的文件，扫盘与目录监听将跳过它们", "", ImportController.ignoredPaths.length)
+            : qsTr("执行「仅从图库移除索引」的文件会记录在此，避免被重扫重新收录")
 
         RowLayout {
             spacing: 6
             MButton {
-                text: "刷新"
+                text: qsTr("刷新")
                 variant: "ghost"
                 compact: true
                 pill: true
@@ -112,7 +113,8 @@ ColumnLayout {
             }
             MButton {
                 visible: ImportController.ignoredPaths.length > 0 && !LibraryController.readOnly
-                text: "全部恢复"
+                //: 忽略名单的按钮：把所有文件移出忽略名单，重新允许收录
+                text: qsTr("全部恢复")
                 variant: "ghost"
                 compact: true
                 pill: true
@@ -148,7 +150,8 @@ ColumnLayout {
                         }
                         MButton {
                             visible: !LibraryController.readOnly
-                            text: "恢复"
+                            //: 忽略名单里单个文件的按钮：把它移出忽略名单，重新允许收录
+                            text: qsTr("恢复")
                             variant: "ghost"
                             compact: true
                             onClicked: ImportController.restoreIgnoredPaths([String(ignRow.modelData.relKey || "")])
@@ -162,10 +165,10 @@ ColumnLayout {
     // 3. 常用外部编辑器管理
     MSettingsRow {
         showDivider: false
-        title: "外部编辑器"
+        title: qsTr("外部编辑器")
 
         MButton {
-            text: "添加…"
+            text: qsTr("添加…")
             variant: "ghost"
             compact: true
             pill: true
@@ -209,7 +212,7 @@ ColumnLayout {
                         MIconButton {
                             iconName: "close"
                             iconSize: 12
-                            tooltipText: "移除"
+                            tooltipText: qsTr("移除")
                             buttonSize: 24
                             circular: true
                             danger: true
@@ -222,7 +225,7 @@ ColumnLayout {
                 visible: AssetContextController.externalEditors.length === 0
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                text: "暂未添加外部编辑器"
+                text: qsTr("暂未添加外部编辑器")
                 color: Theme.textMuted
                 fontSize: Theme.fontSizeXs
                 wrap: true

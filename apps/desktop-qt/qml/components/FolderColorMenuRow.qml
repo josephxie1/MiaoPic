@@ -20,7 +20,7 @@ Item {
     GlassColorSwatchRow {
         id: innerRow
         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 11; rightMargin: 11 }
-        label: "图标颜色"
+        label: qsTr("图标颜色")
         leadingIconName: "palette"
         currentColor: colorRowRoot.currentColor
         writable: colorRowRoot.writable
@@ -30,7 +30,7 @@ Item {
         dotSize: 16
         swatchSpacing: 5
         showCheckDot: true
-        resetTooltip: "默认颜色"
+        resetTooltip: qsTr("默认颜色")
         swatches: Theme.folderQuickSwatches
         onColorSelected: (hex) => colorRowRoot.colorSelected(hex)
         onCustomToggleRequested: colorRowRoot.customColorRequested()

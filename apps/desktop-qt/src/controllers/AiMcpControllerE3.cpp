@@ -33,8 +33,8 @@ void AiMcpController::setMcpApprovalMode(const QString& mode) {
     nextPerms.insert(QStringLiteral("approvalMode"), norm);
     updateMcpSettings(m_mcpPort, m_mcpAutoStart, nextPerms);
     showToast(norm == QStringLiteral("trust")
-                  ? QStringLiteral("已切换为「自动保存」（小批量直接生效，随时可撤销）")
-                  : QStringLiteral("已切换为「先预览再保存」（外部 AI 修改前先弹窗确认）"),
+                  ? tr("已切换为「自动保存」（小批量直接生效，随时可撤销）")
+                  : tr("已切换为「先预览再保存」（外部 AI 修改前先弹窗确认）"),
               QStringLiteral("ok"));
 }
 
@@ -84,7 +84,7 @@ void AiMcpController::refreshProposals(const QString& statusFilter) {
 void AiMcpController::openDiffPreview(const QString& proposalId) {
     if (!m_engine || !m_engine->engineHandle().isValid()) return;
     if (!m_library || !m_library->libraryOpen() || m_library->currentDbPath().isEmpty()) {
-        showToast(QStringLiteral("请先打开一个素材库"), QStringLiteral("info"));
+        showToast(tr("请先打开一个素材库"), QStringLiteral("info"));
         return;
     }
     const QByteArray dbUtf8 = m_library->currentDbPath().toUtf8();
@@ -93,7 +93,7 @@ void AiMcpController::openDiffPreview(const QString& proposalId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_list_proposals_async,
         [this, targetId = proposalId.trimmed()](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("加载待审提案失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("加载待审提案失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -151,15 +151,16 @@ void AiMcpController::approveProposal(const QString& proposalId,
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_approve_proposal_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("提交提案失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("提交提案失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const int applied = obj.value(QStringLiteral("appliedOps")).toInt(0);
             const int queued = obj.value(QStringLiteral("suggestedTagsQueued")).toInt(0);
-            QString msg = QStringLiteral("已应用 %1 项变更（可在操作记录中一键撤销）").arg(applied);
+            QString msg = tr("已应用 %n 项变更（可在操作记录中一键撤销）", nullptr, applied);
             if (queued > 0) {
-                msg += QStringLiteral("，%1 个新标签已转入建议标签池").arg(queued);
+                //: 接在「已应用 N 项变更（可在操作记录中一键撤销）」后面的补充分句
+                msg += tr("，%n 个新标签已转入建议标签池", nullptr, queued);
             }
             showToast(msg, QStringLiteral("ok"));
             refreshProposals();
@@ -179,10 +180,10 @@ void AiMcpController::rejectProposal(const QString& proposalId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_reject_proposal_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("拒绝提案失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("拒绝提案失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
-            showToast(QStringLiteral("已拒绝该变更提案，素材库未做修改"), QStringLiteral("info"));
+            showToast(tr("已拒绝该变更提案，素材库未做修改"), QStringLiteral("info"));
             refreshProposals();
         },
         dbUtf8.constData(), pidUtf8.constData());
@@ -247,7 +248,7 @@ void AiMcpController::setAllowAiFreeTags(bool allow) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_set_taxonomy_policy_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("更新受控词表策略失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("更新受控词表策略失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -255,8 +256,8 @@ void AiMcpController::setAllowAiFreeTags(bool allow) {
                 obj.value(QStringLiteral("policy")).toObject().value(QStringLiteral("allowAiFreeTags")).toBool(false);
             emit suggestedTagsChanged();
             showToast(m_allowAiFreeTags
-                          ? QStringLiteral("已允许 AI 在本素材库自由创建新标签")
-                          : QStringLiteral("已开启严格受控词表：未命中标签将拦截至建议标签池"),
+                          ? tr("已允许 AI 在本素材库自由创建新标签")
+                          : tr("已开启严格受控词表：未命中标签将拦截至建议标签池"),
                       QStringLiteral("ok"));
         },
         dbUtf8.constData(), ro, body.constData());
@@ -281,13 +282,13 @@ void AiMcpController::acceptSuggestedTag(const QString& id, const QString& custo
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_resolve_suggested_tag_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("采纳建议标签失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("采纳建议标签失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const QString name = obj.value(QStringLiteral("tagName")).toString();
             const int cnt = obj.value(QStringLiteral("updatedAssets")).toInt(0);
-            showToast(QStringLiteral("已采纳为正式标签「%1」并标记 %2 项素材").arg(name).arg(cnt),
+            showToast(tr("已采纳为正式标签「%1」并标记 %n 项素材", nullptr, cnt).arg(name),
                       QStringLiteral("ok"));
             refreshSuggestedTags();
             refreshBatches();
@@ -311,13 +312,13 @@ void AiMcpController::mapSuggestedTag(const QString& id, const QString& targetTa
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_resolve_suggested_tag_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("映射标签失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("映射标签失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const QString name = obj.value(QStringLiteral("tagName")).toString();
             const int cnt = obj.value(QStringLiteral("updatedAssets")).toInt(0);
-            showToast(QStringLiteral("已映射到「%1」并记入别名表（更新 %2 项素材）").arg(name).arg(cnt),
+            showToast(tr("已映射到「%1」并记入别名表（更新 %n 项素材）", nullptr, cnt).arg(name),
                       QStringLiteral("ok"));
             refreshSuggestedTags();
             refreshBatches();
@@ -340,10 +341,10 @@ void AiMcpController::ignoreSuggestedTag(const QString& id) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_resolve_suggested_tag_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("忽略标签失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("忽略标签失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
-            showToast(QStringLiteral("已忽略该候选标签"), QStringLiteral("info"));
+            showToast(tr("已忽略该候选标签"), QStringLiteral("info"));
             refreshSuggestedTags();
         },
         dbUtf8.constData(), ro, body.constData());
@@ -381,7 +382,7 @@ void AiMcpController::scanCullingClusters(double similarityThreshold, int maxHam
             if (seq != m_cullingScanSeq) return;
             m_cullingScanning = false;
             if (!res.isOk()) {
-                showToast(QStringLiteral("近似废片扫描失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("近似废片扫描失败：%1").arg(res.message), QStringLiteral("error"));
                 emit cullingChanged();
                 return;
             }
@@ -412,11 +413,11 @@ void AiMcpController::applyCullingStackCover(const QStringList& assetIds,
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_apply_culling_action_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("收拢为素材叠失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("收拢为素材叠失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
-            showToast(obj.value(QStringLiteral("summary")).toString(QStringLiteral("已设为 Stack 封面并收拢")),
+            showToast(obj.value(QStringLiteral("summary")).toString(tr("已设为 Stack 封面并收拢")),
                       QStringLiteral("ok"));
             refreshBatches();
         },
@@ -444,11 +445,11 @@ void AiMcpController::applyCullingTagCleanup(const QStringList& nonKeeperIds,
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e3_apply_culling_action_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("标记待清理失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("标记待清理失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
-            showToast(obj.value(QStringLiteral("summary")).toString(QStringLiteral("已打标 AI-待清理")),
+            showToast(obj.value(QStringLiteral("summary")).toString(tr("已打标 AI-待清理")),
                       QStringLiteral("ok"));
             refreshBatches();
         },

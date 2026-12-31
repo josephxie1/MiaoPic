@@ -37,7 +37,7 @@ void PluginController::setPluginEnabled(const QString& pluginId, bool enabled) {
     saveDisabledIds();
     emit pluginsChanged();
     refreshPluginsInternal(false);
-    showToast((enabled ? QStringLiteral("已启用插件：%1") : QStringLiteral("已停用插件：%1"))
+    showToast((enabled ? tr("已启用插件：%1") : tr("已停用插件：%1"))
                   .arg(pluginId),
               QStringLiteral("info"));
 }
@@ -146,13 +146,13 @@ void PluginController::runAction(const QString& pluginId, const QString& actionI
     const bool isStandaloneConverter = (pluginId == QStringLiteral("miaopic.library-converter") &&
                                         actionId == QStringLiteral("convert-library"));
     if (!isStandaloneConverter && m_library != nullptr && m_library->readOnly()) {
-        const QString msg = QStringLiteral("当前素材库处于只读模式，禁止执行插件动作");
+        const QString msg = tr("当前素材库处于只读模式，禁止执行插件动作");
         showToast(msg, QStringLiteral("error"));
         emit actionCompleted(pluginId, actionId, false, msg);
         return;
     }
     if (m_disabledIds.contains(pluginId)) {
-        showToast(QStringLiteral("插件已停用，请先在插件管理中启用"), QStringLiteral("warning"));
+        showToast(tr("插件已停用，请先在插件管理中启用"), QStringLiteral("warning"));
         return;
     }
 
@@ -161,7 +161,7 @@ void PluginController::runAction(const QString& pluginId, const QString& actionI
         if (!actMeta.value(QStringLiteral("inputs")).toList().isEmpty()) {
             const QString sel = actMeta.value(QStringLiteral("selection")).toString().toLower();
             if (assetIds.isEmpty() && sel != QStringLiteral("none")) {
-                showToast(QStringLiteral("请先选择至少一张图片再执行「%1」")
+                showToast(tr("请先选择至少一张图片再执行「%1」")
                               .arg(actMeta.value(QStringLiteral("title")).toString()),
                           QStringLiteral("info"));
                 return;
@@ -199,8 +199,8 @@ void PluginController::runAction(const QString& pluginId, const QString& actionI
             setRunning(true, pluginId);
             m_progressPercent = -1.0;
             m_progressMessage = actTitle.isEmpty()
-                                    ? QStringLiteral("正在执行插件动作...")
-                                    : QStringLiteral("正在执行「%1」...").arg(actTitle);
+                                    ? tr("正在执行插件动作...")
+                                    : tr("正在执行「%1」...").arg(actTitle);
             emit progressChanged();
             return miaopic_plugin_run_action_with_events_async(
                 m_engine->engineHandle().raw(), reqId, FfiAsync::cStrOrNull(dbUtf8),
@@ -266,14 +266,14 @@ void PluginController::cancelRunningAction() {
         if (reqId != 0 && miaopic_plugin_cancel_action(reqId)) anyCancelled = true;
     }
     if (anyCancelled) {
-        showToast(QStringLiteral("正在中止插件动作..."), QStringLiteral("info"));
+        showToast(tr("正在中止插件动作..."), QStringLiteral("info"));
     }
 }
 
 void PluginController::cleanupPluginData(const QString& pluginId) {
     if (m_engine == nullptr || !m_engine->ready() || pluginId.isEmpty()) return;
     if (m_library != nullptr && m_library->readOnly()) {
-        showToast(QStringLiteral("当前素材库处于只读模式，禁止清理插件数据"),
+        showToast(tr("当前素材库处于只读模式，禁止清理插件数据"),
                   QStringLiteral("error"));
         return;
     }
@@ -288,7 +288,7 @@ void PluginController::cleanupPluginData(const QString& pluginId) {
             const int totalDeleted =
                 root.value(QStringLiteral("kvDeleted")).toInt() +
                 root.value(QStringLiteral("metaDeleted")).toInt();
-            showToast(QStringLiteral("已清理 %1 项插件数据").arg(totalDeleted),
+            showToast(tr("已清理 %n 项插件数据", nullptr, totalDeleted),
                       QStringLiteral("success"));
             if (!m_metaAssetId.isEmpty()) loadAssetMeta(m_metaAssetId);
         },

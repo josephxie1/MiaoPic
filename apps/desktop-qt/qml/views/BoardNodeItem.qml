@@ -257,12 +257,12 @@ Item {
                     clip: true
 
                     function beginEdit(): void {
-                        frameTitleInput.text = nodeRoot.title.length > 0 ? nodeRoot.title : "小画板"
+                        frameTitleInput.text = nodeRoot.title.length > 0 ? nodeRoot.title : qsTr("小画板")
                         frameTitleInput.forceActiveFocus()
                         frameTitleInput.selectAll()
                     }
                     function currentDraft(): string {
-                        return frameTitleInput.text.trim() || "小画板"
+                        return frameTitleInput.text.trim() || qsTr("小画板")
                     }
 
                     Rectangle {
@@ -278,7 +278,7 @@ Item {
                         width: Math.max(0, (parent.width - x * 2) / nodeRoot.liveTextScale)
                         height: parent.height / nodeRoot.liveTextScale
                         transformOrigin: Item.TopLeft; scale: nodeRoot.liveTextScale
-                        text: nodeRoot.title.length > 0 ? nodeRoot.title : "小画板"
+                        text: nodeRoot.title.length > 0 ? nodeRoot.title : qsTr("小画板")
                         color: Theme.textEmphasis; fontSize: Math.max(6, Math.min(120, Theme.fontSizeMd * nodeRoot.effectiveTextZoom)); fontWeight: Theme.weightEmphasis; elideRight: true
                     }
 
@@ -405,8 +405,8 @@ Item {
                 ColumnLayout {
                     width: parent ? parent.width : 0
                     spacing: 4
-                    MText { Layout.alignment: Qt.AlignHCenter; text: nodeRoot.isMissingAsset ? "⚠ 素材已移除" : "⚠ 磁盘已离线"; color: nodeRoot.isMissingAsset ? Theme.statusError : Theme.statusBusy; fontSize: Math.max(8, Math.min(36, Theme.fontSizeXs * nodeRoot.effectiveTextZoom)); fontWeight: Theme.weightEmphasis }
-                    MText { Layout.fillWidth: true; horizontalAlignment: Qt.AlignHCenter; text: nodeRoot.isMissingAsset ? "右键可替换为其他图片" : nodeRoot.fileName; color: Theme.textMuted; fontSize: Math.max(8, Math.min(28, Theme.fontSizeXs * nodeRoot.effectiveTextZoom)); wrap: true; maxLines: 2 }
+                    MText { Layout.alignment: Qt.AlignHCenter; text: nodeRoot.isMissingAsset ? qsTr("⚠ 素材已移除") : qsTr("⚠ 磁盘已离线"); color: nodeRoot.isMissingAsset ? Theme.statusError : Theme.statusBusy; fontSize: Math.max(8, Math.min(36, Theme.fontSizeXs * nodeRoot.effectiveTextZoom)); fontWeight: Theme.weightEmphasis }
+                    MText { Layout.fillWidth: true; horizontalAlignment: Qt.AlignHCenter; text: nodeRoot.isMissingAsset ? qsTr("右键可替换为其他图片") : nodeRoot.fileName; color: Theme.textMuted; fontSize: Math.max(8, Math.min(28, Theme.fontSizeXs * nodeRoot.effectiveTextZoom)); wrap: true; maxLines: 2 }
                 }
             }
         }
@@ -442,9 +442,11 @@ Item {
                         RowLayout {
                             anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                             spacing: 6
-                            MText { text: "⋮⋮ 拖动移动"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            //: 白板文字节点编辑时顶部拖条上的提示：按住这里拖动可移动该节点
+                            MText { text: qsTr("⋮⋮ 拖动移动"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
                             Item { Layout.fillWidth: true }
-                            MText { text: "Esc 完成"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            //: 白板文字节点编辑时的提示：按 Esc 键结束编辑
+                            MText { text: qsTr("Esc 完成"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
                         }
                         NodeDragArea { anchors.fill: parent; enabled: !nodeRoot.spaceHeld && !LibraryController.readOnly; singleNodeOnly: true }
                     }
@@ -456,7 +458,7 @@ Item {
                         height: Math.max(0, (parent.height - y * 2) / nodeRoot.liveTextScale)
                         transformOrigin: Item.TopLeft; scale: nodeRoot.liveTextScale; verticalAlignment: Qt.AlignTop
                         horizontalAlignment: nodeRoot.textHAlign
-                        text: nodeRoot.nodeText.length > 0 ? nodeRoot.nodeText : "双击编辑文字..."
+                        text: nodeRoot.nodeText.length > 0 ? nodeRoot.nodeText : qsTr("双击编辑文字...")
                         color: nodeRoot.effectiveTextColor
                         fontSize: Math.max(6, Math.min(320, nodeRoot.textFontSize * nodeRoot.effectiveTextZoom))
                         fontWeight: nodeRoot.effectiveTextWeight

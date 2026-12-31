@@ -36,7 +36,7 @@ void BoardController::copyImageNodeBitmapInternal(const QString& nodeId, bool in
     const BoardNodeItemData n = m_nodes[static_cast<size_t>(idx)];
     if (n.nodeType != QStringLiteral("image") || n.assetId.isEmpty() || n.assetOffline ||
         n.assetAbsPath.isEmpty()) {
-        showToast(QStringLiteral("无法复制位图：原图离线或已缺失"), QStringLiteral("error"));
+        showToast(tr("无法复制位图：原图离线或已缺失"), QStringLiteral("error"));
         return;
     }
 
@@ -51,7 +51,7 @@ void BoardController::copyImageNodeBitmapInternal(const QString& nodeId, bool in
                                                       n.assetFileHash);
             if (decoded.isNull()) {
                 return std::pair<QImage, QString>{
-                    {}, st.errorMessage.isEmpty() ? QStringLiteral("位图解码失败") : st.errorMessage};
+                    {}, st.errorMessage.isEmpty() ? tr("位图解码失败") : st.errorMessage};
             }
             QImage finalImg = applyNodeImageEffects(decoded, n.cachedHasCrop, n.cachedCropX,
                                                     n.cachedCropY, n.cachedCropW, n.cachedCropH,
@@ -67,7 +67,7 @@ void BoardController::copyImageNodeBitmapInternal(const QString& nodeId, bool in
             }
             auto& [img, err] = res;
             if (img.isNull()) {
-                showToast(QStringLiteral("复制位图失败：") + err, QStringLiteral("error"));
+                showToast(tr("复制位图失败：") + err, QStringLiteral("error"));
                 return;
             }
             if (QClipboard* cb = QGuiApplication::clipboard(); cb != nullptr) {
@@ -87,7 +87,7 @@ void BoardController::copyImageNodeBitmapInternal(const QString& nodeId, bool in
                 }
                 cb->setMimeData(mime);
             }
-            showToast(QStringLiteral("已复制图片位图（%1×%2）").arg(img.width()).arg(img.height()),
+            showToast(tr("已复制图片位图（%1×%2）").arg(img.width()).arg(img.height()),
                       QStringLiteral("ok"));
         });
 }
@@ -149,7 +149,7 @@ void BoardController::copySelectedNodesToClipboard() {
                     mime->setData(QString::fromLatin1(kBoardClipboardMime), marker.toUtf8());
                     cb->setMimeData(mime);
                 }
-                showToast(QStringLiteral("已复制纯文本与节点到剪贴板"), QStringLiteral("ok"));
+                showToast(tr("已复制纯文本与节点到剪贴板"), QStringLiteral("ok"));
                 return;
             }
         }
@@ -160,7 +160,8 @@ void BoardController::copySelectedNodesToClipboard() {
         mime->setData(QString::fromLatin1(kBoardClipboardMime), marker.toUtf8());
         cb->setMimeData(mime);
     }
-    showToast(QStringLiteral("已复制 %1 个白板节点").arg(m_selectedIds.size()), QStringLiteral("ok"));
+    showToast(tr("已复制 %n 个白板节点", nullptr, static_cast<int>(m_selectedIds.size())),
+              QStringLiteral("ok"));
 }
 
 bool BoardController::canPaste() const {
@@ -245,7 +246,7 @@ void BoardController::pasteAtWorld(double worldX, double worldY) {
                 nullptr, this, [img]() { return encodeQImageToPngBytes(img); },
                 [this, dbPath, epoch, bid, worldX, worldY](QByteArray pngBytes) {
                     if (pngBytes.isEmpty()) {
-                        showToast(QStringLiteral("剪贴板位图编码失败"), QStringLiteral("error"));
+                        showToast(tr("剪贴板位图编码失败"), QStringLiteral("error"));
                         return;
                     }
                     if (!m_boardOpen || m_boardId != bid || m_libraryCtrl == nullptr ||
@@ -259,7 +260,7 @@ void BoardController::pasteAtWorld(double worldX, double worldY) {
                         miaopic_import_clipboard_async,
                         [this, epoch, bid, worldX, worldY](const FfiCallResult& res) {
                             if (!res.isOk()) {
-                                showToast(QStringLiteral("粘贴截图入库失败：") + res.message,
+                                showToast(tr("粘贴截图入库失败：") + res.message,
                                           QStringLiteral("error"));
                                 return;
                             }
@@ -314,7 +315,7 @@ void BoardController::pasteAtWorld(double worldX, double worldY) {
                             rebuildNodesVariant();
                             emit selectionChanged();
                             flushDirtyPatch();
-                            showToast(QStringLiteral("已粘贴截图并自动入库"), QStringLiteral("ok"));
+                            showToast(tr("已粘贴截图并自动入库"), QStringLiteral("ok"));
                         },
                         [this](const FfiCallResult& sub) {
                             showToast(sub.message, QStringLiteral("error"));
@@ -334,7 +335,7 @@ void BoardController::pasteAtWorld(double worldX, double worldY) {
         }
     }
 
-    showToast(QStringLiteral("剪贴板中没有可粘贴的白板节点、截图或文本"), QStringLiteral("info"));
+    showToast(tr("剪贴板中没有可粘贴的白板节点、截图或文本"), QStringLiteral("info"));
 }
 
 void BoardController::exportNodesAsCollagePng(const QStringList& nodeIds,
@@ -381,11 +382,11 @@ void BoardController::exportNodesAsCollagePng(const QStringList& nodeIds,
         [this, localPath](CollageExportResult res) {
             if (res.saved) {
                 const QString msg =
-                    QStringLiteral("已导出高清拼图 PNG（%1×%2）").arg(res.width).arg(res.height);
+                    tr("已导出高清拼图 PNG（%1×%2）").arg(res.width).arg(res.height);
                 showToast(msg, QStringLiteral("ok"));
                 emit exportCompleted(true, localPath, msg);
             } else {
-                const QString msg = QStringLiteral("导出拼图 PNG 失败，请检查目标路径权限");
+                const QString msg = tr("导出拼图 PNG 失败，请检查目标路径权限");
                 showToast(msg, QStringLiteral("error"));
                 emit exportCompleted(false, localPath, msg);
             }

@@ -128,7 +128,7 @@ Item {
             MText {
                 id: hintLbl
                 anchors.centerIn: parent
-                text: "在画面上按住拖拽框选局部材质 / 光影 / 构图，松手即搜相似素材"
+                text: qsTr("在画面上按住拖拽框选局部材质 / 光影 / 构图，松手即搜相似素材")
                 color: Theme.textPrimary
                 fontSize: Theme.fontSizeSm
             }
@@ -221,21 +221,23 @@ Item {
                 MText {
                     Layout.fillWidth: true
                     text: AiMcpController.cropSearching
-                        ? "正在计算局部视觉特征..."
-                        : ("局部相似结果 (" + AiMcpController.cropSearchHits.length + ")")
+                        ? qsTr("正在计算局部视觉特征...")
+                        : qsTr("局部相似结果 (%1)").arg(String(AiMcpController.cropSearchHits.length))
                     color: Theme.textEmphasis
                     fontSize: Theme.fontSizeSm
                     fontWeight: Theme.weightEmphasis
                     elideRight: true
                 }
                 MButton {
-                    text: "重搜"
+                    //: 灯箱「框选局部搜图」结果面板的按钮：用当前选框重新搜索一次
+                    text: qsTr("重搜")
                     compact: true
                     enabled: cropRoot.hasSelection && !AiMcpController.cropSearching
                     onClicked: cropRoot.triggerSearch()
                 }
                 MButton {
-                    text: "退出"
+                    //: 灯箱「框选局部搜图」结果面板的按钮：退出框选搜图模式（不是退出程序）
+                    text: qsTr("退出")
                     compact: true
                     onClicked: cropRoot.requestCloseMode()
                 }
@@ -244,8 +246,8 @@ Item {
             MText {
                 visible: AiMcpController.cropSearchEngine.length > 0
                 Layout.fillWidth: true
-                text: "引擎：" + AiMcpController.cropSearchEngine
-                    + " · 视觉索引库 " + AiMcpController.cropSearchTotalIndexed + " 项"
+                text: qsTr("引擎：%1").arg(String(AiMcpController.cropSearchEngine))
+                    + " · " + qsTr("视觉索引库 %n 项", "", AiMcpController.cropSearchTotalIndexed)
                 color: Theme.textMuted
                 fontSize: Theme.fontSizeXs
                 elideRight: true
@@ -264,8 +266,8 @@ Item {
                 MText {
                     Layout.fillWidth: true
                     text: AiMcpController.cropSearchTotalIndexed === 0
-                        ? "当前素材库尚未构建本地视觉向量索引，构建后即可毫秒级框选搜图。"
-                        : "当前区域未匹配到相似素材，可尝试框选更大的视觉主体。"
+                        ? qsTr("当前素材库尚未构建本地视觉向量索引，构建后即可毫秒级框选搜图。")
+                        : qsTr("当前区域未匹配到相似素材，可尝试框选更大的视觉主体。")
                     color: Theme.textSecondary
                     fontSize: Theme.fontSizeXs
                     wrap: true
@@ -274,7 +276,7 @@ Item {
                 MButton {
                     visible: AiMcpController.cropSearchTotalIndexed === 0 && !LibraryController.readOnly
                     Layout.alignment: Qt.AlignHCenter
-                    text: AiMcpController.aiTaskRunning ? "正在构建索引..." : "立即构建本地视觉索引"
+                    text: AiMcpController.aiTaskRunning ? qsTr("正在构建索引...") : qsTr("立即构建本地视觉索引")
                     variant: "primary"
                     compact: true
                     enabled: !AiMcpController.aiTaskRunning

@@ -35,7 +35,7 @@ ColumnLayout {
                 }
                 MText {
                     Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.alignment: Qt.AlignVCenter
-                    text: "智能文件夹"
+                    text: qsTr("智能文件夹")
                     color: sfHeaderMouse.containsMouse ? Theme.textSecondary : Theme.textMuted
                     fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true
                 }
@@ -58,7 +58,7 @@ ColumnLayout {
             objectName: "createSmartFolderPlusBtn"
             visible: !LibraryController.readOnly; enabled: LibraryController.libraryOpen
             Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.alignment: Qt.AlignVCenter
-            iconName: "plus"; iconSize: 13; tooltipText: "新建智能文件夹"; buttonSize: 22; circular: true
+            iconName: "plus"; iconSize: 13; tooltipText: qsTr("新建智能文件夹"); buttonSize: 22; circular: true
             onClicked: sfPanel.requestCreateSmartFolder(LibraryController.activeSearchQuery)
         }
     }
@@ -113,8 +113,8 @@ ColumnLayout {
                 RowLayout {
                     visible: sfHover.hovered && !sfRow.isInlineRenaming && !LibraryController.readOnly
                     Layout.alignment: Qt.AlignVCenter; spacing: 2
-                    MIconButton { iconName: "edit"; iconSize: 11; tooltipText: "重命名"; buttonSize: 22; circular: true; onClicked: sfPanel.editingSmartId = sfRow.sfId }
-                    MIconButton { iconName: "close"; iconSize: 11; danger: true; tooltipText: "删除"; buttonSize: 22; circular: true; onClicked: SearchController.deleteSmartFolder(sfRow.sfId) }
+                    MIconButton { iconName: "edit"; iconSize: 11; tooltipText: qsTr("重命名"); buttonSize: 22; circular: true; onClicked: sfPanel.editingSmartId = sfRow.sfId }
+                    MIconButton { iconName: "close"; iconSize: 11; danger: true; tooltipText: qsTr("删除"); buttonSize: 22; circular: true; onClicked: SearchController.deleteSmartFolder(sfRow.sfId) }
                 }
 
                 MText {

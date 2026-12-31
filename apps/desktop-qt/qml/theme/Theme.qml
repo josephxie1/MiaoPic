@@ -189,18 +189,18 @@ QtObject {
 
     // 文件夹统一预设色板（菜单快捷 8 色与完整 12 色单一真相源）
     readonly property var folderQuickSwatches: [
-        { name: "珊瑚红", hex: "#E55B5B" }, { name: "琥珀橙", hex: "#E88B38" },
-        { name: "暖金黄", hex: "#DCA82B" }, { name: "翡翠绿", hex: "#34A86C" },
-        { name: "青碧蓝", hex: "#26A6A6" }, { name: "晴空蓝", hex: "#3B82F6" },
-        { name: "靛罗紫", hex: "#7C5CE6" }, { name: "樱花粉", hex: "#D9569B" }
+        { name: qsTr("珊瑚红"), hex: "#E55B5B" }, { name: qsTr("琥珀橙"), hex: "#E88B38" },
+        { name: qsTr("暖金黄"), hex: "#DCA82B" }, { name: qsTr("翡翠绿"), hex: "#34A86C" },
+        { name: qsTr("青碧蓝"), hex: "#26A6A6" }, { name: qsTr("晴空蓝"), hex: "#3B82F6" },
+        { name: qsTr("靛罗紫"), hex: "#7C5CE6" }, { name: qsTr("樱花粉"), hex: "#D9569B" }
     ]
     readonly property var folderColorPresets: [
-        { name: "珊瑚红", hex: "#E55B5B" }, { name: "暖砖红", hex: "#D9534F" },
-        { name: "琥珀橙", hex: "#E88B38" }, { name: "暖金黄", hex: "#DCA82B" },
-        { name: "橄榄绿", hex: "#7FA63E" }, { name: "翡翠绿", hex: "#34A86C" },
-        { name: "青碧蓝", hex: "#26A6A6" }, { name: "晴空蓝", hex: "#3B82F6" },
-        { name: "钴海蓝", hex: "#4E78E8" }, { name: "靛罗紫", hex: "#7C5CE6" },
-        { name: "樱花粉", hex: "#D9569B" }, { name: "石墨灰", hex: "#7E8392" }
+        { name: qsTr("珊瑚红"), hex: "#E55B5B" }, { name: qsTr("暖砖红"), hex: "#D9534F" },
+        { name: qsTr("琥珀橙"), hex: "#E88B38" }, { name: qsTr("暖金黄"), hex: "#DCA82B" },
+        { name: qsTr("橄榄绿"), hex: "#7FA63E" }, { name: qsTr("翡翠绿"), hex: "#34A86C" },
+        { name: qsTr("青碧蓝"), hex: "#26A6A6" }, { name: qsTr("晴空蓝"), hex: "#3B82F6" },
+        { name: qsTr("钴海蓝"), hex: "#4E78E8" }, { name: qsTr("靛罗紫"), hex: "#7C5CE6" },
+        { name: qsTr("樱花粉"), hex: "#D9569B" }, { name: qsTr("石墨灰"), hex: "#7E8392" }
     ]
 
     // 业务语义别名

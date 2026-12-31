@@ -67,6 +67,8 @@ int main(int argc, char* argv[]) {
     opts.disableBackgroundPregen = true;
     opts.disableAutoUpdateCheck = true;
     opts.customConfigDir = tempRoot.filePath(QStringLiteral("cfg"));
+    // 下面的断言按源语言（简体中文）文案写的，锁定语言，不随测试机的系统语言变化。
+    opts.uiLanguageOverride = QStringLiteral("zh_CN");
     coordinator.initialize(app, fonts, opts);
 
     QQmlApplicationEngine engine;

@@ -9,7 +9,7 @@ import MiaoPic
 MModal {
     id: diffModal
 
-    title: "AI 变更预览（先审后改）"
+    title: qsTr("AI 变更预览（先审后改）")
     dialogWidth: 780
     open: AiMcpController.diffPreviewOpen
 
@@ -55,26 +55,26 @@ MModal {
         if (!obj || typeof obj !== "object") return "—"
         const parts = []
         if (Array.isArray(obj.tags)) {
-            parts.push("标签: [" + obj.tags.join(", ") + "]")
+            parts.push(qsTr("标签: [%1]").arg(String(obj.tags.join(", "))))
         }
         if (obj.rating !== undefined && obj.rating !== null) {
-            parts.push("星标: " + Number(obj.rating) + "★")
+            parts.push(qsTr("星标: %1★").arg(String(Number(obj.rating))))
         }
         if (obj.fileName !== undefined) {
-            parts.push("文件名: " + String(obj.fileName))
+            parts.push(qsTr("文件名: %1").arg(String(obj.fileName)))
         }
         if (Array.isArray(obj.folderNames)) {
-            parts.push("目录: " + (obj.folderNames.length > 0 ? obj.folderNames.join(" / ") : "未分类"))
+            parts.push(qsTr("目录: %1").arg(String(obj.folderNames.length > 0 ? obj.folderNames.join(" / ") : qsTr("未分类"))))
         }
         if (obj.name !== undefined && obj.parentId !== undefined) {
-            parts.push("目录名: " + String(obj.name))
+            parts.push(qsTr("目录名: %1").arg(String(obj.name)))
         }
         if (obj.action !== undefined) {
-            parts.push("叠放动作: " + String(obj.action))
+            parts.push(qsTr("叠放动作: %1").arg(String(obj.action)))
         }
         if (obj.note !== undefined && String(obj.note).length > 0) {
             const n = String(obj.note)
-            parts.push("备注: " + (n.length > 48 ? n.slice(0, 48) + "…" : n))
+            parts.push(qsTr("备注: %1").arg(String(n.length > 48 ? n.slice(0, 48) + "…" : n)))
         }
         return parts.length > 0 ? parts.join(" · ") : JSON.stringify(obj)
     }
@@ -90,8 +90,8 @@ MModal {
 
         MText {
             text: AiMcpController.pendingProposals.length > 0
-                ? ("待审提案 " + AiMcpController.pendingProposals.length + " 项")
-                : "暂无待审变更提案"
+                ? qsTr("待审提案 %n 项", "", AiMcpController.pendingProposals.length)
+                : qsTr("暂无待审变更提案")
             color: Theme.textEmphasis
             fontSize: Theme.fontSizeSm
             fontWeight: Theme.weightEmphasis
@@ -100,21 +100,21 @@ MModal {
         Item { Layout.fillWidth: true }
 
         MButton {
-            text: "全选"
+            text: qsTr("全选")
             variant: "ghost"
             compact: true
             visible: diffModal.activeProposal && diffModal.activeProposal.id
             onClicked: diffModal.setAllSelected(true)
         }
         MButton {
-            text: "全不选"
+            text: qsTr("全不选")
             variant: "ghost"
             compact: true
             visible: diffModal.activeProposal && diffModal.activeProposal.id
             onClicked: diffModal.setAllSelected(false)
         }
         MButton {
-            text: "刷新"
+            text: qsTr("刷新")
             variant: "ghost"
             compact: true
             onClicked: AiMcpController.refreshProposals("pending")
@@ -131,7 +131,7 @@ MModal {
             delegate: MPill {
                 id: propPill
                 required property var modelData
-                label: String(propPill.modelData.title || "提案") + " (" + Number(propPill.modelData.affectedCount || 0) + ")"
+                label: String(propPill.modelData.title || qsTr("提案")) + " (" + Number(propPill.modelData.affectedCount || 0) + ")"
                 active: diffModal.activeProposal && String(diffModal.activeProposal.id) === String(propPill.modelData.id)
                 onClicked: diffModal.activeProposal = propPill.modelData
             }
@@ -155,7 +155,7 @@ MModal {
 
             MText {
                 Layout.fillWidth: true
-                text: String(diffModal.activeProposal.title || "AI 变更提案")
+                text: String(diffModal.activeProposal.title || qsTr("AI 变更提案"))
                 color: Theme.textEmphasis
                 fontSize: Theme.fontSizeSm
                 fontWeight: Theme.weightEmphasis
@@ -163,7 +163,7 @@ MModal {
             }
             MText {
                 Layout.fillWidth: true
-                text: "来源：" + String(diffModal.activeProposal.clientName || diffModal.activeProposal.source || "MCP")
+                text: qsTr("来源：%1").arg(String(diffModal.activeProposal.clientName || diffModal.activeProposal.source || "MCP"))
                     + " · " + String(diffModal.activeProposal.summary || "")
                 color: Theme.textSecondary
                 fontSize: Theme.fontSizeXs
@@ -180,7 +180,7 @@ MModal {
 
         MText {
             anchors.centerIn: parent
-            text: "当前没有等待审批的 AI / MCP 变更提案"
+            text: qsTr("当前没有等待审批的 AI / MCP 变更提案")
             color: Theme.textMuted
             fontSize: Theme.fontSizeSm
         }
@@ -222,7 +222,11 @@ MModal {
                     spacing: 8
 
                     MButton {
-                        text: opCard.isChecked ? "已选" : "跳过"
+                        text: opCard.isChecked
+                            //: AI 变更预览里每条变更前的勾选按钮：这一条已勾选，提交时会应用
+                            ? qsTr("已选")
+                            //: AI 变更预览里每条变更前的勾选按钮：这一条未勾选，提交时会被跳过（表示状态，不是动作）
+                            : qsTr("跳过")
                         compact: true
                         pill: true
                         active: opCard.isChecked
@@ -264,7 +268,7 @@ MModal {
                         MText {
                             id: beforeTxt
                             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
-                            text: "变更前：" + diffModal.formatValueSummary(opCard.modelData.before)
+                            text: qsTr("变更前：%1").arg(String(diffModal.formatValueSummary(opCard.modelData.before)))
                             color: Theme.textSecondary
                             fontSize: Theme.fontSizeXs
                             wrap: true
@@ -283,7 +287,7 @@ MModal {
                         MText {
                             id: afterTxt
                             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 10 }
-                            text: "变更后：" + diffModal.formatValueSummary(opCard.modelData.after)
+                            text: qsTr("变更后：%1").arg(String(diffModal.formatValueSummary(opCard.modelData.after)))
                             color: Theme.textEmphasis
                             fontSize: Theme.fontSizeXs
                             wrap: true
@@ -321,13 +325,13 @@ MModal {
 
         MText {
             Layout.fillWidth: true
-            text: "已勾选 " + diffModal.selectedIndicesList().length + " 项 · 提交后记录完整审计日志，可随时一键撤销"
+            text: qsTr("已勾选 %n 项", "", diffModal.selectedIndicesList().length) + " · " + qsTr("提交后记录完整审计日志，可随时一键撤销")
             color: Theme.textMuted
             fontSize: Theme.fontSizeXs
         }
 
         MButton {
-            text: "拒绝提案"
+            text: qsTr("拒绝提案")
             variant: "danger"
             onClicked: {
                 const pid = String(diffModal.activeProposal.id || "")
@@ -336,7 +340,7 @@ MModal {
         }
 
         MButton {
-            text: "提交选中变更"
+            text: qsTr("提交选中变更")
             variant: "primary"
             enabled: !LibraryController.readOnly && diffModal.selectedIndicesList().length > 0
             onClicked: {

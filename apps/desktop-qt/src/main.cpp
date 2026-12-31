@@ -8,8 +8,11 @@
 #include <QQuickWindow>
 #include <QTimer>
 
+#include <QFile>
+
 #include "app/AppCoordinator.h"
 #include "platform/FontLoader.h"
+#include "platform/UiLanguage.h"
 
 int main(int argc, char* argv[]) {
     QElapsedTimer startupTimer;
@@ -76,6 +79,20 @@ int main(int argc, char* argv[]) {
             app.arguments().contains(QStringLiteral("--require-bundled-fonts"));
         if (mainWindow == nullptr || !coordinator.engine().ready()) {
             return 2;
+        }
+        // 界面语言：国际通用语言必须在包里；每门语言的译文都要能加载，并且填了自己的语言名。
+        if (!miaopic::UiLanguage::isAvailable(QString::fromLatin1(miaopic::UiLanguage::kInternational))) {
+            qCritical() << "[HealthCheck] UI translation for the international language is missing:"
+                        << miaopic::UiLanguage::kInternational;
+            return 7;
+        }
+        for (const miaopic::UiLanguageInfo& lang : miaopic::UiLanguage::available()) {
+            const QString qm = miaopic::UiLanguage::translationResource(lang.code);
+            if (lang.nativeName.isEmpty() || (!qm.isEmpty() && !QFile::exists(qm))) {
+                qCritical().noquote() << "[HealthCheck] UI translation is broken or has no language name:"
+                                      << lang.code;
+                return 7;
+            }
         }
         if (requireBundledFonts && !fonts.usingBundledPrimary) {
             qCritical() << "[HealthCheck] Bundled Sarasa UI SC font was not loaded from assets/fonts!";

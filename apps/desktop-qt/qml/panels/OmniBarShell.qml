@@ -248,8 +248,10 @@ Rectangle {
         MPill {
             Layout.alignment: Qt.AlignVCenter
             visible: bar.scopeRaw.length > 0
-            prefix: "域"
-            label: bar.scopeRaw === "A/" ? "全局" : (bar.scopeRaw === "./" ? "本层" : "白板")
+            //: 搜索栏里「搜索范围」胶囊的前缀，意为范围 / 作用域
+            prefix: qsTr("域")
+            //: 搜索范围胶囊的取值：全局 = 整个素材库；本层 = 只搜当前文件夹这一层（不含子文件夹）；白板 = 只搜已加入白板的素材
+            label: bar.scopeRaw === "A/" ? qsTr("全局") : (bar.scopeRaw === "./" ? qsTr("本层") : qsTr("白板"))
             removable: true
             active: true
             onRemoved: bar.clearScope()
@@ -424,7 +426,8 @@ Rectangle {
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                 visible: input.text.length === 0 && input.preeditText.length === 0
                     && bar.committedTokens.length === 0 && bar.scopeRaw.length === 0
-                text: "搜索素材、颜色或 ?描述画面…"
+                //: 搜索栏占位提示。「?」是触发按画面描述搜图的前缀字符，译文里保留这个半角问号
+                text: qsTr("搜索素材、颜色或 ?描述画面…")
                 color: Theme.textMuted
                 fontSize: Theme.fontSizeSm
                 elideRight: true
@@ -443,7 +446,7 @@ Rectangle {
             MText {
                 id: visualModeLbl
                 anchors.centerIn: parent
-                text: bar.visualBusy ? "搜图中…" : "↵ 搜图"
+                text: bar.visualBusy ? qsTr("搜图中…") : qsTr("↵ 搜图")
                 color: Theme.accentText
                 fontSize: Theme.fontSizeXs
                 fontWeight: Theme.weightEmphasis
@@ -470,7 +473,7 @@ Rectangle {
             iconSize: 15
             buttonSize: 24
             circular: true
-            tooltipText: "以图搜图"
+            tooltipText: qsTr("以图搜图")
             onClicked: imageSearchMenu.popup(imageSearchBtn, 0, imageSearchBtn.height + 6)
         }
 
@@ -481,7 +484,7 @@ Rectangle {
             iconSize: 14
             buttonSize: 24
             circular: true
-            tooltipText: "存为智能文件夹"
+            tooltipText: qsTr("存为智能文件夹")
             onClicked: bar.requestSaveSmartFolder(bar.fullQueryText())
         }
 
@@ -492,7 +495,8 @@ Rectangle {
             iconSize: 12
             buttonSize: 24
             circular: true
-            tooltipText: "清空"
+            //: 搜索栏右侧按钮：清空搜索栏里的全部搜索条件
+            tooltipText: qsTr("清空")
             onClicked: bar.clearAll()
         }
     }
@@ -503,12 +507,12 @@ Rectangle {
 
         MContextMenuItem {
             leadingIconName: "image-search"
-            text: "选择图片搜图…"
+            text: qsTr("选择图片搜图…")
             onTriggered: imageSearchFileDialog.open()
         }
         MContextMenuItem {
             leadingIconName: "copy"
-            text: "剪贴板图片搜图"
+            text: qsTr("剪贴板图片搜图")
             shortcutHint: "Ctrl+V"
             onTriggered: bar.runClipboardImageSearch()
         }
@@ -516,10 +520,10 @@ Rectangle {
 
     FileDialog {
         id: imageSearchFileDialog
-        title: "选择用于以图搜图的图片"
+        title: qsTr("选择用于以图搜图的图片")
         nameFilters: [
-            "图片文件 (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.tif *.tiff *.psd *.psb *.heic *.heif *.avif *.jxl *.dng *.cr2 *.arw *.nef *.hdr *.exr *.tga *.ico *.qoi)",
-            "所有文件 (*)"
+            qsTr("图片文件 (%1)").arg("*.png *.jpg *.jpeg *.webp *.bmp *.gif *.tif *.tiff *.psd *.psb *.heic *.heif *.avif *.jxl *.dng *.cr2 *.arw *.nef *.hdr *.exr *.tga *.ico *.qoi"),
+            qsTr("所有文件 (*)")
         ]
         onAccepted: AiMcpController.runImageFileSearch(String(selectedFile), bar.currentOmniFilterText())
     }

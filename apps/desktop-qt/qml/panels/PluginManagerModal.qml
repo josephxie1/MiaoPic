@@ -27,7 +27,7 @@ MGlassSplitModal {
 
     splitLayout: true
     sidebarIcon: "puzzle"
-    sidebarTitle: "插件管理"
+    sidebarTitle: qsTr("插件管理")
 
     readonly property var sidecarPlugins: PluginController.plugins ? PluginController.plugins : []
     readonly property var l3Codecs: (PluginController.l3CodecStatus && PluginController.l3CodecStatus.codecs)
@@ -188,8 +188,8 @@ MGlassSplitModal {
 
     FileDialog {
         id: pluginArchivePicker
-        title: "选择 MiaoPic 插件包或 manifest.json"
-        nameFilters: ["MiaoPic 插件包 (*.mplugin *.zip manifest.json)", "所有文件 (*)"]
+        title: qsTr("选择 MiaoPic 插件包或 manifest.json")
+        nameFilters: [qsTr("MiaoPic 插件包 (%1)").arg("*.mplugin *.zip manifest.json"), qsTr("所有文件 (*)")]
         onAccepted: {
             const p = PluginController.urlToLocalPath(selectedFile)
             if (p.length > 0) PluginController.inspectPluginSource(p)
@@ -198,7 +198,7 @@ MGlassSplitModal {
 
     FolderDialog {
         id: pluginFolderPicker
-        title: "选择包含 manifest.json 的插件文件夹"
+        title: qsTr("选择包含 manifest.json 的插件文件夹")
         onAccepted: {
             const p = PluginController.urlToLocalPath(selectedFolder)
             if (p.length > 0) PluginController.inspectPluginSource(p)
@@ -215,10 +215,10 @@ MGlassSplitModal {
             selectable: true
             activeId: modalRoot.activeSection
             items: [
-                { id: "all",     icon: "puzzle",  label: "全部插件",  count: modalRoot.allItems.length },
-                { id: "enabled", icon: "check",   label: "已启用",    count: modalRoot.enabledCount },
-                { id: "sidecar", icon: "package", label: "功能扩展",  count: modalRoot.sidecarPlugins.length },
-                { id: "l3",      icon: "cpu",     label: "格式编解码", count: modalRoot.l3Codecs.length }
+                { id: "all",     icon: "puzzle",  label: qsTr("全部插件"),  count: modalRoot.allItems.length },
+                { id: "enabled", icon: "check",   label: qsTr("已启用"),    count: modalRoot.enabledCount },
+                { id: "sidecar", icon: "package", label: qsTr("功能扩展"),  count: modalRoot.sidecarPlugins.length },
+                { id: "l3",      icon: "cpu",     label: qsTr("格式编解码"), count: modalRoot.l3Codecs.length }
             ]
             onTriggered: (secId) => {
                 modalRoot.activeSection = secId
@@ -241,10 +241,10 @@ MGlassSplitModal {
             Layout.margins: 10
             selectable: false
             items: [
-                { id: "pkg",     icon: "import",      label: PluginController.importing ? "导入中..." : "导入插件包", disabled: PluginController.importing },
-                { id: "dir",     icon: "folder-open", label: "导入插件目录", disabled: PluginController.importing },
-                { id: "userDir", icon: "external",    label: "打开插件目录", chevron: true },
-                { id: "l3Dir",   icon: "folder",      label: "打开编解码目录", chevron: true }
+                { id: "pkg",     icon: "import",      label: PluginController.importing ? qsTr("导入中...") : qsTr("导入插件包"), disabled: PluginController.importing },
+                { id: "dir",     icon: "folder-open", label: qsTr("导入插件目录"), disabled: PluginController.importing },
+                { id: "userDir", icon: "external",    label: qsTr("打开插件目录"), chevron: true },
+                { id: "l3Dir",   icon: "folder",      label: qsTr("打开编解码目录"), chevron: true }
             ]
             onTriggered: (actId) => {
                 if (actId === "pkg") pluginArchivePicker.open()
@@ -271,7 +271,7 @@ MGlassSplitModal {
             Layout.rightMargin: 14
             Layout.topMargin: 10
             Layout.bottomMargin: 12
-            text: "支持拖入 .mplugin / .zip"
+            text: qsTr("支持拖入 .mplugin / .zip")
             color: Theme.textMuted
             fontSize: Theme.fontSizeXs
             wrap: true
@@ -319,7 +319,7 @@ MGlassSplitModal {
                         radius: 16
                         leadingIconName: "search"
                         clearable: true
-                        placeholder: "搜索插件…"
+                        placeholder: qsTr("搜索插件…")
                         bgColor: Theme.bgInput
                         focusBgColor: Theme.bgInputFocus
                         borderColor: Theme.borderSubtle
@@ -352,8 +352,8 @@ MGlassSplitModal {
 
                         Repeater {
                             model: [
-                                { mode: "grid", icon: "all",  tip: "网格视图" },
-                                { mode: "list", icon: "list", tip: "列表视图" }
+                                { mode: "grid", icon: "all",  tip: qsTr("网格视图") },
+                                { mode: "list", icon: "list", tip: qsTr("列表视图") }
                             ]
                             delegate: Rectangle {
                                 id: vmBtn
@@ -389,7 +389,7 @@ MGlassSplitModal {
 
                 MIconButton {
                     iconName: "refresh"
-                    tooltipText: "刷新"
+                    tooltipText: qsTr("刷新")
                     buttonSize: 30
                     iconSize: 15
                     circular: true
@@ -398,7 +398,7 @@ MGlassSplitModal {
 
                 MIconButton {
                     iconName: "close"
-                    tooltipText: "关闭 (Esc)"
+                    tooltipText: qsTr("关闭 (Esc)")
                     buttonSize: 30
                     iconSize: 15
                     circular: true
@@ -420,11 +420,12 @@ MGlassSplitModal {
 
             Repeater {
                 model: [
-                    { id: "all",        label: "全部" },
-                    { id: "official",   label: "官方内置" },
-                    { id: "thirdparty", label: "第三方" },
-                    { id: "meta",       label: "元信息 / AI" },
-                    { id: "l3",         label: "格式编解码" }
+                    //: 插件分类筛选胶囊：不限分类，显示全部插件
+                    { id: "all",        label: qsTr("全部") },
+                    { id: "official",   label: qsTr("官方内置") },
+                    { id: "thirdparty", label: qsTr("第三方") },
+                    { id: "meta",       label: qsTr("元信息 / AI") },
+                    { id: "l3",         label: qsTr("格式编解码") }
                 ]
                 delegate: Rectangle {
                     id: catPill
@@ -465,7 +466,7 @@ MGlassSplitModal {
 
             MPill {
                 visible: modalRoot.l3Rejected.length > 0
-                label: "已拦截 " + modalRoot.l3Rejected.length + " 个不合规库"
+                label: qsTr("已拦截 %n 个不合规库", "", modalRoot.l3Rejected.length)
             }
         }
 
@@ -574,10 +575,10 @@ MGlassSplitModal {
                             Layout.fillWidth: true
                             horizontalAlignment: Qt.AlignHCenter
                             text: modalRoot.searchQuery.trim().length > 0
-                                ? "未找到匹配的插件"
+                                ? qsTr("未找到匹配的插件")
                                 : (modalRoot.activeSection === "l3" || modalRoot.activeCategory === "l3"
-                                    ? "暂无格式编解码插件"
-                                    : "暂无插件")
+                                    ? qsTr("暂无格式编解码插件")
+                                    : qsTr("暂无插件"))
                             color: Theme.textEmphasis
                             fontSize: Theme.fontSizeMd
                             fontWeight: Theme.weightEmphasis
@@ -587,8 +588,8 @@ MGlassSplitModal {
                             Layout.fillWidth: true
                             horizontalAlignment: Qt.AlignHCenter
                             text: (modalRoot.activeSection === "l3" || modalRoot.activeCategory === "l3")
-                                ? "可将编解码插件 (.dll) 放入 codecs-l3 目录"
-                                : "导入 .mplugin / .zip 或直接拖入插件目录"
+                                ? qsTr("可将编解码插件 (.dll) 放入 codecs-l3 目录")
+                                : qsTr("导入 .mplugin / .zip 或直接拖入插件目录")
                             color: Theme.textMuted
                             fontSize: Theme.fontSizeXs
                             wrap: true
@@ -599,7 +600,7 @@ MGlassSplitModal {
                             spacing: 8
                             MButton {
                                 visible: modalRoot.searchQuery.trim().length > 0 || modalRoot.activeCategory !== "all" || modalRoot.activeSection !== "all"
-                                text: "查看全部"
+                                text: qsTr("查看全部")
                                 compact: true
                                 onClicked: {
                                     modalRoot.activeSection = "all"
@@ -610,14 +611,14 @@ MGlassSplitModal {
                             }
                             MButton {
                                 visible: modalRoot.activeSection === "l3" || modalRoot.activeCategory === "l3"
-                                text: "打开编解码目录"
+                                text: qsTr("打开编解码目录")
                                 compact: true
                                 variant: "primary"
                                 onClicked: PluginController.openL3CodecsDir()
                             }
                             MButton {
                                 visible: modalRoot.activeSection !== "l3" && modalRoot.activeCategory !== "l3"
-                                text: "导入插件包"
+                                text: qsTr("导入插件包")
                                 compact: true
                                 variant: "primary"
                                 onClicked: pluginArchivePicker.open()
@@ -637,7 +638,7 @@ MGlassSplitModal {
 
             MText {
                 anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                text: modalRoot.filteredItems.length + " 项"
+                text: qsTr("%n 项", "", modalRoot.filteredItems.length)
                 color: Theme.textMuted
                 fontFamily: Theme.fontMono
                 fontSize: Theme.fontSizeXs
@@ -653,7 +654,7 @@ MGlassSplitModal {
                     buttonSize: 26
                     iconSize: 14
                     enabled: modalRoot.safePage > 0
-                    tooltipText: "上一页"
+                    tooltipText: qsTr("上一页")
                     onClicked: { modalRoot.currentPage = Math.max(0, modalRoot.safePage - 1); cardsFlick.contentY = 0 }
                 }
 
@@ -687,7 +688,7 @@ MGlassSplitModal {
                     buttonSize: 26
                     iconSize: 14
                     enabled: modalRoot.safePage < modalRoot.totalPages - 1
-                    tooltipText: "下一页"
+                    tooltipText: qsTr("下一页")
                     onClicked: { modalRoot.currentPage = Math.min(modalRoot.totalPages - 1, modalRoot.safePage + 1); cardsFlick.contentY = 0 }
                 }
             }
@@ -739,14 +740,14 @@ MGlassSplitModal {
                 MIcon { Layout.alignment: Qt.AlignHCenter; name: "import"; size: 30; color: Theme.accentText }
                 MText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "松手导入插件"
+                    text: qsTr("松手导入插件")
                     color: Theme.textPrimary
                     fontSize: Theme.fontSizeLg
                     fontWeight: Theme.weightEmphasis
                 }
                 MText {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "支持 .mplugin / .zip 或插件目录"
+                    text: qsTr("支持 .mplugin / .zip 或插件目录")
                     color: Theme.textSecondary
                     fontSize: Theme.fontSizeXs
                 }

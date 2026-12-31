@@ -9,7 +9,7 @@ import MiaoPic
 
 MModal {
     id: root
-    title: "多模态参考包（ReferencePack）"
+    title: qsTr("多模态参考包（ReferencePack）")
     dialogWidth: 820
     open: AiMcpController.referencePackModalOpen
     onClosed: AiMcpController.setReferencePackModalOpen(false)
@@ -23,11 +23,16 @@ MModal {
     property string selectedWorkflowId: ""
 
     readonly property var roleOptions: [
-        { id: "character", label: "角色" },
-        { id: "style", label: "风格" },
-        { id: "lighting", label: "光影" },
-        { id: "composition", label: "构图" },
-        { id: "reference", label: "通用" }
+        //: 参考图在参考包里的用途选项：作为人物角色（character）的参考
+        { id: "character", label: qsTr("角色") },
+        //: 参考图在参考包里的用途选项：作为画面风格的参考
+        { id: "style", label: qsTr("风格") },
+        //: 参考图在参考包里的用途选项：作为光影 / 打光的参考
+        { id: "lighting", label: qsTr("光影") },
+        //: 参考图在参考包里的用途选项：作为构图的参考
+        { id: "composition", label: qsTr("构图") },
+        //: 参考图在参考包里的用途选项：不限定用途的通用参考
+        { id: "reference", label: qsTr("通用") }
     ]
 
     function loadFromActive(): void {
@@ -90,7 +95,7 @@ MModal {
 
     FolderDialog {
         id: exportDirDialog
-        title: "选择参考拼图与 JSON 导出目录"
+        title: qsTr("选择参考拼图与 JSON 导出目录")
         onAccepted: {
             if (root.editPackId.length > 0) {
                 AiMcpController.exportReferencePack(root.editPackId, selectedFolder.toString(), "png", 512)
@@ -119,18 +124,18 @@ MModal {
                     Layout.fillWidth: true
                     MText {
                         Layout.fillWidth: true
-                        text: "参考包 (" + AiMcpController.referencePacks.length + ")"
+                        text: qsTr("参考包 (%1)").arg(String(AiMcpController.referencePacks.length))
                         fontSize: Theme.fontSizeSm
                         fontWeight: Theme.weightEmphasis
                         color: Theme.textEmphasis
                     }
                     MButton {
-                        text: "+ 新建"
+                        text: qsTr("+ 新建")
                         compact: true
                         enabled: !LibraryController.readOnly
                         onClicked: {
                             root.editPackId = ""
-                            root.editName = "未命名参考包"
+                            root.editName = qsTr("未命名参考包")
                             root.editPrompt = ""
                             root.editNegative = ""
                             root.editNotes = ""
@@ -169,7 +174,7 @@ MModal {
                             spacing: 2
                             MText {
                                 Layout.fillWidth: true
-                                text: String(packRow.modelData.name || "未命名")
+                                text: String(packRow.modelData.name || qsTr("未命名"))
                                 fontSize: Theme.fontSizeXs
                                 fontWeight: Theme.weightEmphasis
                                 color: Theme.textEmphasis
@@ -177,8 +182,8 @@ MModal {
                             }
                             MText {
                                 Layout.fillWidth: true
-                                text: Number(packRow.modelData.itemCount || 0) + " 张参考图"
-                                    + (packRow.modelData.sourceBoardId ? " · 来自白板" : "")
+                                text: qsTr("%n 张参考图", "", Number(packRow.modelData.itemCount || 0))
+                                    + (packRow.modelData.sourceBoardId ? " · " + qsTr("来自白板") : "")
                                 fontSize: 11
                                 color: Theme.textMuted
                                 elideRight: true
@@ -200,12 +205,12 @@ MModal {
                 spacing: 8
                 MTextField {
                     Layout.fillWidth: true
-                    placeholder: "参考包名称（如：赛博角色 A 设定集）"
+                    placeholder: qsTr("参考包名称（如：赛博角色 A 设定集）")
                     onEdited: (t) => root.editName = t
                     Binding on text { value: root.editName; restoreMode: Binding.RestoreNone }
                 }
                 MButton {
-                    text: "保存"
+                    text: qsTr("保存")
                     variant: "primary"
                     compact: true
                     enabled: !LibraryController.readOnly && root.editName.trim().length > 0
@@ -215,7 +220,7 @@ MModal {
                     )
                 }
                 MButton {
-                    text: "删除"
+                    text: qsTr("删除")
                     variant: "danger"
                     compact: true
                     enabled: !LibraryController.readOnly && root.editPackId.length > 0
@@ -225,7 +230,7 @@ MModal {
 
             MTextField {
                 Layout.fillWidth: true
-                placeholder: "正向 Prompt 模板（一键投喂 ComfyUI 与 MCP Agent 可直接读取）"
+                placeholder: qsTr("正向 Prompt 模板（一键投喂 ComfyUI 与 MCP Agent 可直接读取）")
                 onEdited: (t) => root.editPrompt = t
                 Binding on text { value: root.editPrompt; restoreMode: Binding.RestoreNone }
             }
@@ -235,20 +240,20 @@ MModal {
                 spacing: 8
                 MTextField {
                     Layout.fillWidth: true
-                    placeholder: "反向 Prompt（可选）"
+                    placeholder: qsTr("反向 Prompt（可选）")
                     onEdited: (t) => root.editNegative = t
                     Binding on text { value: root.editNegative; restoreMode: Binding.RestoreNone }
                 }
                 MTextField {
                     Layout.fillWidth: true
-                    placeholder: "风格 / 配色 / 灯光说明便签"
+                    placeholder: qsTr("风格 / 配色 / 灯光说明便签")
                     onEdited: (t) => root.editNotes = t
                     Binding on text { value: root.editNotes; restoreMode: Binding.RestoreNone }
                 }
             }
 
             MText {
-                text: "参考素材与角色分配 (" + root.editItems.length + " 项 · 画廊多选或白板 Frame 右键可一键打包)"
+                text: qsTr("参考素材与角色分配 (%n 项 · 画廊多选或白板 Frame 右键可一键打包)", "", root.editItems.length)
                 fontSize: Theme.fontSizeXs
                 color: Theme.textMuted
             }
@@ -263,7 +268,7 @@ MModal {
                 MText {
                     anchors.centerIn: parent
                     visible: root.editItems.length === 0
-                    text: "暂无参考图；请在画廊多选素材点击「打包参考包」，或在白板 Frame 右键「同步为参考包」"
+                    text: qsTr("暂无参考图；请在画廊多选素材点击「打包参考包」，或在白板 Frame 右键「同步为参考包」")
                     fontSize: Theme.fontSizeXs
                     color: Theme.textMuted
                 }
@@ -307,7 +312,7 @@ MModal {
                                 onSelected: (v) => root.updateItemRole(itemRow.index, String(v))
                             }
                             MButton {
-                                text: "权重 " + Number(itemRow.modelData.weight || 1.0).toFixed(1)
+                                text: qsTr("权重 %1").arg(String(Number(itemRow.modelData.weight || 1.0).toFixed(1)))
                                 compact: true
                                 onClicked: root.cycleItemWeight(itemRow.index)
                             }
@@ -327,13 +332,13 @@ MModal {
                 spacing: 8
 
                 MButton {
-                    text: "导出参考拼图 + JSON"
+                    text: qsTr("导出参考拼图 + JSON")
                     compact: true
                     enabled: root.editPackId.length > 0 && root.editItems.length > 0
                     onClicked: exportDirDialog.open()
                 }
                 MButton {
-                    text: AiMcpController.generatingImage ? "ComfyUI 生成中..." : "一键投喂 ComfyUI"
+                    text: AiMcpController.generatingImage ? qsTr("ComfyUI 生成中...") : qsTr("一键投喂 ComfyUI")
                     variant: "primary"
                     compact: true
                     enabled: !LibraryController.readOnly && !AiMcpController.generatingImage && root.editPackId.length > 0
@@ -341,7 +346,7 @@ MModal {
                 }
                 Item { Layout.fillWidth: true }
                 MButton {
-                    text: "关闭"
+                    text: qsTr("关闭")
                     compact: true
                     onClicked: AiMcpController.setReferencePackModalOpen(false)
                 }

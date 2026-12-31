@@ -145,7 +145,7 @@ void AssetContextController::saveExternalEditors() const {
 void AssetContextController::addExternalEditor(const QString& name, const QString& exePathOrUrl) {
     const QString path = normalizePathOrUrl(exePathOrUrl);
     if (path.isEmpty() || !QFileInfo::exists(path)) {
-        showToast(QStringLiteral("所选应用程序路径无效"), QStringLiteral("error"));
+        showToast(tr("所选应用程序路径无效"), QStringLiteral("error"));
         return;
     }
     ++m_editorsSeq;
@@ -177,7 +177,7 @@ QString AssetContextController::resolveOnlineAssetPath(const QString& assetId) {
     const QVariantMap meta = m_library->assetById(assetId);
     const QString absPath = meta.value(QStringLiteral("absPath")).toString();
     if (meta.value(QStringLiteral("isOffline")).toBool() || !QFileInfo::exists(absPath)) {
-        showToast(QStringLiteral("原图不可访问或所在卷已离线"), QStringLiteral("error"));
+        showToast(tr("原图不可访问或所在卷已离线"), QStringLiteral("error"));
         return {};
     }
     return absPath;
@@ -189,7 +189,7 @@ void AssetContextController::openWithEditor(const QString& assetId, const QStrin
     if (absPath.isEmpty()) return;
     const QString cleanExe = normalizePathOrUrl(editorPath);
     if (!QProcess::startDetached(cleanExe, {QDir::toNativeSeparators(absPath)})) {
-        showToast(QStringLiteral("无法启动外部程序：") + QFileInfo(cleanExe).fileName(),
+        showToast(tr("无法启动外部程序：") + QFileInfo(cleanExe).fileName(),
                   QStringLiteral("error"));
     }
 }
@@ -225,7 +225,7 @@ void AssetContextController::exportAssetsToDir(const QStringList& assetIds,
                                                     fallbackExt, fi.fileName(), true)});
     }
     if (items.isEmpty()) {
-        showToast(QStringLiteral("所选素材均处于离线状态，无法导出"), QStringLiteral("error"));
+        showToast(tr("所选素材均处于离线状态，无法导出"), QStringLiteral("error"));
         return;
     }
     setBusy(true);
@@ -273,7 +273,7 @@ void AssetContextController::onExportTaskFinished(int exported, int failed, cons
         const QString firstName = exportedNames.isEmpty() ? QString() : exportedNames.first();
         showDockNotice(AppPaths::formatExportSuccessNotice(exported, failed, firstName));
     } else {
-        showToast(QStringLiteral("导出图片失败（%1 张）").arg(failed), QStringLiteral("error"));
+        showToast(tr("导出图片失败（%n 张）", nullptr, failed), QStringLiteral("error"));
     }
     emit exportCompleted(exported, failed, destDir);
 }

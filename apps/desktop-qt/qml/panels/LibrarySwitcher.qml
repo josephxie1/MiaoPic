@@ -26,7 +26,8 @@ Rectangle {
         MText {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            text: LibraryController.libraryName
+            // libraryName 在没打开库时是一个固定的中文占位值，C++ 里有逻辑拿它做比较，所以不在那边翻译，在这里显示译文
+            text: LibraryController.libraryOpen ? LibraryController.libraryName : qsTr("未打开素材库")
             color: Theme.textPrimary
             fontSize: Theme.fontSizeMd
             fontWeight: Theme.weightEmphasis
@@ -44,8 +45,8 @@ Rectangle {
             HoverHandler { id: dotHover }
             MTooltip {
                 visible: dotHover.hovered
-                text: !LibraryController.libraryOpen ? "尚未打开素材库"
-                    : (LibraryController.offlineRootCount > 0 ? ("有 " + LibraryController.offlineRootCount + " 个离线存储卷") : "当前为只读模式")
+                text: !LibraryController.libraryOpen ? qsTr("尚未打开素材库")
+                    : (LibraryController.offlineRootCount > 0 ? qsTr("有 %n 个离线存储卷", "", LibraryController.offlineRootCount) : qsTr("当前为只读模式"))
             }
         }
 
@@ -71,7 +72,7 @@ Rectangle {
                 onClicked: switcherRoot.openLibraryManager()
             }
 
-            MTooltip { visible: switchMouse.containsMouse; text: "切换或管理素材库" }
+            MTooltip { visible: switchMouse.containsMouse; text: qsTr("切换或管理素材库") }
         }
     }
 

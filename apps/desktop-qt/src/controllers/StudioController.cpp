@@ -92,7 +92,7 @@ void StudioController::showToast(const QString& text, const QString& tone) {
 // 1. 全库去重与相似聚类
 void StudioController::scanDuplicates(const QString& mode, int maxDistance) {
     if (!isLibraryReady()) {
-        showToast(QStringLiteral("请先打开素材库"), QStringLiteral("error"));
+        showToast(tr("请先打开素材库"), QStringLiteral("error"));
         return;
     }
     const QString normMode =
@@ -107,7 +107,7 @@ void StudioController::scanDuplicates(const QString& mode, int maxDistance) {
         &StudioController::duplicatesChanged, miaopic_studio_scan_duplicates_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("重复图扫描失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("重复图扫描失败：") + res.message, QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -198,7 +198,7 @@ void StudioController::loadInsights() {
         &StudioController::insightsChanged, miaopic_studio_library_insights_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("读取素材库统计失败：") + res.message,
+                showToast(tr("读取素材库统计失败：") + res.message,
                           QStringLiteral("error"));
                 return;
             }
@@ -244,7 +244,7 @@ void StudioController::addAnnotation(const QString& assetId, double xNorm, doubl
                                      const QString& content, const QString& color) {
     if (assetId.isEmpty() || content.trimmed().isEmpty() || !isLibraryReady()) return;
     if (m_libraryCtrl->readOnly()) {
-        showToast(QStringLiteral("当前素材库处于只读模式，禁止添加图钉批注"), QStringLiteral("error"));
+        showToast(tr("当前素材库处于只读模式，禁止添加图钉批注"), QStringLiteral("error"));
         return;
     }
     const QJsonObject req{
@@ -260,11 +260,11 @@ void StudioController::addAnnotation(const QString& assetId, double xNorm, doubl
         miaopic_studio_annotation_add_async,
         [this, epoch]() { return m_libraryCtrl != nullptr && m_libraryCtrl->libraryEpoch() == epoch; },
         [this, assetId](const QJsonObject&) {
-            showToast(QStringLiteral("已添加空间图钉批注"), QStringLiteral("ok"));
+            showToast(tr("已添加空间图钉批注"), QStringLiteral("ok"));
             if (m_annotationsAssetId == assetId) loadAnnotations(assetId);
         },
         [this](const FfiCallResult& res) {
-            showToast(QStringLiteral("添加图钉批注失败：") + res.message, QStringLiteral("error"));
+            showToast(tr("添加图钉批注失败：") + res.message, QStringLiteral("error"));
         },
         m_libraryCtrl->currentDbPath().toUtf8().constData(), JsonUtil::toCompact(req).constData());
 }
@@ -272,7 +272,7 @@ void StudioController::addAnnotation(const QString& assetId, double xNorm, doubl
 void StudioController::deleteAnnotation(const QString& id) {
     if (id.isEmpty() || !isLibraryReady()) return;
     if (m_libraryCtrl->readOnly()) {
-        showToast(QStringLiteral("当前素材库处于只读模式，禁止删除图钉批注"), QStringLiteral("error"));
+        showToast(tr("当前素材库处于只读模式，禁止删除图钉批注"), QStringLiteral("error"));
         return;
     }
     const uint64_t epoch = m_libraryCtrl->libraryEpoch();
@@ -282,11 +282,11 @@ void StudioController::deleteAnnotation(const QString& id) {
         miaopic_studio_annotation_delete_async,
         [this, epoch]() { return m_libraryCtrl != nullptr && m_libraryCtrl->libraryEpoch() == epoch; },
         [this, aid](const QJsonObject&) {
-            showToast(QStringLiteral("已删除图钉批注"), QStringLiteral("info"));
+            showToast(tr("已删除图钉批注"), QStringLiteral("info"));
             if (!aid.isEmpty() && m_annotationsAssetId == aid) loadAnnotations(aid);
         },
         [this](const FfiCallResult& res) {
-            showToast(QStringLiteral("删除批注失败：") + res.message, QStringLiteral("error"));
+            showToast(tr("删除批注失败：") + res.message, QStringLiteral("error"));
         },
         m_libraryCtrl->currentDbPath().toUtf8().constData(), id.toUtf8().constData());
 }
@@ -297,12 +297,12 @@ void StudioController::runBatchExport(const QStringList& assetIds, const QString
                                       const QString& renamePattern) {
     if (assetIds.isEmpty() || !isLibraryReady()) return;
     if (m_exportRunning) {
-        showToast(QStringLiteral("当前已有批量导出任务正在执行，请稍候"), QStringLiteral("info"));
+        showToast(tr("当前已有批量导出任务正在执行，请稍候"), QStringLiteral("info"));
         return;
     }
     const QString destDir = AppPaths::toNativeLocalPath(destDirOrUrl);
     if (destDir.isEmpty()) {
-        showToast(QStringLiteral("请选择导出目录"), QStringLiteral("error"));
+        showToast(tr("请选择导出目录"), QStringLiteral("error"));
         return;
     }
 
@@ -310,7 +310,7 @@ void StudioController::runBatchExport(const QStringList& assetIds, const QString
     const QString effectivePattern =
         renamePattern.trimmed().isEmpty() ? QStringLiteral("{name}") : renamePattern.trimmed();
     m_exportRunning = true;
-    m_lastExportSummary = QStringLiteral("正在导出 %1 项...").arg(assetIds.size());
+    m_lastExportSummary = tr("正在导出 %n 项...", nullptr, static_cast<int>(assetIds.size()));
     emit exportStateChanged();
 
     const QJsonObject req{
@@ -367,7 +367,7 @@ void StudioController::runBatchExport(const QStringList& assetIds, const QString
             if (m_libraryCtrl == nullptr || m_libraryCtrl->libraryEpoch() != epoch) return;
             m_exportRunning = false;
             if (!res.isOk()) {
-                m_lastExportSummary = QStringLiteral("导出失败：") + res.message;
+                m_lastExportSummary = tr("导出失败：") + res.message;
                 emit exportStateChanged();
                 showToast(m_lastExportSummary, QStringLiteral("error"));
                 return;
@@ -376,8 +376,8 @@ void StudioController::runBatchExport(const QStringList& assetIds, const QString
             const int exported = obj.value(QStringLiteral("exported")).toInt();
             const int failed = obj.value(QStringLiteral("failed")).toInt();
             m_lastExportSummary =
-                failed > 0 ? QStringLiteral("成功导出 %1 项，失败 %2 项").arg(exported).arg(failed)
-                           : QStringLiteral("已高速导出 %1 项素材").arg(exported);
+                failed > 0 ? tr("成功导出 %n 项，失败 %1 项", nullptr, exported).arg(failed)
+                           : tr("已高速导出 %n 项素材", nullptr, exported);
             emit exportStateChanged();
             if (exported > 0 && m_shellCtrl != nullptr) {
                 m_shellCtrl->showDockNotice(
@@ -570,7 +570,7 @@ void StudioController::copyPaletteAs(const QVariantList& palettes, const QString
         }
     }
     if (hexes.isEmpty()) {
-        showToast(QStringLiteral("当前素材暂无主色调数据"), QStringLiteral("info"));
+        showToast(tr("当前素材暂无主色调数据"), QStringLiteral("info"));
         return;
     }
 
@@ -583,11 +583,11 @@ void StudioController::copyPaletteAs(const QVariantList& palettes, const QString
         }
         lines.append(QStringLiteral("}"));
         out = lines.join(QStringLiteral("\n"));
-        label = QStringLiteral("CSS 变量色板");
+        label = tr("CSS 变量色板");
     } else if (format == QStringLiteral("json")) {
         out = QString::fromUtf8(
             QJsonDocument(QJsonArray::fromStringList(hexes)).toJson(QJsonDocument::Indented));
-        label = QStringLiteral("JSON 色板");
+        label = tr("JSON 色板");
     } else if (format == QStringLiteral("tailwind")) {
         QStringList lines{QStringLiteral("colors: {")};
         for (int i = 0; i < hexes.size(); ++i) {
@@ -595,15 +595,15 @@ void StudioController::copyPaletteAs(const QVariantList& palettes, const QString
         }
         lines.append(QStringLiteral("}"));
         out = lines.join(QStringLiteral("\n"));
-        label = QStringLiteral("Tailwind 色板");
+        label = tr("Tailwind 色板");
     } else {
         out = hexes.join(QStringLiteral(", "));
-        label = QStringLiteral("HEX 色板");
+        label = tr("HEX 色板");
     }
 
     if (QClipboard* cb = QGuiApplication::clipboard(); cb != nullptr) {
         cb->setText(out);
-        showToast(QStringLiteral("已复制 %1（%2 色）").arg(label).arg(hexes.size()),
+        showToast(tr("已复制 %1（%n 色）", nullptr, static_cast<int>(hexes.size())).arg(label),
                   QStringLiteral("ok"));
     }
 }

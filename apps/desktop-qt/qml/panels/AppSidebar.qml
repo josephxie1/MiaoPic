@@ -33,11 +33,13 @@ Item {
     property bool tagsCollapsed: false
 
     readonly property var quickNavItems: [
-        { id: "all",      label: "全部素材", icon: "all" },
-        { id: "orphans",  label: "未分类",   icon: "orphans" },
-        { id: "fiveStar", label: "五星精选", icon: "star" },
-        { id: "untagged", label: "未打标",   icon: "tag" },
-        { id: "trash",    label: "回收站",   icon: "trash" }
+        { id: "all",      label: qsTr("全部素材"), icon: "all" },
+        //: 侧边栏快捷入口：没有归入任何文件夹的素材
+        { id: "orphans",  label: qsTr("未分类"),   icon: "orphans" },
+        { id: "fiveStar", label: qsTr("五星精选"), icon: "star" },
+        //: 侧边栏快捷入口：还没有任何标签的素材
+        { id: "untagged", label: qsTr("未打标"),   icon: "tag" },
+        { id: "trash",    label: qsTr("回收站"),   icon: "trash" }
     ]
 
     function beginInlineRenameActiveFolder(): bool {
@@ -165,7 +167,7 @@ Item {
                             anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: sidebarRoot.resetAllFilters()
                         }
-                        MTooltip { visible: brandMouse.containsMouse; text: "重置全部筛选" }
+                        MTooltip { visible: brandMouse.containsMouse; text: qsTr("重置全部筛选") }
                     }
 
                     // 极简一体化素材库切换器
@@ -400,12 +402,12 @@ Item {
                     MIconButton {
                         iconName: "import"; iconSize: 16; buttonSize: 32; circular: true
                         enabled: LibraryController.libraryOpen && !LibraryController.readOnly
-                        tooltipText: "导入素材"
+                        tooltipText: qsTr("导入素材")
                         onClicked: sidebarRoot.openImportModal()
                     }
                     MIconButton {
                         iconName: "duplicates"; iconSize: 16; buttonSize: 32; circular: true
-                        tooltipText: "去重清理"
+                        tooltipText: qsTr("去重清理")
                         onClicked: sidebarRoot.openDuplicateStudio()
                     }
 
@@ -417,7 +419,7 @@ Item {
                             anchors.fill: parent
                             iconName: "sync"; iconSize: 16; buttonSize: 32; circular: true
                             active: SyncController.syncing
-                            tooltipText: "多设备同步"
+                            tooltipText: qsTr("多设备同步")
                             onClicked: sidebarRoot.openSyncModal()
                         }
                         Rectangle {
@@ -429,12 +431,12 @@ Item {
                     }
                     MIconButton {
                         iconName: "plugins"; iconSize: 16; buttonSize: 32; circular: true
-                        tooltipText: "插件管理"
+                        tooltipText: qsTr("插件管理")
                         onClicked: sidebarRoot.openPluginModal()
                     }
                     MIconButton {
                         iconName: "settings"; iconSize: 16; buttonSize: 32; circular: true
-                        tooltipText: "偏好设置"
+                        tooltipText: qsTr("偏好设置")
                         onClicked: sidebarRoot.openPreferencesModal()
                     }
                 }

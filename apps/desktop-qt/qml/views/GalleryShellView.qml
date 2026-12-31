@@ -33,7 +33,7 @@ Item {
     readonly property bool scrolling: viewport.scrolling
     property var selectedAssetIds: []
     property string selectedCardImage: ""
-    property string selectedCardTitle: "未选中素材"
+    property string selectedCardTitle: qsTr("未选中素材")
     property string selectedCardDims: "—"
     property string selectedCardFormat: "—"
     property int selectedCardRating: 0
@@ -96,7 +96,7 @@ Item {
         if (viewport.selectedCount <= 0 || idx < 0) {
             if (galleryRoot.selectedAssetIds.length > 0) galleryRoot.selectedAssetIds = []
             galleryRoot.selectedCardImage = ""
-            galleryRoot.selectedCardTitle = "未选中素材"
+            galleryRoot.selectedCardTitle = qsTr("未选中素材")
             galleryRoot.selectedCardDims = "—"
             galleryRoot.selectedCardFormat = "—"
             galleryRoot.selectedCardRating = 0
@@ -108,7 +108,7 @@ Item {
         galleryRoot.selectedAssetIds = ids
         if (ids.length === 0) {
             galleryRoot.selectedCardImage = ""
-            galleryRoot.selectedCardTitle = "未选中素材"
+            galleryRoot.selectedCardTitle = qsTr("未选中素材")
             galleryRoot.selectedCardDims = "—"
             galleryRoot.selectedCardFormat = "—"
             galleryRoot.selectedCardRating = 0
@@ -121,7 +121,8 @@ Item {
             galleryRoot.selectedCardImage = meta.thumbUrl || ""
             galleryRoot.selectedCardTitle = meta.fileName || ("#" + idx)
             galleryRoot.selectedCardDims = meta.dimensions || "—"
-            galleryRoot.selectedCardFormat = meta.isOffline ? ("离线卷 · " + (meta.ext || "")) : (meta.ext || "图像")
+            //: 检查器「格式」一栏：素材所在的磁盘卷当前未连接；后面会接上扩展名
+            galleryRoot.selectedCardFormat = meta.isOffline ? (qsTr("离线卷") + " · " + (meta.ext || "")) : (meta.ext || qsTr("图像"))
             galleryRoot.selectedCardRating = meta.rating !== undefined ? Number(meta.rating) : 0
         } else {
             galleryRoot.selectedCardRating = 0
@@ -175,30 +176,42 @@ Item {
 
     function statusBannerText(): string {
         const truncTip = LibraryController.snapshotTruncated
-            ? (" · 已加载 " + LibraryController.currentAssetCount + " / " + LibraryController.snapshotMatchedTotal)
+            //: 画廊状态条：结果太多只加载了一部分，%1 是已加载的数量，%2 是匹配的总数
+            ? (" · " + qsTr("已加载 %1 / %2").arg(String(LibraryController.currentAssetCount)).arg(String(LibraryController.snapshotMatchedTotal)))
             : ""
-        if (LibraryController.activeSection === "trash") return "回收站 · " + LibraryController.countTrashed + " 项" + truncTip
+        if (LibraryController.activeSection === "trash") return qsTr("回收站") + " · " + qsTr("%n 项", "", LibraryController.countTrashed) + truncTip
         if (LibraryController.similarActive) {
             const countStr = LibraryController.snapshotTruncated
-                ? (LibraryController.currentAssetCount + " / " + LibraryController.snapshotMatchedTotal + " 项")
-                : (LibraryController.currentAssetCount + " 项")
+                //: 画廊状态条：%1 是已加载的数量，%2 是匹配的总数
+                ? qsTr("%1 / %2 项").arg(String(LibraryController.currentAssetCount)).arg(String(LibraryController.snapshotMatchedTotal))
+                : qsTr("%n 项", "", LibraryController.currentAssetCount)
             if (LibraryController.similarMode === "visual-text")
-                return "视觉搜图 · " + LibraryController.similarLabel + " · " + countStr
+                //: 画廊状态条上的搜索模式名：用文字描述按画面内容搜图
+                return qsTr("视觉搜图") + " · " + LibraryController.similarLabel + " · " + countStr
             if (LibraryController.similarMode === "visual-image")
-                return "以图搜图 · " + LibraryController.similarLabel + " · " + countStr
+                //: 画廊状态条上的搜索模式名：拿一张图片去搜画面相近的图
+                return qsTr("以图搜图") + " · " + LibraryController.similarLabel + " · " + countStr
             if (LibraryController.similarMode === "visual-similar")
-                return "视觉相似 · " + LibraryController.similarLabel + " · " + countStr
-            return "相似图 · " + LibraryController.similarLabel + " · " + countStr
+                //: 画廊状态条上的搜索模式名：查找与某个素材画面内容相似的图
+                return qsTr("视觉相似") + " · " + LibraryController.similarLabel + " · " + countStr
+            //: 画廊状态条上的搜索模式名：查找与某个素材相似的图片
+            return qsTr("相似图") + " · " + LibraryController.similarLabel + " · " + countStr
         }
         if (LibraryController.searchActive) {
-            if (LibraryController.searchError.length > 0) return "语法错误：" + LibraryController.searchError
+            if (LibraryController.searchError.length > 0) return qsTr("语法错误：%1").arg(String(LibraryController.searchError))
             const scope = LibraryController.searchScopeLabel.length > 0 ? (LibraryController.searchScopeLabel + " · ") : ""
-            const issueTip = LibraryController.searchIssues.length > 0 ? (" · 已忽略 " + LibraryController.searchIssues.join("；")) : ""
-            return scope + LibraryController.searchTotal + " 项" + issueTip + truncTip
+            const issueTip = LibraryController.searchIssues.length > 0 ? (" · " + qsTr("已忽略 %1").arg(String(LibraryController.searchIssues.join(/*: 并列的几条提示之间的分隔符。英语填分号加一个空格 */ qsTr("；"))))) : ""
+            return scope + qsTr("%n 项", "", LibraryController.searchTotal) + issueTip + truncTip
         }
-        if (LibraryController.minRating > 0) return "≥ " + LibraryController.minRating + "★ · " + LibraryController.currentAssetCount + " 项" + truncTip
-        if (LibraryController.activeTagIds.length > 0) return "标签 (" + LibraryController.activeTagIds.length + " · " + (LibraryController.tagMatchMode === "and" ? "且" : "或") + ") · " + LibraryController.currentAssetCount + " 项" + truncTip
-        return "已加载 " + LibraryController.currentAssetCount + " / " + LibraryController.snapshotMatchedTotal + " 项"
+        if (LibraryController.minRating > 0) return "≥ " + LibraryController.minRating + "★ · " + qsTr("%n 项", "", LibraryController.currentAssetCount) + truncTip
+        //: 画廊状态条：当前按标签筛选；%n 是选中的标签个数，%1 是匹配方式「且」或「或」
+        if (LibraryController.activeTagIds.length > 0) return qsTr("标签 (%n · %1)", "", LibraryController.activeTagIds.length).arg(String(LibraryController.tagMatchMode === "and"
+            //: 多标签筛选的匹配方式：素材要同时带有所有选中的标签（AND）
+            ? qsTr("且")
+            //: 多标签筛选的匹配方式：素材带有任意一个选中的标签即可（OR）
+            : qsTr("或"))) + " · " + qsTr("%n 项", "", LibraryController.currentAssetCount) + truncTip
+        //: 画廊状态条：%1 是已加载的数量，%2 是匹配的总数
+        return qsTr("已加载 %1 / %2 项").arg(String(LibraryController.currentAssetCount)).arg(String(LibraryController.snapshotMatchedTotal))
     }
 
     // 视图感知的离散量化显示边长（与退避动画解耦冻结，按 1/0.72 短边下限反推名义桶，杜绝 1:1 网格与竖图欠采样发糊）
@@ -441,29 +454,31 @@ Item {
                     visible: LibraryController.hasMoreAssets
                     enabled: !LibraryController.loadingMoreAssets
                     text: {
-                        if (LibraryController.loadingMoreAssets) return "加载中…"
+                        if (LibraryController.loadingMoreAssets) return qsTr("加载中…")
                         if (LibraryController.similarActive) {
                             const rem = LibraryController.similarRemainingCount
-                            return (rem > 0 && rem < 500) ? ("剩余 " + rem) : "+500"
+                            //: 「加载更多」按钮：相似图结果里还没加载的剩余数量
+                            return (rem > 0 && rem < 500) ? qsTr("剩余 %n", "", rem) : "+500"
                         }
-                        return "加载更多"
+                        return qsTr("加载更多")
                     }
                     compact: true; pill: true; variant: "ghost"
                     onClicked: LibraryController.loadMoreAssets()
                 }
-                MButton { visible: LibraryController.searchActive && LibraryController.activeSection !== "smart" && LibraryController.searchError.length === 0 && !LibraryController.readOnly; text: "存为智能文件夹"; compact: true; pill: true; variant: "ghost"; onClicked: galleryRoot.requestSaveSmartFolder(LibraryController.activeSearchQuery) }
+                MButton { visible: LibraryController.searchActive && LibraryController.activeSection !== "smart" && LibraryController.searchError.length === 0 && !LibraryController.readOnly; text: qsTr("存为智能文件夹"); compact: true; pill: true; variant: "ghost"; onClicked: galleryRoot.requestSaveSmartFolder(LibraryController.activeSearchQuery) }
                 MButton {
                     visible: LibraryController.similarActive
-                    text: "清除"
+                    //: 画廊状态条上的按钮：清除当前的搜索 / 相似图 / 星级 / 标签筛选
+                    text: qsTr("清除")
                     compact: true; pill: true; variant: "ghost"
                     onClicked: {
                         if (LibraryController.similarMode === "visual-text") galleryRoot.requestClearSearch()
                         else LibraryController.clearSimilarFilter()
                     }
                 }
-                MButton { visible: LibraryController.searchActive && !LibraryController.similarActive; text: "清除"; compact: true; pill: true; variant: "ghost"; onClicked: galleryRoot.requestClearSearch() }
-                MButton { visible: !LibraryController.searchActive && !LibraryController.similarActive && LibraryController.minRating > 0; text: "清除"; compact: true; pill: true; variant: "ghost"; onClicked: LibraryController.setMinRating(0) }
-                MButton { visible: !LibraryController.searchActive && !LibraryController.similarActive && LibraryController.activeTagIds.length > 0; text: "清除"; compact: true; pill: true; variant: "ghost"; onClicked: LibraryController.clearTagFilters() }
+                MButton { visible: LibraryController.searchActive && !LibraryController.similarActive; text: qsTr("清除"); compact: true; pill: true; variant: "ghost"; onClicked: galleryRoot.requestClearSearch() }
+                MButton { visible: !LibraryController.searchActive && !LibraryController.similarActive && LibraryController.minRating > 0; text: qsTr("清除"); compact: true; pill: true; variant: "ghost"; onClicked: LibraryController.setMinRating(0) }
+                MButton { visible: !LibraryController.searchActive && !LibraryController.similarActive && LibraryController.activeTagIds.length > 0; text: qsTr("清除"); compact: true; pill: true; variant: "ghost"; onClicked: LibraryController.clearTagFilters() }
             }
         }
     }
@@ -529,17 +544,17 @@ Item {
 
         MText {
             Layout.alignment: Qt.AlignHCenter
-            text: !LibraryController.libraryOpen ? "尚未打开素材库"
-                : (LibraryController.activeSection === "trash" ? "回收站为空"
-                    : (emptyStateCol.isFilterEmpty ? "暂无匹配素材"
-                        : (LibraryController.activeSection === "all" ? "拖入图片开始整理" : "此分类暂无素材")))
+            text: !LibraryController.libraryOpen ? qsTr("尚未打开素材库")
+                : (LibraryController.activeSection === "trash" ? qsTr("回收站为空")
+                    : (emptyStateCol.isFilterEmpty ? qsTr("暂无匹配素材")
+                        : (LibraryController.activeSection === "all" ? qsTr("拖入图片开始整理") : qsTr("此分类暂无素材"))))
             color: Theme.textPrimary; fontSize: Theme.fontSizeXl; fontWeight: Theme.weightEmphasis
         }
 
         MText {
             Layout.alignment: Qt.AlignHCenter
             visible: emptyStateCol.isFilterEmpty
-            text: "可尝试放宽关键词、星级或颜色筛选条件"
+            text: qsTr("可尝试放宽关键词、星级或颜色筛选条件")
             color: Theme.textMuted; fontSize: Theme.fontSizeSm
         }
 
@@ -547,7 +562,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter; spacing: Theme.spacingSm
             visible: LibraryController.activeSection !== "trash" && emptyStateCol.isFilterEmpty
             MButton {
-                text: "清除全部筛选"
+                text: qsTr("清除全部筛选")
                 variant: "primary"; pill: true
                 onClicked: {
                     galleryRoot.requestClearSearch()
@@ -559,8 +574,8 @@ Item {
         RowLayout {
             Layout.alignment: Qt.AlignHCenter; spacing: Theme.spacingSm
             visible: LibraryController.activeSection !== "trash" && !emptyStateCol.isFilterEmpty
-            MButton { text: "导入素材"; variant: "primary"; pill: true; onClicked: galleryRoot.openImportModal() }
-            MButton { text: "粘贴 (Ctrl+V)"; pill: true; enabled: LibraryController.libraryOpen && !LibraryController.readOnly; onClicked: ImportController.pasteFromClipboard() }
+            MButton { text: qsTr("导入素材"); variant: "primary"; pill: true; onClicked: galleryRoot.openImportModal() }
+            MButton { text: qsTr("粘贴 (Ctrl+V)"); pill: true; enabled: LibraryController.libraryOpen && !LibraryController.readOnly; onClicked: ImportController.pasteFromClipboard() }
         }
     }
 
@@ -583,7 +598,7 @@ Item {
         id: subfolderExportDirDialog
         property string targetFolderId: ""
         property string targetFolderName: ""
-        title: targetFolderName.length > 0 ? ("选择「" + targetFolderName + "」的导出目标目录") : "选择文件夹导出目标目录"
+        title: targetFolderName.length > 0 ? qsTr("选择「%1」的导出目标目录").arg(String(targetFolderName)) : qsTr("选择文件夹导出目标目录")
         onAccepted: if (targetFolderId.length > 0) OrganizeController.exportFolder(targetFolderId, selectedFolder.toString())
     }
 
@@ -591,10 +606,11 @@ Item {
         id: subfolderExportPackDialog
         property string targetFolderId: ""
         property string targetFolderName: ""
-        title: targetFolderName.length > 0 ? ("导出「" + targetFolderName + "」为素材包 (.miaopack)") : "导出文件夹为素材包 (.miaopack)"
+        title: targetFolderName.length > 0 ? qsTr("导出「%1」为素材包 (.miaopack)").arg(String(targetFolderName)) : qsTr("导出文件夹为素材包 (.miaopack)")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "miaopack"
-        nameFilters: ["MiaoPic 素材包 (*.miaopack)", "所有文件 (*)"]
+        //: 文件对话框的类型筛选项；括号里的 (*.miaopack)、(*) 是匹配模式，必须原样保留
+        nameFilters: [qsTr("MiaoPic 素材包 (*.miaopack)"), qsTr("所有文件 (*)")]
         onAccepted: if (targetFolderId.length > 0) OrganizeController.exportFolderToPack(targetFolderId, selectedFile.toString(), targetFolderName)
     }
 
@@ -602,9 +618,10 @@ Item {
         id: subfolderImportPackDialog
         property string targetParentId: ""
         property string targetParentName: ""
-        title: targetParentName.length > 0 ? ("导入素材包到「" + targetParentName + "」") : "导入素材包"
+        title: targetParentName.length > 0 ? qsTr("导入素材包到「%1」").arg(String(targetParentName)) : qsTr("导入素材包")
         fileMode: FileDialog.OpenFile
-        nameFilters: ["MiaoPic 素材包 (*.miaopack)", "所有文件 (*)"]
+        //: 文件对话框的类型筛选项；括号里的 (*.miaopack)、(*) 是匹配模式，必须原样保留
+        nameFilters: [qsTr("MiaoPic 素材包 (*.miaopack)"), qsTr("所有文件 (*)")]
         onAccepted: ImportController.importMiaoPack(selectedFile.toString(), targetParentId)
     }
 
@@ -619,24 +636,24 @@ Item {
 
         MContextMenuItem { enabled: false; text: subfolderCtxMenu.targetFolderName }
         MContextSeparator {}
-        MContextMenuItem { leadingIconName: "folder-open"; text: "打开"; onTriggered: galleryRoot.openSubfolderById(subfolderCtxMenu.targetFolderId) }
-        MContextMenuItem { enabled: subfolderCtxMenu.canWrite; leadingIconName: "folder-plus"; text: "新建子文件夹"; onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) galleryRoot.requestContextAction("createSubfolder", subfolderCtxMenu.targetFolderId) }
-        MContextMenuItem { enabled: subfolderCtxMenu.canWrite; leadingIconName: "edit"; text: "重命名"; onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) galleryRoot.requestContextAction("renameSubfolder", { id: subfolderCtxMenu.targetFolderId, name: subfolderCtxMenu.targetFolderName }) }
+        MContextMenuItem { leadingIconName: "folder-open"; /*: 子文件夹卡片右键菜单项：进入这个文件夹 */ text: qsTr("打开"); onTriggered: galleryRoot.openSubfolderById(subfolderCtxMenu.targetFolderId) }
+        MContextMenuItem { enabled: subfolderCtxMenu.canWrite; leadingIconName: "folder-plus"; text: qsTr("新建子文件夹"); onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) galleryRoot.requestContextAction("createSubfolder", subfolderCtxMenu.targetFolderId) }
+        MContextMenuItem { enabled: subfolderCtxMenu.canWrite; leadingIconName: "edit"; text: qsTr("重命名"); onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) galleryRoot.requestContextAction("renameSubfolder", { id: subfolderCtxMenu.targetFolderId, name: subfolderCtxMenu.targetFolderName }) }
         FolderMoveSubMenu {
             menuVisible: subfolderCtxMenu.targetFolderId.length > 0
             enabled: subfolderCtxMenu.canWrite
             sourceFolderId: subfolderCtxMenu.targetFolderId
         }
         MContextMenuItem {
-            enabled: subfolderCtxMenu.canWrite && !ImportController.importing; leadingIconName: "package"; text: "导入素材包 (子文件夹)…"
+            enabled: subfolderCtxMenu.canWrite && !ImportController.importing; leadingIconName: "package"; text: qsTr("导入素材包 (子文件夹)…")
             onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) { subfolderImportPackDialog.targetParentId = subfolderCtxMenu.targetFolderId; subfolderImportPackDialog.targetParentName = subfolderCtxMenu.targetFolderName; subfolderImportPackDialog.open() }
         }
         MContextMenuItem {
-            enabled: LibraryController.libraryOpen; leadingIconName: "export"; text: "导出文件夹…"
+            enabled: LibraryController.libraryOpen; leadingIconName: "export"; text: qsTr("导出文件夹…")
             onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) { subfolderExportDirDialog.targetFolderId = subfolderCtxMenu.targetFolderId; subfolderExportDirDialog.targetFolderName = subfolderCtxMenu.targetFolderName; subfolderExportDirDialog.open() }
         }
         MContextMenuItem {
-            enabled: LibraryController.libraryOpen && !OrganizeController.exporting; leadingIconName: "package"; text: "导出为素材包…"
+            enabled: LibraryController.libraryOpen && !OrganizeController.exporting; leadingIconName: "package"; text: qsTr("导出为素材包…")
             onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) {
                 subfolderExportPackDialog.targetFolderId = subfolderCtxMenu.targetFolderId
                 subfolderExportPackDialog.targetFolderName = subfolderCtxMenu.targetFolderName
@@ -645,7 +662,7 @@ Item {
                 subfolderExportPackDialog.open()
             }
         }
-        MContextMenuItem { danger: true; enabled: subfolderCtxMenu.canWrite; leadingIconName: "ungroup"; text: "解散文件夹"; onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) OrganizeController.requestDissolveFolder(subfolderCtxMenu.targetFolderId) }
+        MContextMenuItem { danger: true; enabled: subfolderCtxMenu.canWrite; leadingIconName: "ungroup"; text: qsTr("解散文件夹"); onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) OrganizeController.requestDissolveFolder(subfolderCtxMenu.targetFolderId) }
         MContextSeparator {}
         FolderColorMenuRow {
             writable: subfolderCtxMenu.canWrite; currentColor: subfolderCtxMenu.targetFolderColor
@@ -657,8 +674,8 @@ Item {
             }
         }
         MContextSeparator {}
-        MContextMenuItem { enabled: subfolderCtxMenu.canWrite; leadingIconName: "trash"; text: "删除文件夹(保留素材)"; onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) OrganizeController.deleteFolder(subfolderCtxMenu.targetFolderId) }
-        MContextMenuItem { danger: true; enabled: subfolderCtxMenu.canWrite; text: "删除文件夹(删除素材)"; onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) OrganizeController.requestDeleteFolderWithAssets(subfolderCtxMenu.targetFolderId) }
+        MContextMenuItem { enabled: subfolderCtxMenu.canWrite; leadingIconName: "trash"; text: qsTr("删除文件夹(保留素材)"); onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) OrganizeController.deleteFolder(subfolderCtxMenu.targetFolderId) }
+        MContextMenuItem { danger: true; enabled: subfolderCtxMenu.canWrite; text: qsTr("删除文件夹(删除素材)"); onTriggered: if (subfolderCtxMenu.targetFolderId.length > 0) OrganizeController.requestDeleteFolderWithAssets(subfolderCtxMenu.targetFolderId) }
     }
 
     ImportProgressBar { anchors { left: parent.left; bottom: parent.bottom; leftMargin: 16; bottomMargin: 70 } z: 25 }
@@ -701,8 +718,8 @@ Item {
                 MText {
                     Layout.fillWidth: true
                     text: PluginController.progressPercent >= 0
-                        ? ("插件任务执行中 · " + Math.round(PluginController.progressPercent) + "%")
-                        : "插件任务执行中…"
+                        ? qsTr("插件任务执行中 · %1%").arg(String(Math.round(PluginController.progressPercent)))
+                        : qsTr("插件任务执行中…")
                     color: Theme.textEmphasis
                     fontSize: Theme.fontSizeSm
                     fontWeight: Theme.weightEmphasis
@@ -710,7 +727,8 @@ Item {
                     elideRight: true
                 }
                 MButton {
-                    text: "中止"
+                    //: 插件任务进度条上的按钮：中止正在执行的插件任务
+                    text: qsTr("中止")
                     compact: true
                     pill: true
                     variant: "danger"
@@ -759,8 +777,11 @@ Item {
             anchors.centerIn: parent; spacing: 7
             Rectangle { implicitWidth: 6; implicitHeight: 6; radius: 3; color: MediaLabController.thumbPregenPaused ? Theme.statusBusy : Theme.accent }
             MText {
-                text: (MediaLabController.thumbPregenPaused ? "已暂停 " : "缩略图 ")
-                    + MediaLabController.thumbPregenDone + "/" + MediaLabController.thumbPregenTotal
+                text: MediaLabController.thumbPregenPaused
+                    //: 后台缩略图预生成已暂停时的进度胶囊：%1 是已完成数，%2 是总数
+                    ? qsTr("已暂停 %1/%2").arg(String(MediaLabController.thumbPregenDone)).arg(String(MediaLabController.thumbPregenTotal))
+                    //: 后台缩略图预生成的进度胶囊：%1 是已完成数，%2 是总数
+                    : qsTr("缩略图 %1/%2").arg(String(MediaLabController.thumbPregenDone)).arg(String(MediaLabController.thumbPregenTotal))
                 color: Theme.textSecondary; fontSize: Theme.fontSizeXs; fontFamily: Theme.fontMono; elideRight: true
             }
         }
@@ -771,7 +792,7 @@ Item {
             Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
         }
         MouseArea { id: pregenPillHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: galleryRoot.openPerformanceSettings() }
-        MTooltip { visible: pregenPillHover.containsMouse; text: "性能与缓存设置" }
+        MTooltip { visible: pregenPillHover.containsMouse; text: qsTr("性能与缓存设置") }
     }
 
     DropArea {
@@ -800,7 +821,12 @@ Item {
         color: Theme.accentSoft; border { width: 2; color: Theme.accent }
         MText {
             anchors.centerIn: parent
-            text: "松开导入（" + (ImportController.importMode === "indexed" ? "本地索引" : "托管复制") + "）"
+            //: 把文件拖进画廊时的提示；%1 是当前的导入方式（本地索引 / 托管复制）
+            text: qsTr("松开导入（%1）").arg(String(ImportController.importMode === "indexed"
+                //: 导入方式名：文件留在原位置，只在素材库里建立索引
+                ? qsTr("本地索引")
+                //: 导入方式名：把文件复制到素材库目录里统一管理
+                : qsTr("托管复制")))
             color: Theme.textPrimary; fontSize: Theme.fontSizeLg; fontWeight: Theme.weightEmphasis
         }
     }

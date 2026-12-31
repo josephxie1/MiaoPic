@@ -54,10 +54,31 @@ Item {
     signal toggleFilmstrip()
     signal closeClicked()
 
-    readonly property var gridLabels: ["构图", "三分", "黄金", "对角", "4×4"]
-    readonly property var bgLabels: ["暗底", "中灰", "亮底", "透明"]
-    function gridLabel(mode: int): string { return gridLabels[mode] || "构图" }
-    function bgLabel(mode: int): string { return bgLabels[mode] || "暗底" }
+    readonly property var gridLabels: [
+        //: 灯箱底栏「构图参考线」按钮在未开启参考线时显示的名称
+        qsTr("构图"),
+        //: 构图参考线样式：三分法
+        qsTr("三分"),
+        //: 构图参考线样式：黄金分割
+        qsTr("黄金"),
+        //: 构图参考线样式：中心十字加对角线
+        qsTr("对角"),
+        "4×4"
+    ]
+    readonly property var bgLabels: [
+        //: 灯箱看图背景：深色底
+        qsTr("暗底"),
+        //: 灯箱看图背景：中性灰底
+        qsTr("中灰"),
+        //: 灯箱看图背景：浅色底
+        qsTr("亮底"),
+        //: 灯箱看图背景：透明（棋盘格）底
+        qsTr("透明")
+    ]
+    //: 灯箱底栏「构图参考线」按钮在未开启参考线时显示的名称
+    function gridLabel(mode: int): string { return gridLabels[mode] || qsTr("构图") }
+    //: 灯箱看图背景：深色底
+    function bgLabel(mode: int): string { return bgLabels[mode] || qsTr("暗底") }
 
     property real maxAvailableWidth: 1320
 
@@ -123,7 +144,8 @@ Item {
                     MPill { label: (barRoot.totalCount > 0 ? (barRoot.currentIndex + 1) : 0) + " / " + barRoot.totalCount; active: true; interactive: false; monospace: true }
                     MText { Layout.maximumWidth: 140; text: barRoot.fileName; color: Theme.textPrimary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true }
                     MText { text: barRoot.dimensions; color: Theme.textMuted; fontFamily: Theme.fontMono; tabularNums: true; fontSize: Theme.fontSizeXs }
-                    MPill { label: barRoot.isFitMode ? ("适应 " + barRoot.zoomPercent + "%") : (barRoot.zoomPercent + "%"); active: !barRoot.isFitMode; interactive: false; monospace: true }
+                    //: 灯箱缩放状态：当前是「适应窗口」模式，%1 是缩放百分比的数值
+                    MPill { label: barRoot.isFitMode ? qsTr("适应 %1%").arg(String(barRoot.zoomPercent)) : (barRoot.zoomPercent + "%"); active: !barRoot.isFitMode; interactive: false; monospace: true }
                 }
 
             Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.borderSubtle }
@@ -132,21 +154,26 @@ Item {
             RowLayout {
                 spacing: 2
 
-                MIconButton { iconName: "chevron-left"; tooltipText: "上一张 (←)"; buttonSize: 28; circular: true; enabled: barRoot.currentIndex > 0; onClicked: barRoot.prevClicked() }
-                MIconButton { iconName: "chevron-right"; tooltipText: "下一张 (→)"; buttonSize: 28; circular: true; enabled: barRoot.currentIndex + 1 < barRoot.totalCount; onClicked: barRoot.nextClicked() }
-                MButton { text: "适应"; compact: true; pill: true; variant: "ghost"; active: barRoot.isFitMode; onClicked: barRoot.fitClicked() }
+                MIconButton { iconName: "chevron-left"; tooltipText: qsTr("上一张 (←)"); buttonSize: 28; circular: true; enabled: barRoot.currentIndex > 0; onClicked: barRoot.prevClicked() }
+                MIconButton { iconName: "chevron-right"; tooltipText: qsTr("下一张 (→)"); buttonSize: 28; circular: true; enabled: barRoot.currentIndex + 1 < barRoot.totalCount; onClicked: barRoot.nextClicked() }
+                //: 灯箱底栏按钮：把图片缩放到适应窗口大小
+                MButton { text: qsTr("适应"); compact: true; pill: true; variant: "ghost"; active: barRoot.isFitMode; onClicked: barRoot.fitClicked() }
                 MButton { text: "100%"; compact: true; pill: true; variant: "ghost"; active: !barRoot.isFitMode; onClicked: barRoot.actualSizeClicked() }
-                MIconButton { iconName: "lock"; tooltipText: "锁定缩放 (L)"; buttonSize: 28; circular: true; active: barRoot.lockZoom; onClicked: barRoot.toggleLockZoom() }
+                MIconButton { iconName: "lock"; tooltipText: qsTr("锁定缩放 (L)"); buttonSize: 28; circular: true; active: barRoot.lockZoom; onClicked: barRoot.toggleLockZoom() }
                 MButton { text: barRoot.bgLabel(barRoot.bgMode); compact: true; pill: true; variant: "ghost"; onClicked: barRoot.cycleBg() }
-                MIconButton { iconName: "flip-h"; tooltipText: "水平翻转 (H)"; buttonSize: 28; circular: true; active: barRoot.mirrorX; onClicked: barRoot.toggleMirror() }
-                MIconButton { iconName: "rotate-cw"; tooltipText: "顺时针旋转 90° (R)"; buttonSize: 28; circular: true; onClicked: barRoot.rotateCwClicked() }
-                MButton { text: "灰阶"; compact: true; pill: true; variant: "ghost"; active: barRoot.grayscaleMode; onClicked: barRoot.toggleGrayscale() }
+                MIconButton { iconName: "flip-h"; tooltipText: qsTr("水平翻转 (H)"); buttonSize: 28; circular: true; active: barRoot.mirrorX; onClicked: barRoot.toggleMirror() }
+                MIconButton { iconName: "rotate-cw"; tooltipText: qsTr("顺时针旋转 90° (R)"); buttonSize: 28; circular: true; onClicked: barRoot.rotateCwClicked() }
+                //: 灯箱底栏按钮：切换灰度（去色）预览
+                MButton { text: qsTr("灰阶"); compact: true; pill: true; variant: "ghost"; active: barRoot.grayscaleMode; onClicked: barRoot.toggleGrayscale() }
                 MButton { text: barRoot.gridLabel(barRoot.gridMode); compact: true; pill: true; variant: "ghost"; active: barRoot.gridMode > 0; onClicked: barRoot.cycleGrid() }
-                MButton { text: "吸管"; compact: true; pill: true; variant: "ghost"; active: barRoot.eyedropperMode; onClicked: barRoot.toggleEyedropper() }
-                MButton { text: barRoot.pinCount > 0 ? ("图钉 " + barRoot.pinCount) : "图钉"; compact: true; pill: true; variant: "ghost"; active: barRoot.annotateMode; onClicked: barRoot.toggleAnnotate() }
-                MButton { text: "局部搜图"; compact: true; pill: true; variant: "ghost"; active: barRoot.cropSearchMode; enabled: !barRoot.isOffline; onClicked: barRoot.toggleCropSearch() }
-                MIconButton { iconName: barRoot.slideshowActive ? "pause" : "play"; tooltipText: "幻灯片 (P)"; buttonSize: 28; circular: true; active: barRoot.slideshowActive; onClicked: barRoot.toggleSlideshow() }
-                MIconButton { iconName: "filmstrip"; tooltipText: "底片条 (F)"; buttonSize: 28; circular: true; active: barRoot.filmstripOpen; onClicked: barRoot.toggleFilmstrip() }
+                //: 灯箱底栏按钮：像素吸管取色工具
+                MButton { text: qsTr("吸管"); compact: true; pill: true; variant: "ghost"; active: barRoot.eyedropperMode; onClicked: barRoot.toggleEyedropper() }
+                //: 灯箱底栏按钮：图钉批注工具（在图片上钉一个位置写批注）；%1 是当前图片已有的批注数
+                MButton { text: barRoot.pinCount > 0 ? qsTr("图钉 %1").arg(String(barRoot.pinCount)) : qsTr("图钉"); compact: true; pill: true; variant: "ghost"; active: barRoot.annotateMode; onClicked: barRoot.toggleAnnotate() }
+                //: 灯箱底栏按钮：框选图片的一部分做以图搜图
+                MButton { text: qsTr("局部搜图"); compact: true; pill: true; variant: "ghost"; active: barRoot.cropSearchMode; enabled: !barRoot.isOffline; onClicked: barRoot.toggleCropSearch() }
+                MIconButton { iconName: barRoot.slideshowActive ? "pause" : "play"; tooltipText: qsTr("幻灯片 (P)"); buttonSize: 28; circular: true; active: barRoot.slideshowActive; onClicked: barRoot.toggleSlideshow() }
+                MIconButton { iconName: "filmstrip"; /*: 灯箱底部的缩略图横条（filmstrip），括号里是快捷键 */ tooltipText: qsTr("底片条 (F)"); buttonSize: 28; circular: true; active: barRoot.filmstripOpen; onClicked: barRoot.toggleFilmstrip() }
             }
 
             Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.borderSubtle }
@@ -156,7 +183,7 @@ Item {
                 spacing: 3
 
                 MIconButton {
-                    iconName: "copy"; tooltipText: "复制图像 (Ctrl+C)"; buttonSize: 28; circular: true
+                    iconName: "copy"; tooltipText: qsTr("复制图像 (Ctrl+C)"); buttonSize: 28; circular: true
                     enabled: !barRoot.isOffline && barRoot.assetId.length > 0 && !TransferController.busyCopy
                     onClicked: TransferController.copyBitmapToClipboard(barRoot.assetId)
                 }
@@ -175,7 +202,7 @@ Item {
                         anchors.centerIn: parent
                         spacing: 4
                         MIcon { Layout.alignment: Qt.AlignVCenter; name: "external"; size: 11; color: dragMouse.containsMouse ? Theme.textPrimary : Theme.textSecondary }
-                        MText { Layout.alignment: Qt.AlignVCenter; text: "拖出"; color: dragMouse.containsMouse ? Theme.textPrimary : Theme.textBody; fontSize: Theme.fontSizeXs }
+                        MText { Layout.alignment: Qt.AlignVCenter; /*: 灯箱底栏的拖拽手柄：按住它可以把原图拖到其他应用 */ text: qsTr("拖出"); color: dragMouse.containsMouse ? Theme.textPrimary : Theme.textBody; fontSize: Theme.fontSizeXs }
                     }
 
                     MouseArea {
@@ -191,17 +218,17 @@ Item {
                                 TransferController.startExternalFileDrag([barRoot.assetId], dragOutPill)
                             }
                         }
-                        onClicked: AppShellController.showToast("按住「拖出」可将原图拖到其他应用", "info")
+                        onClicked: AppShellController.showToast(qsTr("按住「拖出」可将原图拖到其他应用"), "info")
                     }
                 }
 
                 MIconButton {
-                    iconName: "folder"; iconSize: 14; tooltipText: "在文件夹中显示"; buttonSize: 28; circular: true
+                    iconName: "folder"; iconSize: 14; tooltipText: qsTr("在文件夹中显示"); buttonSize: 28; circular: true
                     enabled: !barRoot.isOffline && barRoot.assetId.length > 0
                     onClicked: TransferController.revealInExplorer(barRoot.assetId)
                 }
                 MIconButton {
-                    iconName: "external"; iconSize: 13; tooltipText: "默认应用打开"; buttonSize: 28; circular: true
+                    iconName: "external"; iconSize: 13; tooltipText: qsTr("默认应用打开"); buttonSize: 28; circular: true
                     enabled: !barRoot.isOffline && barRoot.assetId.length > 0
                     onClicked: TransferController.openWithDefaultApp(barRoot.assetId)
                 }
@@ -209,7 +236,7 @@ Item {
                 MButton {
                     id: previewPluginBtn
                     visible: barRoot.pluginActions.length > 0
-                    text: PluginController.running ? "运行中…" : "插件"
+                    text: PluginController.running ? qsTr("运行中…") : qsTr("插件")
                     compact: true; pill: true; variant: "ghost"; active: previewPluginPopup.opened
                     enabled: !barRoot.isOffline && barRoot.assetId.length > 0 && !PluginController.running
                     onClicked: {
@@ -265,12 +292,12 @@ Item {
                 }
 
                 MIconButton {
-                    iconName: "info"; tooltipText: "详情 (I)"; buttonSize: 28; circular: true
+                    iconName: "info"; tooltipText: qsTr("详情 (I)"); buttonSize: 28; circular: true
                     active: AppShellController.inspectorOpen
                     onClicked: AppShellController.toggleInspector()
                 }
                 MIconButton {
-                    iconName: "close"; tooltipText: "关闭 (Space / Esc)"; buttonSize: 28; circular: true
+                    iconName: "close"; tooltipText: qsTr("关闭 (Space / Esc)"); buttonSize: 28; circular: true
                     onClicked: barRoot.closeClicked()
                 }
             }

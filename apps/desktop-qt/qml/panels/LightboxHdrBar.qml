@@ -18,7 +18,7 @@ Item {
     property string hdrStatus: "idle"
     property bool hdrDisplayActive: false
     property bool simulateSdr: false
-    property string displayStatusLabel: "SDR 显示器"
+    property string displayStatusLabel: qsTr("SDR 显示器")
     property string colorBadge: ""
     property bool softProofEnabled: false
     property int softProofIntent: 0
@@ -37,7 +37,10 @@ Item {
     signal toggleSoftProofClicked()
     signal cycleSoftProofIntentClicked()
 
-    readonly property var toneMapLabels: ["自动", "AgX", "BT.2390", "ACES", "线性直出"]
+    //: 色调映射（tone mapping）算子的选项名，依次为 自动 / AgX / BT.2390 / ACES / 线性直出；「自动」指由程序自动选择算子
+    readonly property var toneMapLabels: [qsTr("自动"), "AgX", "BT.2390", "ACES",
+        //: 色调映射算子的选项名：不做色调映射，线性值直接输出
+        qsTr("线性直出")]
 
     function hdrBadgeText(kind: string): string {
         if (kind === "pq") return "HDR · PQ"
@@ -45,10 +48,10 @@ Item {
         if (kind === "gain_map") return "HDR · GAIN"
         if (kind === "scene_linear") return hdrBar.isRaw ? "RAW · HDR" : "HDR · LINEAR"
         if (hdrBar.isRaw) return "RAW"
-        return hdrBar.colorBadge.length > 0 ? (hdrBar.colorBadge + " · FP16") : "广色域 · FP16"
+        return hdrBar.colorBadge.length > 0 ? (hdrBar.colorBadge + " · FP16") : qsTr("广色域 · FP16")
     }
 
-    function toneMapLabel(mode: int): string { return toneMapLabels[mode] || "自动" }
+    function toneMapLabel(mode: int): string { return toneMapLabels[mode] || qsTr("自动") }
     function formatEv(ev: real): string { return (ev > 0.005 ? "+" : "") + ev.toFixed(1) + " EV" }
 
     implicitWidth: capsule.implicitWidth
@@ -111,9 +114,9 @@ Item {
                     }
                     MText {
                         text: hdrBar.isWideSdrOnly
-                            ? (hdrBar.hdrBadgeText(hdrBar.hdrType) + (hdrBar.softProofEnabled ? " · 软打样" : ""))
+                            ? (hdrBar.hdrBadgeText(hdrBar.hdrType) + (hdrBar.softProofEnabled ? (" · " + qsTr("软打样")) : ""))
                             : (hdrBar.hdrBadgeText(hdrBar.hdrType)
-                                + (hdrBar.hdrDisplayActive ? (hdrBar.simulateSdr ? " · 模拟SDR" : " · 真彩输出") : " · SDR映射"))
+                                + (hdrBar.hdrDisplayActive ? (hdrBar.simulateSdr ? (" · " + qsTr("模拟SDR")) : (" · " + qsTr("真彩输出"))) : (" · " + qsTr("SDR映射"))))
                         color: hdrBar.trueHdrActive ? Theme.starActive : Theme.textSecondary
                         fontSize: Theme.fontSizeXs
                         fontWeight: hdrBar.trueHdrActive ? Theme.weightEmphasis : Theme.weightRegular
@@ -129,8 +132,9 @@ Item {
                 MTooltip {
                     visible: badgeHover.hovered
                     text: hdrBar.hdrDisplayActive
-                        ? (hdrBar.displayStatusLabel + "（点击切换 SDR 对比）")
-                        : "系统未开启 HDR，已自动色调映射"
+                        //: %1 是当前显示器的 HDR 状态描述（由系统检测得出）
+                        ? qsTr("%1（点击切换 SDR 对比）").arg(String(hdrBar.displayStatusLabel))
+                        : qsTr("系统未开启 HDR，已自动色调映射")
                 }
                 HoverHandler { id: badgeHover }
             }
@@ -145,7 +149,7 @@ Item {
             Rectangle { implicitWidth: 1; implicitHeight: 14; color: Theme.borderSubtle }
 
             // 实时 GPU 曝光滑块（-3.0 EV ~ +3.0 EV）
-            MText { text: "曝光"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+            MText { text: qsTr("曝光"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
 
             Slider {
                 id: evSlider
@@ -182,7 +186,8 @@ Item {
 
             // 色调映射算子切换（自动 / AgX / BT.2390 / ACES / 线性）
             MButton {
-                text: "映射:" + hdrBar.toneMapLabel(hdrBar.toneMapMode)
+                //: 色调映射（tone mapping）算子切换按钮，%1 是当前算子名（自动 / AgX / BT.2390 / ACES / 线性直出）
+                text: qsTr("映射:%1").arg(String(hdrBar.toneMapLabel(hdrBar.toneMapMode)))
                 compact: true; variant: "ghost"; active: hdrBar.toneMapMode !== 0
                 onClicked: hdrBar.cycleToneMapClicked()
             }
@@ -190,7 +195,7 @@ Item {
             // 相机 RAW 双模式：机内预览 vs 16-bit 线性 HDR 显影
             MButton {
                 visible: hdrBar.isRaw
-                text: hdrBar.rawLinearDevelop ? "RAW 线性显影" : "RAW 机内预览"
+                text: hdrBar.rawLinearDevelop ? qsTr("RAW 线性显影") : qsTr("RAW 机内预览")
                 compact: true; variant: "ghost"; active: hdrBar.rawLinearDevelop
                 onClicked: hdrBar.toggleRawDevelopClicked()
             }
@@ -200,31 +205,31 @@ Item {
             // CMYK 印刷软打样实时 3D LUT 切换（0ms 热切，零重解码）
             MButton {
                 id: softProofBtn
-                text: hdrBar.softProofEnabled ? "软打样:开" : "软打样"
+                text: hdrBar.softProofEnabled ? qsTr("软打样:开") : qsTr("软打样")
                 compact: true; variant: "ghost"
                 active: hdrBar.softProofEnabled
                 onClicked: hdrBar.toggleSoftProofClicked()
                 MTooltip {
                     visible: softProofBtn.hovered
                     text: hdrBar.softProofAvailable
-                        ? ("CMYK 软打样 (" + hdrBar.softProofProfileName + ")")
-                        : "未配置 CMYK 软打样，请在「偏好设置 → 色彩管理」导入 ICC"
+                        ? qsTr("CMYK 软打样 (%1)").arg(String(hdrBar.softProofProfileName))
+                        : qsTr("未配置 CMYK 软打样，请在「偏好设置 → 色彩管理」导入 ICC")
                 }
             }
 
             MButton {
                 id: softProofIntentBtn
                 visible: hdrBar.softProofEnabled
-                text: hdrBar.softProofIntent === 1 ? "相对色度" : "感知意图"
+                text: hdrBar.softProofIntent === 1 ? qsTr("相对色度") : qsTr("感知意图")
                 compact: true; variant: "ghost"; active: true
                 onClicked: hdrBar.cycleSoftProofIntentClicked()
                 MTooltip {
                     visible: softProofIntentBtn.hovered
-                    text: "切换渲染意图（感知 / 相对色度）"
+                    text: qsTr("切换渲染意图（感知 / 相对色度）")
                 }
             }
 
-            MText { visible: hdrBar.hdrStatus === "loading"; text: "解码中…"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+            MText { visible: hdrBar.hdrStatus === "loading"; text: qsTr("解码中…"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
         }
     }
 }

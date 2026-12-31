@@ -12,12 +12,12 @@ ColumnLayout {
 
     readonly property string updateBadgeLabel: {
         const st = UpdateController.status
-        if (st === "checking") return "检查中…"
-        if (st === "available") return "有新版本 v" + UpdateController.latestVersion
-        if (st === "downloading") return "下载中…"
-        if (st === "downloaded") return "已下载，待安装"
-        if (st === "up_to_date") return "已是最新"
-        if (st === "error") return "检查失败"
+        if (st === "checking") return qsTr("检查中…")
+        if (st === "available") return qsTr("有新版本 v%1").arg(String(UpdateController.latestVersion))
+        if (st === "downloading") return qsTr("下载中…")
+        if (st === "downloaded") return qsTr("已下载，待安装")
+        if (st === "up_to_date") return qsTr("已是最新")
+        if (st === "error") return qsTr("检查失败")
         return ""
     }
 
@@ -31,9 +31,9 @@ ColumnLayout {
     }
 
     readonly property string updateSourceHint: {
-        if (UpdateController.updateSource === "mirror") return "优先通过国内镜像检查并下载更新"
-        if (UpdateController.updateSource === "official") return "仅直接连接 GitHub 官方源"
-        return "自动选择可用线路，下载优先国内镜像加速"
+        if (UpdateController.updateSource === "mirror") return qsTr("优先通过国内镜像检查并下载更新")
+        if (UpdateController.updateSource === "official") return qsTr("仅直接连接 GitHub 官方源")
+        return qsTr("自动选择可用线路，下载优先国内镜像加速")
     }
 
     // ═══════════════════════ 1. 品牌与当前版本 ═══════════════════════
@@ -110,7 +110,7 @@ ColumnLayout {
 
                 MText {
                     Layout.fillWidth: true
-                    text: "视觉素材管理与灵感白板"
+                    text: qsTr("视觉素材管理与灵感白板")
                     color: Theme.textSecondary
                     fontSize: Theme.fontSizeXs
                     elideRight: true
@@ -119,7 +119,7 @@ ColumnLayout {
 
             MButton {
                 Layout.alignment: Qt.AlignVCenter
-                text: "复制版本信息"
+                text: qsTr("复制版本信息")
                 variant: "ghost"
                 compact: true
                 pill: true
@@ -130,8 +130,8 @@ ColumnLayout {
 
     // ═══════════════════════ 2. 版本更新 ═══════════════════════
     MSettingsRow {
-        title: "检查更新"
-        description: "上次检查：" + UpdateController.lastCheckedLabel
+        title: qsTr("检查更新")
+        description: qsTr("上次检查：%1").arg(String(UpdateController.lastCheckedLabel))
 
         RowLayout {
             spacing: 8
@@ -146,7 +146,7 @@ ColumnLayout {
 
             MButton {
                 objectName: "checkUpdateButton"
-                text: UpdateController.checking ? "检查中…" : "检查更新"
+                text: UpdateController.checking ? qsTr("检查中…") : qsTr("检查更新")
                 variant: UpdateController.updateAvailable ? "default" : "primary"
                 compact: true
                 pill: true
@@ -191,7 +191,7 @@ ColumnLayout {
                             wrap: true
                         }
                         MButton {
-                            text: "手动下载"
+                            text: qsTr("手动下载")
                             variant: "ghost"
                             compact: true
                             pill: true
@@ -290,8 +290,8 @@ ColumnLayout {
                                 MText {
                                     Layout.fillWidth: true
                                     text: UpdateController.assetName.length > 0
-                                        ? ("正在下载 " + UpdateController.assetName)
-                                        : "正在下载安装包…"
+                                        ? qsTr("正在下载 %1").arg(String(UpdateController.assetName))
+                                        : qsTr("正在下载安装包…")
                                     color: Theme.textBody
                                     fontSize: Theme.fontSizeXs
                                     elideRight: true
@@ -331,7 +331,7 @@ ColumnLayout {
 
                             MButton {
                                 visible: UpdateController.status === "downloaded"
-                                text: UpdateController.assetIsInstaller ? "立即安装并重启" : "打开安装包目录"
+                                text: UpdateController.assetIsInstaller ? qsTr("立即安装并重启") : qsTr("打开安装包目录")
                                 variant: "primary"
                                 compact: true
                                 pill: true
@@ -340,7 +340,7 @@ ColumnLayout {
 
                             MButton {
                                 visible: !UpdateController.downloading && UpdateController.status !== "downloaded"
-                                text: UpdateController.assetDownloadUrl.length > 0 ? "下载更新" : "前往下载"
+                                text: UpdateController.assetDownloadUrl.length > 0 ? qsTr("下载更新") : qsTr("前往下载")
                                 variant: "primary"
                                 compact: true
                                 pill: true
@@ -349,7 +349,7 @@ ColumnLayout {
 
                             MButton {
                                 visible: UpdateController.downloading
-                                text: "取消下载"
+                                text: qsTr("取消下载")
                                 variant: "danger"
                                 compact: true
                                 pill: true
@@ -357,7 +357,7 @@ ColumnLayout {
                             }
 
                             MButton {
-                                text: "查看详情"
+                                text: qsTr("查看详情")
                                 variant: "ghost"
                                 compact: true
                                 pill: true
@@ -374,8 +374,8 @@ ColumnLayout {
 
     // ═══════════════════════ 3. 自动检查与更新源 ═══════════════════════
     MSettingsRow {
-        title: "自动检查更新"
-        description: "每天最多自动检查一次，有新版本时提醒"
+        title: qsTr("自动检查更新")
+        description: qsTr("每天最多自动检查一次，有新版本时提醒")
 
         MToggleSwitch {
             objectName: "autoCheckUpdateSwitch"
@@ -385,15 +385,17 @@ ColumnLayout {
     }
 
     MSettingsRow {
-        title: "更新源"
+        title: qsTr("更新源")
         description: aboutTab.updateSourceHint
 
         MOptionChipsRow {
             objectName: "updateSourceChips"
             model: [
-                { id: "auto",     label: "自动" },
-                { id: "mirror",   label: "国内镜像" },
-                { id: "official", label: "GitHub 官方" }
+                //: 「更新源」选项：由程序自动选择可用的下载线路
+                { id: "auto",     label: qsTr("自动") },
+                //: 「更新源」选项：中国大陆境内的下载镜像站
+                { id: "mirror",   label: qsTr("国内镜像") },
+                { id: "official", label: qsTr("GitHub 官方") }
             ]
             currentValue: UpdateController.updateSource
             onSelected: (v) => { UpdateController.updateSource = String(v) }
@@ -402,14 +404,14 @@ ColumnLayout {
 
     // ═══════════════════════ 4. 项目主页与反馈 ═══════════════════════
     MSettingsRow {
-        title: "项目主页"
-        description: "GitHub · 查看源码、历史版本或提交反馈"
+        title: qsTr("项目主页")
+        description: qsTr("GitHub · 查看源码、历史版本或提交反馈")
 
         RowLayout {
             spacing: 6
 
             MButton {
-                text: "GitHub 主页"
+                text: qsTr("GitHub 主页")
                 variant: "default"
                 compact: true
                 pill: true
@@ -417,7 +419,7 @@ ColumnLayout {
             }
 
             MButton {
-                text: "历史版本"
+                text: qsTr("历史版本")
                 variant: "ghost"
                 compact: true
                 pill: true
@@ -425,7 +427,7 @@ ColumnLayout {
             }
 
             MButton {
-                text: "反馈问题"
+                text: qsTr("反馈问题")
                 variant: "ghost"
                 compact: true
                 pill: true
@@ -437,14 +439,14 @@ ColumnLayout {
     // ═══════════════════════ 5. 开源协议 ═══════════════════════
     MSettingsRow {
         showDivider: false
-        title: "开源协议"
-        description: "遵循 GPL-3.0 开源协议免费提供"
+        title: qsTr("开源协议")
+        description: qsTr("遵循 GPL-3.0 开源协议免费提供")
 
         RowLayout {
             spacing: 6
 
             MButton {
-                text: "查看协议"
+                text: qsTr("查看协议")
                 variant: "default"
                 compact: true
                 pill: true
@@ -452,7 +454,7 @@ ColumnLayout {
             }
 
             MButton {
-                text: "第三方致谢"
+                text: qsTr("第三方致谢")
                 variant: "ghost"
                 compact: true
                 pill: true

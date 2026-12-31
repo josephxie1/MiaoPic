@@ -102,7 +102,7 @@ ColumnLayout {
                         const afterId = LibraryController.inlineFolderCreateAfterId
                         const prepend = LibraryController.inlineFolderCreatePrepend
                         LibraryController.cancelInlineCreateFolder()
-                        OrganizeController.createFolder(pid, typed.length > 0 ? typed : "新建文件夹", afterId, prepend)
+                        OrganizeController.createFolder(pid, typed.length > 0 ? typed : qsTr("新建文件夹"), afterId, prepend)
                     }
                 }
 
@@ -129,7 +129,7 @@ ColumnLayout {
                 MText {
                     anchors.fill: parent
                     visible: !editorBox.isRenameMode && editorInput.text.length === 0
-                    text: "新建文件夹"; color: Theme.textMuted; fontSize: Theme.fontSizeXs; elideRight: true
+                    text: qsTr("新建文件夹"); color: Theme.textMuted; fontSize: Theme.fontSizeXs; elideRight: true
                 }
             }
 
@@ -405,7 +405,7 @@ ColumnLayout {
         objectName: "folderExportDirDialog"
         property string targetFolderId: ""
         property string targetFolderName: ""
-        title: targetFolderName.length > 0 ? ("选择「" + targetFolderName + "」的导出目标目录") : "选择文件夹导出目标目录"
+        title: targetFolderName.length > 0 ? qsTr("选择「%1」的导出目标目录").arg(String(targetFolderName)) : qsTr("选择文件夹导出目标目录")
         onAccepted: if (targetFolderId.length > 0) OrganizeController.exportFolder(targetFolderId, selectedFolder.toString())
     }
 
@@ -414,10 +414,11 @@ ColumnLayout {
         objectName: "folderExportPackDialog"
         property string targetFolderId: ""
         property string targetFolderName: ""
-        title: targetFolderName.length > 0 ? ("导出「" + targetFolderName + "」为素材包 (.miaopack)") : "导出文件夹为素材包 (.miaopack)"
+        title: targetFolderName.length > 0 ? qsTr("导出「%1」为素材包 (.miaopack)").arg(String(targetFolderName)) : qsTr("导出文件夹为素材包 (.miaopack)")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "miaopack"
-        nameFilters: ["MiaoPic 素材包 (*.miaopack)", "所有文件 (*)"]
+        //: 文件对话框的类型过滤器；括号里的 (*.miaopack) 和 (*) 是通配符，译文必须原样保留
+        nameFilters: [qsTr("MiaoPic 素材包 (*.miaopack)"), qsTr("所有文件 (*)")]
         onAccepted: if (targetFolderId.length > 0) OrganizeController.exportFolderToPack(targetFolderId, selectedFile.toString(), targetFolderName)
     }
 
@@ -426,9 +427,10 @@ ColumnLayout {
         objectName: "folderImportPackDialog"
         property string targetParentId: ""
         property string targetParentName: ""
-        title: targetParentName.length > 0 ? ("导入素材包到「" + targetParentName + "」") : "导入素材包到根目录"
+        title: targetParentName.length > 0 ? qsTr("导入素材包到「%1」").arg(String(targetParentName)) : qsTr("导入素材包到根目录")
         fileMode: FileDialog.OpenFile
-        nameFilters: ["MiaoPic 素材包 (*.miaopack)", "所有文件 (*)"]
+        //: 文件对话框的类型过滤器；括号里的 (*.miaopack) 和 (*) 是通配符，译文必须原样保留
+        nameFilters: [qsTr("MiaoPic 素材包 (*.miaopack)"), qsTr("所有文件 (*)")]
         onAccepted: ImportController.importMiaoPack(selectedFile.toString(), targetParentId)
     }
 
@@ -437,7 +439,7 @@ ColumnLayout {
         objectName: "folderImportDirDialog"
         property string targetParentId: ""
         property string targetParentName: ""
-        title: targetParentName.length > 0 ? ("导入文件夹到「" + targetParentName + "」") : "导入文件夹到根目录"
+        title: targetParentName.length > 0 ? qsTr("导入文件夹到「%1」").arg(String(targetParentName)) : qsTr("导入文件夹到根目录")
         onAccepted: ImportController.importFolderAt(selectedFolder.toString(), targetParentId)
     }
 
@@ -445,13 +447,17 @@ ColumnLayout {
         id: folderImportFilesDialog
         property string targetFolderId: ""
         property string targetFolderName: ""
-        title: targetFolderName.length > 0 ? ("导入素材图到「" + targetFolderName + "」") : "选择要导入的素材图"
+        title: targetFolderName.length > 0 ? qsTr("导入素材图到「%1」").arg(String(targetFolderName)) : qsTr("选择要导入的素材图")
         fileMode: FileDialog.OpenFiles
         nameFilters: [
-            "全部支持图像与设计/工程格式 (*.png *.apng *.jpg *.jpeg *.uhdr *.webp *.gif *.bmp *.ico *.qoi *.tiff *.tif *.svg *.psd *.psb *.pdf *.ai *.eps *.sketch *.fig *.afdesign *.afphoto *.afpub *.blend *.c4d *.kra *.ora *.exr *.hdr *.pic *.rgbe *.jxr *.wdp *.hdp *.avif *.heic *.heif *.hif *.jxl *.dng *.cr2 *.cr3 *.nef *.nrw *.arw *.raf *.orf *.rw2 *.pef *.srw *.3fr *.iiq *.raw)",
-            "设计矢量与工程包 (*.psd *.psb *.pdf *.ai *.eps *.svg *.sketch *.fig *.afdesign *.afphoto *.afpub *.blend *.c4d *.kra *.ora)",
-            "HDR 与相机 RAW (*.exr *.hdr *.pic *.rgbe *.jxr *.wdp *.hdp *.avif *.heic *.heif *.hif *.jxl *.uhdr *.tif *.tiff *.png *.dng *.cr2 *.cr3 *.nef *.arw *.raf *.orf *.rw2 *.pef *.raw)",
-            "所有文件 (*)"
+            //: 文件对话框的类型过滤器；%1 会被替换成扩展名通配符清单，外面的括号必须保留
+            qsTr("全部支持图像与设计/工程格式 (%1)").arg("*.png *.apng *.jpg *.jpeg *.uhdr *.webp *.gif *.bmp *.ico *.qoi *.tiff *.tif *.svg *.psd *.psb *.pdf *.ai *.eps *.sketch *.fig *.afdesign *.afphoto *.afpub *.blend *.c4d *.kra *.ora *.exr *.hdr *.pic *.rgbe *.jxr *.wdp *.hdp *.avif *.heic *.heif *.hif *.jxl *.dng *.cr2 *.cr3 *.nef *.nrw *.arw *.raf *.orf *.rw2 *.pef *.srw *.3fr *.iiq *.raw"),
+            //: 文件对话框的类型过滤器；%1 会被替换成扩展名通配符清单，外面的括号必须保留
+            qsTr("设计矢量与工程包 (%1)").arg("*.psd *.psb *.pdf *.ai *.eps *.svg *.sketch *.fig *.afdesign *.afphoto *.afpub *.blend *.c4d *.kra *.ora"),
+            //: 文件对话框的类型过滤器；%1 会被替换成扩展名通配符清单，外面的括号必须保留
+            qsTr("HDR 与相机 RAW (%1)").arg("*.exr *.hdr *.pic *.rgbe *.jxr *.wdp *.hdp *.avif *.heic *.heif *.hif *.jxl *.uhdr *.tif *.tiff *.png *.dng *.cr2 *.cr3 *.nef *.arw *.raf *.orf *.rw2 *.pef *.raw"),
+            //: 文件对话框的类型过滤器；括号里的 (*) 是通配符，译文必须原样保留
+            qsTr("所有文件 (*)")
         ]
         onAccepted: if (selectedFiles && selectedFiles.length > 0) ImportController.importUrls(selectedFiles, "", targetFolderId)
     }
@@ -471,13 +477,13 @@ ColumnLayout {
         readonly property bool isOnFolder: targetFolderId.length > 0
         readonly property bool canWrite: LibraryController.libraryOpen && !LibraryController.readOnly
 
-        MContextMenuItem { enabled: false; text: folderContextMenu.isOnFolder ? ("当前目录：「" + folderContextMenu.targetFolderName + "」") : "当前目录：根目录" }
+        MContextMenuItem { enabled: false; text: folderContextMenu.isOnFolder ? qsTr("当前目录：「%1」").arg(String(folderContextMenu.targetFolderName)) : qsTr("当前目录：根目录") }
         MContextSeparator {}
         MContextMenuItem {
             objectName: "ctxCreateSiblingFolderItem"
             enabled: folderContextMenu.canWrite
             leadingIconName: "folder-plus"
-            text: folderContextMenu.isOnFolder ? "新建同级文件夹" : "新建文件夹"
+            text: folderContextMenu.isOnFolder ? qsTr("新建同级文件夹") : qsTr("新建文件夹")
             onTriggered: {
                 if (folderContextMenu.isOnFolder) {
                     treeRoot.pendingAnchorFolderId = folderContextMenu.targetFolderId
@@ -491,7 +497,7 @@ ColumnLayout {
         MContextMenuItem {
             objectName: "ctxCreateFolderItem"
             visible: folderContextMenu.isOnFolder; enabled: folderContextMenu.canWrite
-            text: "新建子文件夹"
+            text: qsTr("新建子文件夹")
             onTriggered: {
                 treeRoot.pendingAnchorFolderId = ""
                 treeRoot.scheduleMenuAction("createSubfolder", folderContextMenu.targetFolderId, folderContextMenu.targetFolderName)
@@ -501,7 +507,7 @@ ColumnLayout {
             objectName: "ctxDissolveFolderItem"
             visible: folderContextMenu.isOnFolder; danger: true; enabled: folderContextMenu.canWrite
             leadingIconName: "ungroup"
-            text: "解散文件夹"
+            text: qsTr("解散文件夹")
             onTriggered: treeRoot.scheduleMenuAction("dissolveFolder", folderContextMenu.targetFolderId, folderContextMenu.targetFolderName)
         }
         MContextSeparator {}
@@ -509,42 +515,42 @@ ColumnLayout {
             objectName: "ctxImportFolderItem"
             visible: !folderContextMenu.isOnFolder; enabled: folderContextMenu.canWrite && !ImportController.importing
             leadingIconName: "import"
-            text: "导入文件夹"
+            text: qsTr("导入文件夹")
             onTriggered: treeRoot.scheduleMenuAction("importFolder", "", "")
         }
         MContextMenuItem {
             objectName: "ctxImportFilesItem"
             enabled: folderContextMenu.canWrite && !ImportController.importing
             leadingIconName: folderContextMenu.isOnFolder ? "import" : ""
-            text: "导入素材图"
+            text: qsTr("导入素材图")
             onTriggered: treeRoot.scheduleMenuAction("importFiles", folderContextMenu.targetFolderId, folderContextMenu.targetFolderName)
         }
         MContextMenuItem {
             objectName: "ctxImportPackItem"
             enabled: folderContextMenu.canWrite && !ImportController.importing
             leadingIconName: "package"
-            text: folderContextMenu.isOnFolder ? "导入素材包 (子文件夹)..." : "导入素材包..."
+            text: folderContextMenu.isOnFolder ? qsTr("导入素材包 (子文件夹)...") : qsTr("导入素材包...")
             onTriggered: treeRoot.scheduleMenuAction("importPack", folderContextMenu.targetFolderId, folderContextMenu.targetFolderName)
         }
         MContextMenuItem {
             objectName: "ctxExportFolderItem"
             visible: folderContextMenu.isOnFolder; enabled: LibraryController.libraryOpen
             leadingIconName: "export"
-            text: "导出文件夹..."
+            text: qsTr("导出文件夹...")
             onTriggered: treeRoot.scheduleMenuAction("exportFolder", folderContextMenu.targetFolderId, folderContextMenu.targetFolderName)
         }
         MContextMenuItem {
             objectName: "ctxExportFolderPackItem"
             visible: folderContextMenu.isOnFolder; enabled: LibraryController.libraryOpen && !OrganizeController.exporting
             leadingIconName: "package"
-            text: "导出为素材包..."
+            text: qsTr("导出为素材包...")
             onTriggered: treeRoot.scheduleMenuAction("exportFolderPack", folderContextMenu.targetFolderId, folderContextMenu.targetFolderName)
         }
         MContextMenuItem {
             objectName: "ctxRenameFolderItem"
             visible: folderContextMenu.isOnFolder; enabled: folderContextMenu.canWrite
             leadingIconName: "edit"
-            text: "重命名"
+            text: qsTr("重命名")
             onTriggered: treeRoot.scheduleMenuAction("renameFolder", folderContextMenu.targetFolderId, folderContextMenu.targetFolderName)
         }
         FolderMoveSubMenu {
@@ -558,7 +564,7 @@ ColumnLayout {
             visible: folderContextMenu.isOnFolder && folderContextMenu.targetParentFolderId.length > 0
             enabled: folderContextMenu.canWrite
             leadingIconName: "folder-open"
-            text: "移至根层级"
+            text: qsTr("移至根层级")
             onTriggered: OrganizeController.moveFolder(folderContextMenu.targetFolderId, "")
         }
         MContextSeparator { visible: folderContextMenu.isOnFolder }
@@ -578,13 +584,13 @@ ColumnLayout {
             objectName: "ctxDeleteFolderKeepItem"
             visible: folderContextMenu.isOnFolder; enabled: folderContextMenu.canWrite
             leadingIconName: "trash"
-            text: "删除文件夹(保留素材)"
+            text: qsTr("删除文件夹(保留素材)")
             onTriggered: OrganizeController.deleteFolder(folderContextMenu.targetFolderId)
         }
         MContextMenuItem {
             objectName: "ctxDeleteFolderWithAssetsItem"
             visible: folderContextMenu.isOnFolder; danger: true; enabled: folderContextMenu.canWrite
-            text: "删除文件夹(删除素材)"
+            text: qsTr("删除文件夹(删除素材)")
             onTriggered: treeRoot.scheduleMenuAction("deleteFolderWithAssets", folderContextMenu.targetFolderId, folderContextMenu.targetFolderName)
         }
     }
@@ -603,14 +609,14 @@ ColumnLayout {
 
         RowLayout {
             anchors.fill: parent; spacing: 6
-            MText { Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.alignment: Qt.AlignVCenter; text: "文件夹"; color: Theme.textMuted; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true }
+            MText { Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.alignment: Qt.AlignVCenter; /*: 侧栏「文件夹」分区的标题 */ text: qsTr("文件夹"); color: Theme.textMuted; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true }
             MText { visible: LibraryController.totalFolderCount > 0; Layout.alignment: Qt.AlignVCenter; text: String(LibraryController.totalFolderCount); color: Theme.textMuted; fontSize: Theme.fontSizeXs; fontFamily: Theme.fontMono }
             MIconButton {
                 id: createFolderBtn
                 objectName: "createFolderPlusBtn"
                 visible: !LibraryController.readOnly; enabled: LibraryController.libraryOpen
                 Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.minimumWidth: 22; Layout.minimumHeight: 22; Layout.alignment: Qt.AlignVCenter
-                iconText: "+"; tooltipText: "新建根文件夹"; buttonSize: 22; circular: true
+                iconText: "+"; tooltipText: qsTr("新建根文件夹"); buttonSize: 22; circular: true
                 onClicked: LibraryController.beginInlineCreateFolder("")
             }
         }
@@ -790,7 +796,8 @@ ColumnLayout {
 
                     MText {
                         visible: !fRow.isEditingRow && (fRow.dropHovered || fRow.totalCount > 0); Layout.alignment: Qt.AlignVCenter
-                        text: fRow.dropHovered ? "+ 归类" : String(fRow.totalCount)
+                        //: 把素材拖到某个文件夹行上方时，行尾显示的提示，表示「松手即归入此文件夹」
+                        text: fRow.dropHovered ? qsTr("+ 归类") : String(fRow.totalCount)
                         color: fRow.dropHovered ? Theme.accentText : Theme.textMuted
                         fontSize: Theme.fontSizeXs; fontFamily: fRow.dropHovered ? Theme.fontFamilyUI : Theme.fontMono
                         fontWeight: fRow.dropHovered ? Theme.weightEmphasis : Theme.weightRegular
@@ -798,7 +805,7 @@ ColumnLayout {
                 }
             }
 
-            MText { anchors.centerIn: parent; z: 2; visible: folderList.count === 0; text: "暂无文件夹"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+            MText { anchors.centerIn: parent; z: 2; visible: folderList.count === 0; text: qsTr("暂无文件夹"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
         }
 
         // 统一托管目录行的左键单击、双击展开与同级手动拖拽排序（挂在容器上，避免长列表自动滚动回收 delegate 导致拖拽中断）

@@ -17,25 +17,31 @@ namespace miaopic {
 namespace {
 
 QString builtinMetaDisplayLabel(const QString& key) {
-    static const QHash<QString, QString> kLabels = {
-        {QStringLiteral("ai.prompt"), QStringLiteral("正向提示词")},
-        {QStringLiteral("ai.negative_prompt"), QStringLiteral("负向提示词")},
-        {QStringLiteral("ai.model"), QStringLiteral("生成模型")},
-        {QStringLiteral("ai.sampler"), QStringLiteral("采样器")},
-        {QStringLiteral("ai.steps"), QStringLiteral("迭代步数")},
-        {QStringLiteral("ai.cfg"), QStringLiteral("CFG 引导")},
-        {QStringLiteral("ai.seed"), QStringLiteral("随机种子")},
-        {QStringLiteral("ai.engine"), QStringLiteral("生成引擎")},
-        {QStringLiteral("ai.workflow_nodes"), QStringLiteral("工作流节点数")},
-        {QStringLiteral("exif.make"), QStringLiteral("相机品牌")},
-        {QStringLiteral("exif.model"), QStringLiteral("相机型号")},
-        {QStringLiteral("exif.software"), QStringLiteral("处理软件")},
-        {QStringLiteral("exif.iso"), QStringLiteral("ISO 感光度")},
-        {QStringLiteral("exif.exposure"), QStringLiteral("快门速度")},
-        {QStringLiteral("exif.fnumber"), QStringLiteral("光圈 F 值")},
-        {QStringLiteral("exif.focal_length"), QStringLiteral("焦距 (mm)")},
+    // 表里存的是未翻译的原文（QT_TRANSLATE_NOOP 只做提取标记），取用时再翻译，语言切换后才能跟着变。
+    static const QHash<QString, const char*> kLabels = {
+        {QStringLiteral("ai.prompt"), QT_TRANSLATE_NOOP("MiaoPic", "正向提示词")},
+        {QStringLiteral("ai.negative_prompt"), QT_TRANSLATE_NOOP("MiaoPic", "负向提示词")},
+        //: AI 生图参数：生成这张图所用的模型（checkpoint）
+        {QStringLiteral("ai.model"), QT_TRANSLATE_NOOP("MiaoPic", "生成模型")},
+        {QStringLiteral("ai.sampler"), QT_TRANSLATE_NOOP("MiaoPic", "采样器")},
+        {QStringLiteral("ai.steps"), QT_TRANSLATE_NOOP("MiaoPic", "迭代步数")},
+        //: AI 生图参数：CFG scale（提示词引导强度）
+        {QStringLiteral("ai.cfg"), QT_TRANSLATE_NOOP("MiaoPic", "CFG 引导")},
+        {QStringLiteral("ai.seed"), QT_TRANSLATE_NOOP("MiaoPic", "随机种子")},
+        //: AI 生图参数：生成这张图所用的软件，如 ComfyUI、Stable Diffusion WebUI
+        {QStringLiteral("ai.engine"), QT_TRANSLATE_NOOP("MiaoPic", "生成引擎")},
+        {QStringLiteral("ai.workflow_nodes"), QT_TRANSLATE_NOOP("MiaoPic", "工作流节点数")},
+        {QStringLiteral("exif.make"), QT_TRANSLATE_NOOP("MiaoPic", "相机品牌")},
+        {QStringLiteral("exif.model"), QT_TRANSLATE_NOOP("MiaoPic", "相机型号")},
+        //: 照片 EXIF 信息里的 Software 字段
+        {QStringLiteral("exif.software"), QT_TRANSLATE_NOOP("MiaoPic", "处理软件")},
+        {QStringLiteral("exif.iso"), QT_TRANSLATE_NOOP("MiaoPic", "ISO 感光度")},
+        {QStringLiteral("exif.exposure"), QT_TRANSLATE_NOOP("MiaoPic", "快门速度")},
+        {QStringLiteral("exif.fnumber"), QT_TRANSLATE_NOOP("MiaoPic", "光圈 F 值")},
+        {QStringLiteral("exif.focal_length"), QT_TRANSLATE_NOOP("MiaoPic", "焦距 (mm)")},
     };
-    return kLabels.value(key, key);
+    const char* const label = kLabels.value(key, nullptr);
+    return label != nullptr ? QCoreApplication::translate("MiaoPic", label) : key;
 }
 
 QString normalizeExt(const QString& raw) {

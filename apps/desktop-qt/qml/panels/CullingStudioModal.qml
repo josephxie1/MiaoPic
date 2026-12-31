@@ -9,7 +9,7 @@ import MiaoPic
 MModal {
     id: cullModal
 
-    title: "近似废片选优工作室"
+    title: qsTr("近似废片选优工作室")
     dialogWidth: 840
     open: AiMcpController.cullingModalOpen
 
@@ -42,7 +42,7 @@ MModal {
         Layout.fillWidth: true
         spacing: 8
 
-        MText { text: "视觉相似度:"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+        MText { text: qsTr("视觉相似度:"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
         MOptionChipsRow {
             spacing: 4
             model: [
@@ -57,7 +57,8 @@ MModal {
 
         MToggleSwitch {
             compact: true
-            label: "pHash 兜底"
+            //: 开关：是否把 pHash（感知哈希）作为视觉向量之外的补充相似度信号
+            label: qsTr("pHash 兜底")
             checked: cullModal.includePhashFallback
             onToggled: (next) => { cullModal.includePhashFallback = next; cullModal.rescan() }
         }
@@ -65,7 +66,7 @@ MModal {
         Item { Layout.fillWidth: true }
 
         MButton {
-            text: AiMcpController.cullingScanning ? "扫描计算清晰度中..." : "重新扫描"
+            text: AiMcpController.cullingScanning ? qsTr("扫描计算清晰度中...") : qsTr("重新扫描")
             compact: true
             variant: "primary"
             enabled: !AiMcpController.cullingScanning && LibraryController.libraryOpen
@@ -94,11 +95,12 @@ MModal {
             MText {
                 Layout.fillWidth: true
                 text: AiMcpController.cullingScanning
-                    ? "正在执行视觉向量聚类与本地拉普拉斯清晰度评估（零 Token 消耗）..."
-                    : ("已扫 " + Number(AiMcpController.cullingReport.totalScannedAssets || 0) + " 项（视觉索引 "
-                        + Number(AiMcpController.cullingReport.visualIndexedCount || 0) + " 项）· 发现 "
-                        + AiMcpController.cullingClusters.length + " 组相似簇 · 次选变体 "
-                        + Number(AiMcpController.cullingReport.redundantCount || 0) + " 项 · 所有操作绝不自动删原文件")
+                    ? qsTr("正在执行视觉向量聚类与本地拉普拉斯清晰度评估（零 Token 消耗）...")
+                    : (qsTr("已扫 %n 项（视觉索引 %1 项）", "", Number(AiMcpController.cullingReport.totalScannedAssets || 0))
+                            .arg(String(Number(AiMcpController.cullingReport.visualIndexedCount || 0))) + "· "
+                        + qsTr("发现 %n 组相似簇", "", AiMcpController.cullingClusters.length) + " · "
+                        + qsTr("次选变体 %n 项", "", Number(AiMcpController.cullingReport.redundantCount || 0)) + " · "
+                        + qsTr("所有操作绝不自动删原文件"))
                 color: Theme.textEmphasis
                 fontSize: Theme.fontSizeXs
                 elideRight: true
@@ -123,7 +125,7 @@ MModal {
             MText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: "未发现满足当前阈值的近似废片抽卡簇"
+                text: qsTr("未发现满足当前阈值的近似废片抽卡簇")
                 color: Theme.textPrimary
                 fontSize: Theme.fontSizeSm
                 fontWeight: Theme.weightEmphasis
@@ -132,7 +134,7 @@ MModal {
             MText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: "可适当调低相似度阈值，或先在「设置 → 本地离线 AI」中建立视觉向量索引"
+                text: qsTr("可适当调低相似度阈值，或先在「设置 → 本地离线 AI」中建立视觉向量索引")
                 color: Theme.textMuted
                 fontSize: Theme.fontSizeXs
                 wrap: true
@@ -175,11 +177,12 @@ MModal {
                     Layout.fillWidth: true
                     spacing: 6
 
-                    MPill { label: "簇 #" + (clusterCard.index + 1); active: true; interactive: false; tabularNums: true }
+                    //: 每组相似图卡片左上角的编号徽标，%1 是这一组的序号
+                    MPill { label: qsTr("簇 #%1").arg(String(clusterCard.index + 1)); active: true; interactive: false; tabularNums: true }
                     MText {
                         Layout.fillWidth: true
-                        text: clusterCard.itemsArr.length + " 张 · 相似度 "
-                            + Math.round(Number(clusterCard.modelData.avgSimilarity || 0) * 100) + "% · "
+                        text: qsTr("%n 张", "", clusterCard.itemsArr.length) + " · "
+                            + qsTr("相似度 %1%").arg(String(Math.round(Number(clusterCard.modelData.avgSimilarity || 0) * 100))) + " · "
                             + String(clusterCard.modelData.signal || "visual")
                         color: Theme.textSecondary
                         fontSize: Theme.fontSizeXs
@@ -187,7 +190,7 @@ MModal {
                     }
 
                     MButton {
-                        text: "设为 Stack 封面并收拢"
+                        text: qsTr("设为 Stack 封面并收拢")
                         compact: true
                         variant: "primary"
                         enabled: !LibraryController.readOnly && clusterCard.itemsArr.length >= 2
@@ -196,13 +199,14 @@ MModal {
                             AiMcpController.applyCullingStackCover(
                                 allIds,
                                 clusterCard.keeperId,
-                                "选优抽卡叠 #" + (clusterCard.index + 1)
+                                qsTr("选优抽卡叠 #%1").arg(String(clusterCard.index + 1))
                             )
                         }
                     }
 
                     MButton {
-                        text: "次选打标 AI-待清理"
+                        //: 按钮：给这一组里没被推荐保留的图打上标签。「AI-待清理」是写进素材库的固定标签名，译文里保持原样
+                        text: qsTr("次选打标 AI-待清理")
                         compact: true
                         enabled: !LibraryController.readOnly && clusterCard.itemsArr.length >= 2
                         onClicked: {
@@ -256,7 +260,7 @@ MModal {
                                         width: keepTxt.implicitWidth + 10; height: 20; radius: Theme.radiusXs
                                         color: Theme.statusOk
                                         MText {
-                                            id: keepTxt; anchors.centerIn: parent; text: "推荐保留"
+                                            id: keepTxt; anchors.centerIn: parent; text: qsTr("推荐保留")
                                             color: Theme.textOnStatusOk; fontSize: Theme.fontSize2xs; fontWeight: Theme.weightEmphasis
                                         }
                                     }
@@ -268,7 +272,7 @@ MModal {
                                         border.width: 1; border.color: Theme.borderSubtle
                                         MText {
                                             id: sharpTxt; anchors.centerIn: parent
-                                            text: "锐度 " + Number(tile.modelData.sharpnessScore || 0).toFixed(1)
+                                            text: qsTr("锐度 %1").arg(String(Number(tile.modelData.sharpnessScore || 0).toFixed(1)))
                                             color: Theme.textPrimary; fontFamily: Theme.fontMono; tabularNums: true; fontSize: Theme.fontSize2xs
                                         }
                                     }
@@ -284,7 +288,7 @@ MModal {
                                 MText {
                                     Layout.fillWidth: true
                                     text: Number(tile.modelData.width || 0) + "×" + Number(tile.modelData.height || 0)
-                                        + " · 综合分 " + Number(tile.modelData.qualityRankScore || 0).toFixed(1)
+                                        + " · " + qsTr("综合分 %1").arg(String(Number(tile.modelData.qualityRankScore || 0).toFixed(1)))
                                     color: Theme.textMuted
                                     fontSize: Theme.fontSizeXs
                                     elideRight: true

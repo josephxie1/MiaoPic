@@ -32,12 +32,15 @@ Item {
     readonly property color effectiveBgBase: curBgColor.length > 0 ? curBgColor : Theme.bgElevated
     readonly property color effectiveBgPreview: Qt.rgba(effectiveBgBase.r, effectiveBgBase.g, effectiveBgBase.b, Math.max(0.0, Math.min(1.0, curBgOpacityPercent / 100.0)))
 
-    readonly property var weightNames: ["极细", "纤细", "细体", "常规", "中等", "半粗", "粗体", "特粗", "黑体"]
+    //: 字重名称，按 100–900 从细到粗依次为 极细 / 纤细 / 细体 / 常规 / 中等 / 半粗 / 粗体 / 特粗 / 黑体，显示在白板文字工具条的字重按钮上
+    readonly property var weightNames: [qsTr("极细"), qsTr("纤细"), qsTr("细体"), qsTr("常规"), qsTr("中等"), qsTr("半粗"), qsTr("粗体"), qsTr("特粗"),
+        //: 字重 900（最粗一档，Black），不是「黑体」这种字体
+        qsTr("黑体")]
     readonly property var textColorPresets: [
-        { name: "纯白", hex: "#F4F4F7" }, { name: "雾灰", hex: "#A1A1AA" },
-        { name: "炭黑", hex: "#18181B" }, { name: "珊瑚红", hex: "#EF4444" },
-        { name: "琥珀橙", hex: "#F59E0B" }, { name: "翡翠绿", hex: "#10B981" },
-        { name: "晴空蓝", hex: "#3B82F6" }, { name: "靛罗紫", hex: "#8B5CF6" }
+        { name: qsTr("纯白"), hex: "#F4F4F7" }, { name: qsTr("雾灰"), hex: "#A1A1AA" },
+        { name: qsTr("炭黑"), hex: "#18181B" }, { name: qsTr("珊瑚红"), hex: "#EF4444" },
+        { name: qsTr("琥珀橙"), hex: "#F59E0B" }, { name: qsTr("翡翠绿"), hex: "#10B981" },
+        { name: qsTr("晴空蓝"), hex: "#3B82F6" }, { name: qsTr("靛罗紫"), hex: "#8B5CF6" }
     ]
 
     function weightShortName(w: int): string {
@@ -172,7 +175,7 @@ Item {
 
                 MIconButton {
                     iconName: "minus"; iconSize: 12; buttonSize: 24; circular: true
-                    tooltipText: "减小字号"
+                    tooltipText: qsTr("减小字号")
                     enabled: dockRoot.writable && dockRoot.curFontSize > 8
                     onClicked: BoardController.setSelectedTextFontSize(dockRoot.curFontSize - 1)
                 }
@@ -219,7 +222,7 @@ Item {
 
                 MIconButton {
                     iconName: "plus"; iconSize: 12; buttonSize: 24; circular: true
-                    tooltipText: "增大字号"
+                    tooltipText: qsTr("增大字号")
                     enabled: dockRoot.writable && dockRoot.curFontSize < 200
                     onClicked: BoardController.setSelectedTextFontSize(dockRoot.curFontSize + 1)
                 }
@@ -251,7 +254,7 @@ Item {
                 }
             }
             MouseArea { id: weightBtnMouse; anchors.fill: parent; enabled: dockRoot.writable; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dockRoot.togglePopover("weight") }
-            MTooltip { visible: weightBtnMouse.containsMouse && !weightBtn.isOpen; text: "调整字重" }
+            MTooltip { visible: weightBtnMouse.containsMouse && !weightBtn.isOpen; text: qsTr("调整字重") }
 
             BoardTextWeightPopover {
                 id: weightPopover
@@ -284,9 +287,9 @@ Item {
             spacing: 4
             Repeater {
                 model: [
-                    { id: "bold", glyph: "B", tip: "加粗", weight: 750, italic: false, underline: false },
-                    { id: "italic", glyph: "I", tip: "斜体", weight: 600, italic: true, underline: false },
-                    { id: "underline", glyph: "U", tip: "下划线", weight: 600, italic: false, underline: true }
+                    { id: "bold", glyph: "B", tip: qsTr("加粗"), weight: 750, italic: false, underline: false },
+                    { id: "italic", glyph: "I", tip: qsTr("斜体"), weight: 600, italic: true, underline: false },
+                    { id: "underline", glyph: "U", tip: qsTr("下划线"), weight: 600, italic: false, underline: true }
                 ]
                 delegate: Rectangle {
                     id: fmtBtn
@@ -340,7 +343,7 @@ Item {
                 Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 14; height: 3; radius: 1.5; color: dockRoot.effectiveTextColor; border.width: 0.5; border.color: Theme.borderSubtle }
             }
             MouseArea { id: textColorMouse; anchors.fill: parent; enabled: dockRoot.writable; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dockRoot.togglePopover("textColor") }
-            MTooltip { visible: textColorMouse.containsMouse && !textColorBtn.isOpen; text: "文字颜色" }
+            MTooltip { visible: textColorMouse.containsMouse && !textColorBtn.isOpen; text: qsTr("文字颜色") }
 
             MGlassPopover {
                 id: textColorPopover
@@ -360,7 +363,7 @@ Item {
 
                 GlassColorSwatchRow {
                     Layout.fillWidth: true
-                    label: "文字颜色"
+                    label: qsTr("文字颜色")
                     currentColor: dockRoot.curTextColor
                     defaultSeedHex: Theme.isDark ? "#F4F4F7" : "#18181B"
                     swatches: dockRoot.textColorPresets
@@ -393,7 +396,8 @@ Item {
                 id: bgBtnRow
                 anchors.centerIn: parent; spacing: 5
                 Rectangle { implicitWidth: 14; implicitHeight: 14; radius: Math.min(7, Math.round(dockRoot.curBgRadius * 0.28)); color: dockRoot.effectiveBgPreview; border.width: 1; border.color: Theme.borderStrong }
-                MText { text: "底框"; color: bgBoxBtn.isOpen ? Theme.accentText : Theme.textPrimary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
+                //: 白板文字工具条上的按钮，指文字背后的底色框（背景框），点开可调底框颜色 / 不透明度 / 圆角
+                MText { text: qsTr("底框"); color: bgBoxBtn.isOpen ? Theme.accentText : Theme.textPrimary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
                 MIcon {
                     name: "chevron-down"; size: 10
                     color: bgBoxBtn.isOpen ? Theme.accentText : Theme.textSecondary
@@ -402,7 +406,7 @@ Item {
                 }
             }
             MouseArea { id: bgBoxMouse; anchors.fill: parent; enabled: dockRoot.writable; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dockRoot.togglePopover("bgBox") }
-            MTooltip { visible: bgBoxMouse.containsMouse && !bgBoxBtn.isOpen; text: "文字底框样式" }
+            MTooltip { visible: bgBoxMouse.containsMouse && !bgBoxBtn.isOpen; text: qsTr("文字底框样式") }
 
             BoardTextBoxPopover {
                 id: bgBoxPopover
@@ -432,7 +436,7 @@ Item {
             iconName: "refresh"
             iconSize: 14
             circular: true
-            tooltipText: "恢复默认样式"
+            tooltipText: qsTr("恢复默认样式")
             buttonSize: 28
             enabled: dockRoot.writable
             onClicked: { dockRoot.closePopovers(); BoardController.resetSelectedTextStyle() }

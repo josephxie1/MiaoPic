@@ -34,48 +34,50 @@ MGlassSplitModal {
         const readOnly = LibraryController.readOnly
 
         if (selCount > 0) {
-            list.push({ id: "batchExport", icon: "export", title: "批量导出已选", meta: selCount + " 项", badge: "导出", kw: "转码 缩放 重命名" })
+            list.push({ id: "batchExport", icon: "export", title: qsTr("批量导出已选"), meta: qsTr("%n 项", "", selCount), badge: qsTr("导出"), kw: qsTr("转码 缩放 重命名") })
             if (!readOnly) {
-                list.push({ id: "rescanSelectedMeta", icon: "refresh", title: "解析已选 EXIF / AI 参数", meta: selCount + " 项", badge: "解析", kw: "相机 提示词 LoRA C2PA" })
+                list.push({ id: "rescanSelectedMeta", icon: "refresh", title: qsTr("解析已选 EXIF / AI 参数"), meta: qsTr("%n 项", "", selCount), badge: qsTr("解析"), kw: qsTr("相机 提示词 LoRA C2PA") })
             }
         }
         if (libOpen && LibraryController.countAll > 0) {
-            list.push({ id: "shuffle", icon: "shuffle", title: "随机浏览", meta: "", badge: "视图", kw: "打乱 顺序" })
+            list.push({ id: "shuffle", icon: "shuffle", title: qsTr("随机浏览"), meta: "", badge: qsTr("视图"), kw: qsTr("打乱 顺序") })
         }
         if (libOpen) {
             if (!readOnly) {
-                list.push({ id: "rescanAllMeta", icon: "refresh", title: "全库补扫 EXIF / AI 参数", meta: "", badge: "解析", kw: "扫描 RAW 相机 提示词" })
+                list.push({ id: "rescanAllMeta", icon: "refresh", title: qsTr("全库补扫 EXIF / AI 参数"), meta: "", badge: qsTr("解析"), kw: qsTr("扫描 RAW 相机 提示词") })
             }
-            list.push({ id: "duplicates", icon: "duplicates", title: "重复与相似图清理", meta: "", badge: "工具", kw: "去重 相似 清理" })
-            list.push({ id: "culling", icon: "duplicates", title: "近似废片选优", meta: "", badge: "AI", kw: "聚类 清晰度 筛选 清理" })
-            list.push({ id: "suggestedTags", icon: "tag", title: "AI 建议标签审核", meta: "", badge: "AI", kw: "受控词表 候选标签" })
-            list.push({ id: "diffProposals", icon: "check", title: "AI 变更预览", meta: "", badge: "AI", kw: "MCP 审批 提案" })
-            list.push({ id: "referencePacks", icon: "folder", title: "多模态参考包", meta: "", badge: "AI", kw: "ReferencePack 风格 角色 拼图 ComfyUI" })
-            list.push({ id: "watchInboxes", icon: "import", title: "外部目录自动入库", meta: "", badge: "AI", kw: "Watch Inbox ComfyUI A1111 监听" })
-            list.push({ id: "insights", icon: "chart", title: "素材库统计", meta: "", badge: "工具", kw: "格式 分辨率 存储 分布" })
+            list.push({ id: "duplicates", icon: "duplicates", title: qsTr("重复与相似图清理"), meta: "", badge: qsTr("工具"), kw: qsTr("去重 相似 清理") })
+            list.push({ id: "culling", icon: "duplicates", title: qsTr("近似废片选优"), meta: "", badge: "AI", kw: qsTr("聚类 清晰度 筛选 清理") })
+            list.push({ id: "suggestedTags", icon: "tag", title: qsTr("AI 建议标签审核"), meta: "", badge: "AI", kw: qsTr("受控词表 候选标签") })
+            list.push({ id: "diffProposals", icon: "check", title: qsTr("AI 变更预览"), meta: "", badge: "AI", kw: qsTr("MCP 审批 提案") })
+            list.push({ id: "referencePacks", icon: "folder", title: qsTr("多模态参考包"), meta: "", badge: "AI", kw: qsTr("ReferencePack 风格 角色 拼图 ComfyUI") })
+            list.push({ id: "watchInboxes", icon: "import", title: qsTr("外部目录自动入库"), meta: "", badge: "AI", kw: qsTr("Watch Inbox ComfyUI A1111 监听") })
+            list.push({ id: "insights", icon: "chart", title: qsTr("素材库统计"), meta: "", badge: qsTr("工具"), kw: qsTr("格式 分辨率 存储 分布") })
         }
 
-        list.push({ id: "toggleFilterBar", icon: "filter", title: "视觉筛选条", meta: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqToggleFilterBar), badge: "筛选", kw: "格式 画幅 分辨率 星级" })
-        list.push({ id: "toggleHue", icon: "palette", title: "色相探索条", meta: "", badge: "筛选", kw: "颜色 主色调 色系" })
-        list.push({ id: "toggleTheme", icon: Theme.isDark ? "sun" : "moon", title: Theme.isDark ? "切换浅色主题" : "切换深色主题", meta: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqToggleTheme), badge: "外观", kw: "深色 浅色 暗黑 明亮 主题" })
+        list.push({ id: "toggleFilterBar", icon: "filter", title: qsTr("视觉筛选条"), meta: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqToggleFilterBar), badge: qsTr("筛选"), kw: qsTr("格式 画幅 分辨率 星级") })
+        list.push({ id: "toggleHue", icon: "palette", title: qsTr("色相探索条"), meta: "", badge: qsTr("筛选"), kw: qsTr("颜色 主色调 色系") })
+        list.push({ id: "toggleTheme", icon: Theme.isDark ? "sun" : "moon", title: Theme.isDark ? qsTr("切换浅色主题") : qsTr("切换深色主题"), meta: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqToggleTheme), badge: qsTr("外观"), kw: qsTr("深色 浅色 暗黑 明亮 主题") })
         if (libOpen && !readOnly) {
-            list.push({ id: "import", icon: "import", title: "导入素材", meta: "", badge: "导入", kw: "图片 文件夹 Eagle" })
+            list.push({ id: "import", icon: "import", title: qsTr("导入素材"), meta: "", badge: qsTr("导入"), kw: qsTr("图片 文件夹 Eagle") })
             if (LibraryController.libraryKind === "indexed") {
-                list.push({ id: "rescanIndexedDisk", icon: "refresh", title: "扫描磁盘更新", meta: "", badge: "索引库", kw: "重扫 同步 外部 移动 新增 离线" })
+                list.push({ id: "rescanIndexedDisk", icon: "refresh", title: qsTr("扫描磁盘更新"), meta: "", badge: qsTr("索引库"), kw: qsTr("重扫 同步 外部 移动 新增 离线") })
             }
         }
-        list.push({ id: "libraryManager", icon: "folder", title: "素材库管理", meta: "", badge: "素材库", kw: "打开 新建 切换" })
+        list.push({ id: "libraryManager", icon: "folder", title: qsTr("素材库管理"), meta: "", badge: qsTr("素材库"), kw: qsTr("打开 新建 切换") })
         if (libOpen && SyncController.syncSupported) {
-            list.push({ id: "sync", icon: "sync", title: "多设备同步", meta: "", badge: "同步", kw: "NAS 共享 目录" })
+            list.push({ id: "sync", icon: "sync", title: qsTr("多设备同步"), meta: "", badge: qsTr("同步"), kw: qsTr("NAS 共享 目录") })
         }
-        list.push({ id: "plugins", icon: "plugins", title: "插件管理", meta: "", badge: "插件", kw: "扩展 编解码" })
-        list.push({ id: "preferences", icon: "settings", title: "偏好设置", meta: "", badge: "设置", kw: "外观 画廊 色彩 AI 快捷键 搜索指令 语法 关于 更新 版本 托盘 关闭" })
-        list.push({ id: "quitApp", icon: "close", title: "退出 MiaoPic", meta: "", badge: "应用", kw: "退出 关闭 结束 托盘 quit exit" })
-        list.push({ id: "resetFilters", icon: "refresh", title: "重置全部筛选", meta: "", badge: "重置", kw: "清空 搜索 标签" })
+        list.push({ id: "plugins", icon: "plugins", title: qsTr("插件管理"), meta: "", badge: qsTr("插件"), kw: qsTr("扩展 编解码") })
+        list.push({ id: "preferences", icon: "settings", title: qsTr("偏好设置"), meta: "", badge: qsTr("设置"), kw: qsTr("外观 画廊 色彩 AI 快捷键 搜索指令 语法 关于 更新 版本 托盘 关闭") })
+        list.push({ id: "quitApp", icon: "close", title: qsTr("退出 MiaoPic"), meta: "", badge: qsTr("应用"), kw: qsTr("退出 关闭 结束 托盘 quit exit") })
+        list.push({ id: "resetFilters", icon: "refresh", title: qsTr("重置全部筛选"), meta: "", badge: qsTr("重置"), kw: qsTr("清空 搜索 标签") })
         if (libOpen) {
-            list.push({ id: "section:orphans", icon: "orphans", title: "未分类", meta: String(LibraryController.countOrphans), badge: "视图", kw: "未分组 孤儿" })
-            list.push({ id: "section:untagged", icon: "tag", title: "未打标", meta: String(LibraryController.countUntagged), badge: "视图", kw: "无标签" })
-            list.push({ id: "section:trash", icon: "trash", title: "回收站", meta: String(LibraryController.countTrashed), badge: "视图", kw: "删除" })
+            //: 命令面板里跳转到侧栏「未分类」视图的命令：没有归入任何文件夹的素材
+            list.push({ id: "section:orphans", icon: "orphans", title: qsTr("未分类"), meta: String(LibraryController.countOrphans), badge: qsTr("视图"), kw: qsTr("未分组 孤儿") })
+            //: 命令面板里跳转到侧栏「未打标」视图的命令：还没有任何标签的素材
+            list.push({ id: "section:untagged", icon: "tag", title: qsTr("未打标"), meta: String(LibraryController.countUntagged), badge: qsTr("视图"), kw: qsTr("无标签") })
+            list.push({ id: "section:trash", icon: "trash", title: qsTr("回收站"), meta: String(LibraryController.countTrashed), badge: qsTr("视图"), kw: qsTr("删除") })
         }
         return list
     }
@@ -126,7 +128,8 @@ MGlassSplitModal {
             if (selReq === "single" && selCount > 1) continue
             const pid = String(pa.pluginId || "")
             const aid = String(pa.id || "")
-            pushIfMatch("pluginAction", pid + "::" + aid, "plugins", String(pa.title || aid), String(pa.pluginName || pid), "插件", {
+            //: 命令面板结果行右侧的分类徽标：该项是插件提供的动作
+            pushIfMatch("pluginAction", pid + "::" + aid, "plugins", String(pa.title || aid), String(pa.pluginName || pid), qsTr("插件"), {
                 pluginId: pid, actionId: aid, extraSearch: pid + " " + String(pa.description || "")
             })
         }
@@ -134,22 +137,26 @@ MGlassSplitModal {
         const folders = LibraryController.flatFolders || []
         for (let i = 0; i < folders.length; ++i) {
             const f = folders[i]
-            pushIfMatch("folder", String(f.id), "folder", String(f.name), String(Number(f.totalCount || 0)), "文件夹", null)
+            //: 命令面板结果行右侧的分类徽标：该项是一个文件夹
+            pushIfMatch("folder", String(f.id), "folder", String(f.name), String(Number(f.totalCount || 0)), qsTr("文件夹"), null)
         }
         const smarts = LibraryController.smartFolders || []
         for (let i = 0; i < smarts.length; ++i) {
             const sf = smarts[i]
-            pushIfMatch("smart", String(sf.id), "smart", String(sf.name), String(sf.queryText || ""), "智能", null)
+            //: 命令面板结果行右侧的分类徽标：该项是一个智能文件夹（「智能文件夹」的简称）
+            pushIfMatch("smart", String(sf.id), "smart", String(sf.name), String(sf.queryText || ""), qsTr("智能"), null)
         }
         const boards = LibraryController.boards || []
         for (let i = 0; i < boards.length; ++i) {
             const b = boards[i]
-            pushIfMatch("board", String(b.id), "board", String(b.name), String(Number(b.nodeCount || 0)), "白板", null)
+            //: 命令面板结果行右侧的分类徽标：该项是一块白板
+            pushIfMatch("board", String(b.id), "board", String(b.name), String(Number(b.nodeCount || 0)), qsTr("白板"), null)
         }
         const tags = LibraryController.tags || []
         for (let i = 0; i < tags.length; ++i) {
             const t = tags[i]
-            pushIfMatch("tag", String(t.id), "tag", "#" + String(t.name), String(Number(t.assetCount || 0)), "标签", null)
+            //: 命令面板结果行右侧的分类徽标：该项是一个标签
+            pushIfMatch("tag", String(t.id), "tag", "#" + String(t.name), String(Number(t.assetCount || 0)), qsTr("标签"), null)
         }
 
         return out.slice(0, 40)
@@ -263,7 +270,7 @@ MGlassSplitModal {
                     MText {
                         anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                         visible: searchField.text.length === 0
-                        text: "跳转文件夹、标签、白板或执行命令…"
+                        text: qsTr("跳转文件夹、标签、白板或执行命令…")
                         color: Theme.textMuted
                         fontSize: Theme.fontSizeMd
                         elideRight: true
@@ -380,7 +387,7 @@ MGlassSplitModal {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.topMargin: 24
                     Layout.bottomMargin: 24
-                    text: "无匹配结果"
+                    text: qsTr("无匹配结果")
                     color: Theme.textMuted
                     fontSize: Theme.fontSizeXs
                 }

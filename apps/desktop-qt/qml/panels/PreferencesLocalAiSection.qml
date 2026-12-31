@@ -35,21 +35,21 @@ ColumnLayout {
 
     function mirrorDisplayName(urlText: string): string {
         const u = String(urlText || "").trim()
-        if (u.length === 0 || u.indexOf("modelscope.cn") >= 0) return "魔搭（国内推荐）"
-        if (u.indexOf("hf-mirror.com") >= 0) return "HF 镜像"
-        if (u.indexOf("huggingface.co") >= 0) return "官方源"
+        if (u.length === 0 || u.indexOf("modelscope.cn") >= 0) return qsTr("魔搭（国内推荐）")
+        if (u.indexOf("hf-mirror.com") >= 0) return qsTr("HF 镜像")
+        if (u.indexOf("huggingface.co") >= 0) return qsTr("官方源")
         return u
     }
 
     function idleLabel(secs: int): string {
-        if (secs >= 60 && secs % 60 === 0) return (secs / 60) + " 分钟"
-        return secs + " 秒"
+        if (secs >= 60 && secs % 60 === 0) return qsTr("%n 分钟", "", secs / 60)
+        return qsTr("%n 秒", "", secs)
     }
 
     function saveCustomModelFields(): void {
         AiMcpController.saveLocalAiConfig({
             customModel: {
-                name: customNameInput.text.trim() || "自定义模型",
+                name: customNameInput.text.trim() || qsTr("自定义模型"),
                 visionSource: customVisionInput.text.trim(),
                 textSource: customTextInput.text.trim(),
                 tokenizerSource: customTokInput.text.trim(),
@@ -68,7 +68,7 @@ ColumnLayout {
         mirrorInput.text = String(c.mirrorBaseUrl || "https://modelscope.cn/models")
         runtimeUrlInput.text = String(c.runtimeDownloadUrl || "")
         modelsDirInput.text = String(c.modelsDir || "")
-        customNameInput.text = String(cm.name || "自定义模型")
+        customNameInput.text = String(cm.name || qsTr("自定义模型"))
         customVisionInput.text = String(cm.visionSource || "")
         customTextInput.text = String(cm.textSource || "")
         customTokInput.text = String(cm.tokenizerSource || "")
@@ -115,7 +115,7 @@ ColumnLayout {
         active: false
         sourceComponent: Component {
             FolderDialog {
-                title: "选择包含本地模型文件的文件夹"
+                title: qsTr("选择包含本地模型文件的文件夹")
                 onAccepted: AiMcpController.importLocalModelDir(localSec.importTargetTier, selectedFolder.toString())
             }
         }
@@ -126,7 +126,7 @@ ColumnLayout {
         active: false
         sourceComponent: Component {
             FolderDialog {
-                title: "选择离线模型保存目录"
+                title: qsTr("选择离线模型保存目录")
                 onAccepted: {
                     const p = LibraryController.urlToLocalPath(selectedFolder)
                     if (p.length === 0) return
@@ -140,17 +140,19 @@ ColumnLayout {
     // 1. 总开关与本机显卡状态
     MSettingsRow {
         showDivider: localSec.localEnabled
-        title: "本地离线 AI"
-        description: localSec.localEnabled ? "离线搜图、局部框选找相似与识字" : "已停用"
+        title: qsTr("本地离线 AI")
+        description: localSec.localEnabled ? qsTr("离线搜图、局部框选找相似与识字") : qsTr("已停用")
 
         RowLayout {
             spacing: 8
             MPill {
                 label: !localSec.localEnabled
-                    ? "已停用"
+                    ? qsTr("已停用")
                     : (localSec.worker.running
-                        ? ("运行中 · " + Number(localSec.worker.idleRemainingSecs || 0) + "s 释放")
-                        : "待机")
+                        //: 本地 AI 进程的状态徽章。%1 是距离自动释放显存还剩的秒数，后面的 s 是「秒」的缩写
+                        ? qsTr("运行中 · %1s 释放").arg(String(Number(localSec.worker.idleRemainingSecs || 0)))
+                        //: 本地 AI 进程的状态徽章：已启用但当前没有在运行（未占用显存）
+                        : qsTr("待机"))
                 dotColor: !localSec.localEnabled
                     ? Theme.textMuted
                     : (localSec.worker.running ? Theme.accent : Theme.statusOk)
@@ -183,12 +185,12 @@ ColumnLayout {
 
                         MText {
                             Layout.fillWidth: true
-                            text: String(localSec.hw.gpuName || "正在检测硬件...")
+                            text: String(localSec.hw.gpuName || qsTr("正在检测硬件..."))
                                 + (Number(localSec.hw.dedicatedVramMb || 0) > 0
-                                    ? (" · " + (Number(localSec.hw.dedicatedVramMb) / 1024.0).toFixed(1) + " GB 显存")
+                                    ? (" · " + qsTr("%1 GB 显存").arg(String((Number(localSec.hw.dedicatedVramMb) / 1024.0).toFixed(1))))
                                     : "")
                                 + (Number(localSec.hw.systemRamMb || 0) > 0
-                                    ? (" · " + (Number(localSec.hw.systemRamMb) / 1024.0).toFixed(0) + " GB 内存")
+                                    ? (" · " + qsTr("%1 GB 内存").arg(String((Number(localSec.hw.systemRamMb) / 1024.0).toFixed(0))))
                                     : "")
                             color: Theme.textEmphasis
                             fontSize: Theme.fontSizeXs
@@ -197,13 +199,13 @@ ColumnLayout {
                         }
                         MButton {
                             visible: Boolean(localSec.worker.running)
-                            text: "释放显存"
+                            text: qsTr("释放显存")
                             variant: "ghost"
                             compact: true
                             onClicked: AiMcpController.stopLocalWorker()
                         }
                         MButton {
-                            text: "刷新"
+                            text: qsTr("刷新")
                             variant: "ghost"
                             compact: true
                             onClicked: AiMcpController.refreshLocalAiStatus()
@@ -217,7 +219,7 @@ ColumnLayout {
                         visible: Number(localSec.hw.dedicatedVramMb || 0) > 0
 
                         MText {
-                            text: "显存 " + Math.round(Number(localSec.hw.vramUsagePercent || 0)) + "%"
+                            text: qsTr("显存 %1%").arg(String(Math.round(Number(localSec.hw.vramUsagePercent || 0))))
                             color: Theme.textMuted
                             fontFamily: Theme.fontMono
                             tabularNums: true
@@ -237,7 +239,7 @@ ColumnLayout {
                             }
                         }
                         MText {
-                            text: "上限 " + localSec.vramLimit + "%"
+                            text: qsTr("上限 %1%").arg(String(localSec.vramLimit))
                             color: Theme.textMuted
                             fontFamily: Theme.fontMono
                             tabularNums: true
@@ -263,14 +265,15 @@ ColumnLayout {
     // 2. 离线模型包选择与下载源
     MSettingsRow {
         visible: localSec.localEnabled
-        title: "离线模型"
+        title: qsTr("离线模型")
 
         MOptionChipsRow {
             model: [
-                { id: "auto", label: "自动推荐" },
-                { id: "lite", label: "轻量版" },
-                { id: "pro", label: "高精度版" },
-                { id: "custom", label: "自定义" }
+                { id: "auto", label: qsTr("自动推荐") },
+                { id: "lite", label: qsTr("轻量版") },
+                { id: "pro", label: qsTr("高精度版") },
+                //: 离线模型档位选项：使用用户自己配置的 ONNX 模型
+                { id: "custom", label: qsTr("自定义") }
             ]
             currentValue: localSec.activeTier
             onSelected: (v) => {
@@ -328,19 +331,27 @@ ColumnLayout {
                                 }
                                 MPill {
                                     visible: Boolean(packCard.modelData.recommended)
-                                    label: "推荐"
+                                    //: 模型包卡片上的徽章，表示根据本机硬件推荐使用这个模型包
+                                    label: qsTr("推荐")
                                     active: true
                                 }
                                 MPill {
                                     visible: Boolean(packCard.modelData.active)
-                                    label: "使用中"
+                                    //: 模型包卡片上的徽章，表示当前正在使用这个模型包
+                                    label: qsTr("使用中")
                                     active: false
                                 }
                                 Item { Layout.fillWidth: true }
                                 MText {
                                     text: packCard.isReady
-                                        ? (packCard.ortReady ? "已就绪" : "待装引擎")
-                                        : (packCard.stateStr === "partial" ? "不完整" : (packCard.isCustom ? "未配置" : "未下载"))
+                                        //: 模型包安装状态：模型和推理引擎都已装好，可以使用
+                                        ? (packCard.ortReady ? qsTr("已就绪")
+                                            //: 模型包安装状态：模型文件已齐，但推理引擎（ONNX Runtime）还没安装
+                                            : qsTr("待装引擎"))
+                                        //: 模型包安装状态：模型文件只下载了一部分
+                                        : (packCard.stateStr === "partial" ? qsTr("不完整")
+                                            //: 模型包安装状态：自定义模型还没填写模型来源
+                                            : (packCard.isCustom ? qsTr("未配置") : qsTr("未下载")))
                                     color: (packCard.isReady && packCard.ortReady) ? Theme.statusOk : Theme.textMuted
                                     fontSize: Theme.fontSizeXs
                                     fontWeight: (packCard.isReady && packCard.ortReady) ? Theme.weightEmphasis : Theme.weightRegular
@@ -363,9 +374,10 @@ ColumnLayout {
                                 MText {
                                     Layout.fillWidth: true
                                     text: packCard.isCustom
-                                        ? ("已安装 " + (Number(packCard.modelData.installedBytes || 0) / (1024 * 1024)).toFixed(0) + " MB")
-                                        : ("约 " + Number(packCard.modelData.estimatedDownloadMb || 0) + " MB · 峰值显存约 "
-                                            + (Number(packCard.modelData.peakVramMb || 0) / 1024.0).toFixed(1) + " GB")
+                                        ? qsTr("已安装 %1 MB").arg(String((Number(packCard.modelData.installedBytes || 0) / (1024 * 1024)).toFixed(0)))
+                                        //: 模型包的预计下载体积
+                                        : (qsTr("约 %1 MB").arg(String(Number(packCard.modelData.estimatedDownloadMb || 0))) + " · "
+                                            + qsTr("峰值显存约 %1 GB").arg(String((Number(packCard.modelData.peakVramMb || 0) / 1024.0).toFixed(1))))
                                     color: Theme.textSecondary
                                     fontSize: Theme.fontSizeXs
                                     wrap: true
@@ -373,13 +385,14 @@ ColumnLayout {
 
                                 MButton {
                                     visible: packCard.isCustom
-                                    text: localSec.showCustomEditor ? "收起参数" : "配置模型"
+                                    text: localSec.showCustomEditor ? qsTr("收起参数") : qsTr("配置模型")
                                     variant: "ghost"
                                     compact: true
                                     onClicked: localSec.showCustomEditor = !localSec.showCustomEditor
                                 }
                                 MButton {
-                                    text: "导入目录"
+                                    //: 按钮，从本机一个文件夹导入已下载好的模型文件
+                                    text: qsTr("导入目录")
                                     variant: "ghost"
                                     compact: true
                                     enabled: !AiMcpController.aiTaskRunning
@@ -390,8 +403,8 @@ ColumnLayout {
                                 }
                                 MButton {
                                     text: packCard.isReady
-                                        ? (packCard.ortReady ? "检查更新" : "补全引擎")
-                                        : (packCard.isCustom ? "下载/加载" : "下载")
+                                        ? (packCard.ortReady ? qsTr("检查更新") : qsTr("补全引擎"))
+                                        : (packCard.isCustom ? qsTr("下载/加载") : qsTr("下载"))
                                     variant: (packCard.isReady && packCard.ortReady) ? "default" : "primary"
                                     compact: true
                                     enabled: !AiMcpController.aiTaskRunning
@@ -402,7 +415,8 @@ ColumnLayout {
                                 }
                                 MButton {
                                     visible: packCard.stateStr !== "not_installed"
-                                    text: "删除"
+                                    //: 按钮，删除已下载的这个模型包
+                                    text: qsTr("删除")
                                     variant: "danger"
                                     compact: true
                                     enabled: !AiMcpController.aiTaskRunning
@@ -430,7 +444,7 @@ ColumnLayout {
 
                         MText {
                             Layout.fillWidth: true
-                            text: "支持 URL、仓库路径（组织/仓库:文件）或本机路径"
+                            text: qsTr("支持 URL、仓库路径（组织/仓库:文件）或本机路径")
                             color: Theme.textMuted
                             fontSize: Theme.fontSizeXs
                             wrap: true
@@ -439,50 +453,52 @@ ColumnLayout {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            MText { text: "名称"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
-                            MTextField { id: customNameInput; Layout.fillWidth: true; placeholder: "如：我的 SigLIP2 模型" }
+                            //: 表单字段标签：自定义模型的显示名称
+                            MText { text: qsTr("名称"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            MTextField { id: customNameInput; Layout.fillWidth: true; placeholder: qsTr("如：我的 SigLIP2 模型") }
                         }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            MText { text: "视觉模型"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
-                            MTextField { id: customVisionInput; Layout.fillWidth: true; monospace: true; placeholder: "vision.onnx 下载链接 / 仓库路径 / 本机路径" }
+                            MText { text: qsTr("视觉模型"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            MTextField { id: customVisionInput; Layout.fillWidth: true; monospace: true; placeholder: qsTr("vision.onnx 下载链接 / 仓库路径 / 本机路径") }
                         }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            MText { text: "文本模型"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
-                            MTextField { id: customTextInput; Layout.fillWidth: true; monospace: true; placeholder: "可选：text.onnx（用于离线以文搜图）" }
+                            MText { text: qsTr("文本模型"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            MTextField { id: customTextInput; Layout.fillWidth: true; monospace: true; placeholder: qsTr("可选：text.onnx（用于离线以文搜图）") }
                         }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            MText { text: "分词文件"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
-                            MTextField { id: customTokInput; Layout.fillWidth: true; monospace: true; placeholder: "可选：tokenizer.model 或 tokenizer.json" }
+                            MText { text: qsTr("分词文件"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            MTextField { id: customTokInput; Layout.fillWidth: true; monospace: true; placeholder: qsTr("可选：tokenizer.model 或 tokenizer.json") }
                         }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            MText { text: "OCR 检测"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
-                            MTextField { id: customOcrDetInput; Layout.fillWidth: true; monospace: true; placeholder: "可选：ocr_det.onnx 链接或本机路径" }
+                            MText { text: qsTr("OCR 检测"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            MTextField { id: customOcrDetInput; Layout.fillWidth: true; monospace: true; placeholder: qsTr("可选：ocr_det.onnx 链接或本机路径") }
                         }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            MText { text: "OCR 识别"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
-                            MTextField { id: customOcrRecInput; Layout.fillWidth: true; monospace: true; placeholder: "可选：ocr_rec.onnx 链接或本机路径" }
+                            MText { text: qsTr("OCR 识别"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            MTextField { id: customOcrRecInput; Layout.fillWidth: true; monospace: true; placeholder: qsTr("可选：ocr_rec.onnx 链接或本机路径") }
                         }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
-                            MText { text: "OCR 字典"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
-                            MTextField { id: customOcrDictInput; Layout.fillWidth: true; monospace: true; placeholder: "可选：inference.yml 或 dict.txt" }
+                            MText { text: qsTr("OCR 字典"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            MTextField { id: customOcrDictInput; Layout.fillWidth: true; monospace: true; placeholder: qsTr("可选：inference.yml 或 dict.txt") }
                         }
 
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            MText { text: "输入尺寸"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            //: 表单字段标签：模型输入图像的边长（像素），选项为 224 / 256 / 384 / 512
+                            MText { text: qsTr("输入尺寸"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
                             MOptionChipsRow {
                                 model: [
                                     { id: 224, label: "224" },
@@ -498,7 +514,8 @@ ColumnLayout {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            MText { text: "色彩标准"; Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                            //: 表单字段标签：图像预处理的归一化方式（按 SigLIP 还是 CLIP 的均值 / 方差）
+                            MText { text: qsTr("色彩标准"); Layout.preferredWidth: 68; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
                             MOptionChipsRow {
                                 model: [
                                     { id: "siglip", label: "SigLIP" },
@@ -509,12 +526,12 @@ ColumnLayout {
                             }
                             Item { Layout.fillWidth: true }
                             MButton {
-                                text: "保存"
+                                text: qsTr("保存")
                                 compact: true
                                 onClicked: localSec.saveCustomModelFields()
                             }
                             MButton {
-                                text: "保存并下载"
+                                text: qsTr("保存并下载")
                                 variant: "primary"
                                 compact: true
                                 enabled: !AiMcpController.aiTaskRunning
@@ -545,14 +562,15 @@ ColumnLayout {
                             spacing: 8
                             MText {
                                 Layout.fillWidth: true
-                                text: "下载源：" + localSec.mirrorDisplayName(mirrorInput.text)
-                                    + (modelsDirInput.text.trim().length > 0 ? " · 已自定义保存目录" : "")
+                                text: qsTr("下载源：%1").arg(String(localSec.mirrorDisplayName(mirrorInput.text)))
+                                    + (modelsDirInput.text.trim().length > 0 ? (" · " + qsTr("已自定义保存目录")) : "")
                                 color: Theme.textSecondary
                                 fontSize: Theme.fontSizeXs
                                 elideRight: true
                             }
                             MButton {
-                                text: localSec.showDownloadSource ? "收起" : "修改"
+                                //: 按钮：把已展开的设置区折叠起来
+                                text: localSec.showDownloadSource ? qsTr("收起") : qsTr("修改")
                                 variant: "ghost"
                                 compact: true
                                 onClicked: localSec.showDownloadSource = !localSec.showDownloadSource
@@ -569,9 +587,9 @@ ColumnLayout {
                                 spacing: 8
                                 MOptionChipsRow {
                                     model: [
-                                        { id: "https://modelscope.cn/models", label: "魔搭（国内推荐）" },
-                                        { id: "https://hf-mirror.com", label: "HF 镜像" },
-                                        { id: "https://huggingface.co", label: "官方源" }
+                                        { id: "https://modelscope.cn/models", label: qsTr("魔搭（国内推荐）") },
+                                        { id: "https://hf-mirror.com", label: qsTr("HF 镜像") },
+                                        { id: "https://huggingface.co", label: qsTr("官方源") }
                                     ]
                                     currentValue: {
                                         if (mirrorInput.text.indexOf("modelscope.cn") >= 0) return "https://modelscope.cn/models"
@@ -587,7 +605,10 @@ ColumnLayout {
                                 }
                                 Item { Layout.fillWidth: true }
                                 MButton {
-                                    text: localSec.showAdvancedSource ? "收起高级" : "引擎与目录"
+                                    //: 按钮：把「推理引擎下载地址」和「模型保存目录」这两项高级设置折叠起来
+                                    text: localSec.showAdvancedSource ? qsTr("收起高级")
+                                        //: 按钮：展开「推理引擎下载地址」和「模型保存目录」这两项高级设置
+                                        : qsTr("引擎与目录")
                                     compact: true
                                     variant: "ghost"
                                     onClicked: localSec.showAdvancedSource = !localSec.showAdvancedSource
@@ -601,10 +622,11 @@ ColumnLayout {
                                     id: mirrorInput
                                     Layout.fillWidth: true
                                     monospace: true
-                                    placeholder: "自定义下载源地址，支持 {repo} 和 {path} 模板"
+                                    //: {repo} 和 {path} 是程序识别的模板占位符，必须原样保留
+                                    placeholder: qsTr("自定义下载源地址，支持 {repo} 和 {path} 模板")
                                 }
                                 MButton {
-                                    text: "保存"
+                                    text: qsTr("保存")
                                     compact: true
                                     onClicked: AiMcpController.saveLocalAiConfig({ mirrorBaseUrl: mirrorInput.text.trim() })
                                 }
@@ -619,7 +641,8 @@ ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 6
                                     MText {
-                                        text: "引擎源"
+                                        //: 表单字段标签：推理引擎（ONNX Runtime 运行时）的下载地址
+                                        text: qsTr("引擎源")
                                         Layout.preferredWidth: 54
                                         color: Theme.textMuted
                                         fontSize: Theme.fontSizeXs
@@ -628,10 +651,10 @@ ColumnLayout {
                                         id: runtimeUrlInput
                                         Layout.fillWidth: true
                                         monospace: true
-                                        placeholder: "留空使用微软官方 DirectML 运行时（支持 .nupkg/.zip/.dll）"
+                                        placeholder: qsTr("留空使用微软官方 DirectML 运行时（支持 .nupkg/.zip/.dll）")
                                     }
                                     MButton {
-                                        text: "保存"
+                                        text: qsTr("保存")
                                         compact: true
                                         onClicked: AiMcpController.saveLocalAiConfig({ runtimeDownloadUrl: runtimeUrlInput.text.trim() })
                                     }
@@ -641,7 +664,8 @@ ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 6
                                     MText {
-                                        text: "保存目录"
+                                        //: 表单字段标签（名词）：离线模型文件的保存目录
+                                        text: qsTr("保存目录")
                                         Layout.preferredWidth: 54
                                         color: Theme.textMuted
                                         fontSize: Theme.fontSizeXs
@@ -650,15 +674,16 @@ ColumnLayout {
                                         id: modelsDirInput
                                         Layout.fillWidth: true
                                         monospace: true
-                                        placeholder: "留空默认存放在系统本地数据目录"
+                                        placeholder: qsTr("留空默认存放在系统本地数据目录")
                                     }
                                     MButton {
-                                        text: "选择"
+                                        //: 按钮，打开文件夹选择对话框来选模型保存目录
+                                        text: qsTr("选择")
                                         compact: true
                                         onClicked: localSec.openModelsRootDialog()
                                     }
                                     MButton {
-                                        text: "保存"
+                                        text: qsTr("保存")
                                         compact: true
                                         onClicked: AiMcpController.saveLocalAiConfig({ modelsDir: modelsDirInput.text.trim() })
                                     }
@@ -674,28 +699,29 @@ ColumnLayout {
     // 3. 离线搜图与识字索引
     MSettingsRow {
         visible: localSec.localEnabled
-        title: "离线索引与识字"
-        description: "已索引 " + Number(localSec.visualStats.indexedAssets || 0)
-            + " / " + Number(localSec.vecStats.totalAssets || 0) + " 张"
+        title: qsTr("离线索引与识字")
+        //: 索引进度：%1 是已建立索引的图片数，%2 是素材库图片总数
+        description: qsTr("已索引 %1 / %2 张").arg(String(Number(localSec.visualStats.indexedAssets || 0)))
+            .arg(String(Number(localSec.vecStats.totalAssets || 0)))
 
         RowLayout {
             spacing: 6
             MButton {
-                text: AiMcpController.aiTaskRunning ? "处理中..." : "建立索引"
+                text: AiMcpController.aiTaskRunning ? qsTr("处理中...") : qsTr("建立索引")
                 variant: "primary"
                 compact: true
                 enabled: LibraryController.libraryOpen && !LibraryController.readOnly && !AiMcpController.aiTaskRunning
                 onClicked: AiMcpController.buildVisualIndex([])
             }
             MButton {
-                text: "识别文字"
+                text: qsTr("识别文字")
                 compact: true
                 enabled: LibraryController.libraryOpen && !LibraryController.readOnly && !AiMcpController.aiTaskRunning
                 onClicked: AiMcpController.runLocalOcr([])
             }
             MButton {
                 visible: AiMcpController.aiTaskRunning
-                text: "取消"
+                text: qsTr("取消")
                 variant: "danger"
                 compact: true
                 onClicked: AiMcpController.cancelAiTask()
@@ -742,12 +768,15 @@ ColumnLayout {
     MSettingsRow {
         visible: localSec.localEnabled
         showDivider: false
-        title: "显存保护"
-        description: "空闲 " + localSec.idleLabel(localSec.idleSecs) + "释放 · 上限 " + localSec.vramLimit + "%"
-            + (localSec.yieldFg ? " · 创作软件让出" : "")
+        title: qsTr("显存保护")
+        //: 显存保护策略摘要的一段：空闲多久后自动释放显存。%1 是已带单位的时长，如「30 秒」「1 分钟」
+        description: qsTr("空闲 %1释放").arg(String(localSec.idleLabel(localSec.idleSecs))) + " · " + qsTr("上限 %1%").arg(String(localSec.vramLimit))
+            //: 显存保护策略摘要的一段：检测到 PS / Blender 等创作软件在前台时，自动把显卡让给它们
+            + (localSec.yieldFg ? (" · " + qsTr("创作软件让出")) : "")
 
         MButton {
-            text: localSec.showVramPolicy ? "收起" : "调整"
+            //: 按钮：把已展开的设置区折叠起来
+            text: localSec.showVramPolicy ? qsTr("收起") : qsTr("调整")
             variant: "ghost"
             compact: true
             onClicked: localSec.showVramPolicy = !localSec.showVramPolicy
@@ -772,17 +801,17 @@ ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 8
                         MText {
-                            text: "空闲自动释放"
+                            text: qsTr("空闲自动释放")
                             Layout.preferredWidth: 96
                             color: Theme.textMuted
                             fontSize: Theme.fontSizeXs
                         }
                         MOptionChipsRow {
                             model: [
-                                { id: 15, label: "15 秒" },
-                                { id: 30, label: "30 秒（推荐）" },
-                                { id: 60, label: "1 分钟" },
-                                { id: 120, label: "2 分钟" }
+                                { id: 15, label: qsTr("15 秒") },
+                                { id: 30, label: qsTr("30 秒（推荐）") },
+                                { id: 60, label: qsTr("1 分钟") },
+                                { id: 120, label: qsTr("2 分钟") }
                             ]
                             currentValue: localSec.idleSecs
                             onSelected: (v) => AiMcpController.saveLocalAiConfig({ idleUnloadSecs: Number(v) })
@@ -793,7 +822,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 8
                         MText {
-                            text: "显存占用上限"
+                            text: qsTr("显存占用上限")
                             Layout.preferredWidth: 96
                             color: Theme.textMuted
                             fontSize: Theme.fontSizeXs
@@ -801,7 +830,7 @@ ColumnLayout {
                         MOptionChipsRow {
                             model: [
                                 { id: 60, label: "60%" },
-                                { id: 75, label: "75%（推荐）" },
+                                { id: 75, label: qsTr("75%（推荐）") },
                                 { id: 85, label: "85%" }
                             ]
                             currentValue: localSec.vramLimit
@@ -816,7 +845,7 @@ ColumnLayout {
                         spacing: 8
                         MText {
                             Layout.fillWidth: true
-                            text: "使用 PS / Blender 时自动让出显卡"
+                            text: qsTr("使用 PS / Blender 时自动让出显卡")
                             color: Theme.textBody
                             fontSize: Theme.fontSizeXs
                         }
@@ -832,7 +861,7 @@ ColumnLayout {
                         spacing: 8
                         MText {
                             Layout.fillWidth: true
-                            text: "让出显卡时改用 CPU 继续"
+                            text: qsTr("让出显卡时改用 CPU 继续")
                             color: Theme.textBody
                             fontSize: Theme.fontSizeXs
                         }

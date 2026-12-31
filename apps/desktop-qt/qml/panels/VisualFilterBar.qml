@@ -85,8 +85,16 @@ Item {
                 MOptionChipsRow {
                     chipStyle: true; chipHeight: 26; chipPaddingX: 7; spacing: 2
                     model: [
-                        { id: "landscape", label: "横版" }, { id: "portrait", label: "竖版" },
-                        { id: "square", label: "方形" }, { id: "ultrawide", label: "超宽" }, { id: "tall", label: "长图" }
+                        //: 筛选条里按图片画幅（宽高比）筛选的选项
+                        { id: "landscape", label: qsTr("横版") },
+                        //: 筛选条里按图片画幅（宽高比）筛选的选项
+                        { id: "portrait", label: qsTr("竖版") },
+                        //: 筛选条里按图片画幅（宽高比）筛选的选项
+                        { id: "square", label: qsTr("方形") },
+                        //: 筛选条里按图片画幅筛选的选项：超宽幅（宽远大于高）
+                        { id: "ultrawide", label: qsTr("超宽") },
+                        //: 筛选条里按图片画幅筛选的选项：竖向长条图（高远大于宽）
+                        { id: "tall", label: qsTr("长图") }
                     ]
                     currentValue: LibraryController.filterOrientation
                     onSelected: (v) => LibraryController.setFilterOrientation(String(v))
@@ -105,7 +113,12 @@ Item {
 
                 MOptionChipsRow {
                     chipStyle: true; multiSelect: true; chipHeight: 26; chipPaddingX: 7; spacing: 2
-                    model: [{ id: "hdr", label: "高动态 HDR" }, { id: "cmyk", label: "CMYK" }, { id: "stack", label: "叠放" }]
+                    model: [
+                        { id: "hdr", label: qsTr("高动态 HDR") },
+                        { id: "cmyk", label: "CMYK" },
+                        //: 筛选条选项：把成组的相似图折叠成一叠显示
+                        { id: "stack", label: qsTr("叠放") }
+                    ]
                     selectedValues: {
                         const out = []
                         if (LibraryController.filterOnlyHdr) out.push("hdr")
@@ -132,7 +145,8 @@ Item {
 
                 MButton {
                     visible: LibraryController.activeFacetCount > 0
-                    text: "重置 (" + LibraryController.activeFacetCount + ")"
+                    //: 筛选条按钮：清除全部已启用的筛选项；%1 是已启用的筛选项数量
+                    text: qsTr("重置 (%1)").arg(String(LibraryController.activeFacetCount))
                     compact: true; pill: true; variant: "ghost"
                     onClicked: LibraryController.clearVisualFacets()
                 }
@@ -145,7 +159,7 @@ Item {
             iconSize: 12
             buttonSize: 24
             circular: true
-            tooltipText: "收起筛选条 (F)"
+            tooltipText: qsTr("收起筛选条 (F)")
             onClicked: AppShellController.filterBarOpen = false
         }
     }

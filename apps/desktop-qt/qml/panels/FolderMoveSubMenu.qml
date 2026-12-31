@@ -13,7 +13,7 @@ MContextMenu {
     property string visibleObjectName: ""
 
     objectName: subMenu.menuVisible ? subMenu.visibleObjectName : "hiddenSubMenu"
-    title: "移动到文件夹"
+    title: qsTr("移动到文件夹")
     leadingIconName: "folder"
     implicitWidth: 248
 
@@ -80,7 +80,7 @@ MContextMenu {
                     focusBgColor: Theme.bgInputFocus
                     leadingIconName: "search"
                     clearable: true
-                    placeholder: "搜索文件夹..."
+                    placeholder: qsTr("搜索文件夹...")
                     onEdited: (t) => pickerRoot.searchQuery = t
                     onAccepted: {
                         if (pickerRoot.rowCount > 0 && pickerRoot.folders[0]) {
@@ -104,7 +104,7 @@ MContextMenu {
 
                 MText {
                     anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                    text: pickerRoot.searching ? ("搜索结果 (" + pickerRoot.rowCount + ")") : "最近使用"
+                    text: pickerRoot.searching ? qsTr("搜索结果 (%1)").arg(String(pickerRoot.rowCount)) : qsTr("最近使用")
                     color: Theme.textMuted
                     fontSize: Theme.fontSizeXs
                     elideRight: true
@@ -118,7 +118,7 @@ MContextMenu {
                 MText {
                     visible: pickerRoot.rowCount === 0
                     anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                    text: pickerRoot.searching ? "未找到匹配的文件夹" : "暂无最近使用，可上方搜索"
+                    text: pickerRoot.searching ? qsTr("未找到匹配的文件夹") : qsTr("暂无最近使用，可上方搜索")
                     color: Theme.textMuted
                     fontSize: Theme.fontSizeXs
                     elideRight: true

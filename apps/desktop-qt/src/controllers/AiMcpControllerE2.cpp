@@ -80,12 +80,12 @@ void AiMcpController::saveLocalAiConfig(const QVariantMap& patch) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e2_save_local_config_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("保存设置失败：%1").arg(res.message),
+                showToast(tr("保存设置失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
             applyE2StatusObject(JsonUtil::parseObject(res.payloadJsonUtf8));
-            showToast(QStringLiteral("本地 AI 设置已保存"), QStringLiteral("ok"));
+            showToast(tr("本地 AI 设置已保存"), QStringLiteral("ok"));
             refreshLocalAiStatus();
         },
         dirUtf8.constData(), body.constData());
@@ -103,19 +103,23 @@ void AiMcpController::setLocalModelTier(const QString& tier) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e2_manage_model_pack_async,
         [this, t = tier.trimmed().toLower()](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("切换模型档位失败：%1").arg(res.message),
+                showToast(tr("切换模型档位失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
             applyE2StatusObject(JsonUtil::parseObject(res.payloadJsonUtf8));
             const QString label = t == QStringLiteral("pro")
-                                      ? QStringLiteral("高精度版")
+                                      //: 离线 AI 模型的档位名称，填入「离线模型已切换为：%1」
+                                      ? tr("高精度版")
                                       : (t == QStringLiteral("custom")
-                                             ? QStringLiteral("自定义模型")
+                                             //: 离线 AI 模型的档位名称，填入「离线模型已切换为：%1」
+                                             ? tr("自定义模型")
                                              : (t == QStringLiteral("lite")
-                                                    ? QStringLiteral("轻量版")
-                                                    : QStringLiteral("自动推荐")));
-            showToast(QStringLiteral("离线模型已切换为：%1").arg(label), QStringLiteral("ok"));
+                                                    //: 离线 AI 模型的档位名称，填入「离线模型已切换为：%1」
+                                                    ? tr("轻量版")
+                                                    //: 离线 AI 模型的档位名称（由程序自动挑选档位），填入「离线模型已切换为：%1」
+                                                    : tr("自动推荐")));
+            showToast(tr("离线模型已切换为：%1").arg(label), QStringLiteral("ok"));
             refreshLocalAiStatus();
         },
         dirUtf8.constData(), body.constData());
@@ -123,7 +127,7 @@ void AiMcpController::setLocalModelTier(const QString& tier) {
 
 void AiMcpController::downloadModelPack(const QString& tier) {
     if (m_aiTaskRunning) {
-        showToast(QStringLiteral("已有后台 AI 任务正在执行，请稍候"), QStringLiteral("info"));
+        showToast(tr("已有后台 AI 任务正在执行，请稍候"), QStringLiteral("info"));
         return;
     }
     if (!m_engine || !m_engine->engineHandle().isValid() || m_configDir.isEmpty()) return;
@@ -134,10 +138,10 @@ void AiMcpController::downloadModelPack(const QString& tier) {
     m_aiTaskRunning = true;
     m_aiTaskIsGlobal = true;
     m_aiTaskLabel = norm == QStringLiteral("pro")
-                        ? QStringLiteral("正在下载高精度版模型")
+                        ? tr("正在下载高精度版模型")
                         : (norm == QStringLiteral("custom")
-                               ? QStringLiteral("正在准备自定义模型")
-                               : QStringLiteral("正在下载轻量版模型"));
+                               ? tr("正在准备自定义模型")
+                               : tr("正在下载轻量版模型"));
     m_aiTaskDone = 0;
     m_aiTaskTotal = norm == QStringLiteral("custom") ? 4 : 8;
     m_aiTaskCurrentItem.clear();
@@ -156,12 +160,12 @@ void AiMcpController::downloadModelPack(const QString& tier) {
             m_aiTaskIsGlobal = false;
             emit aiTaskChanged();
             if (!res.isOk()) {
-                showToast(QStringLiteral("下载失败：%1").arg(res.message),
+                showToast(tr("下载失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 refreshLocalAiStatus();
                 return;
             }
-            showToast(QStringLiteral("离线模型下载完成"), QStringLiteral("ok"));
+            showToast(tr("离线模型下载完成"), QStringLiteral("ok"));
             refreshLocalAiStatus();
         },
         dirUtf8.constData(), body.constData());
@@ -182,13 +186,13 @@ void AiMcpController::importLocalModelDir(const QString& tier, const QString& sr
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e2_manage_model_pack_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("导入模型目录失败：%1").arg(res.message),
+                showToast(tr("导入模型目录失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
             const int cnt =
                 JsonUtil::parseObject(res.payloadJsonUtf8).value(QStringLiteral("copiedFiles")).toInt();
-            showToast(QStringLiteral("已导入 %1 个模型文件").arg(cnt),
+            showToast(tr("已导入 %n 个模型文件", nullptr, cnt),
                       QStringLiteral("ok"));
             refreshLocalAiStatus();
         },
@@ -207,12 +211,12 @@ void AiMcpController::uninstallModelPack(const QString& tier) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e2_manage_model_pack_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("删除模型失败：%1").arg(res.message),
+                showToast(tr("删除模型失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
             applyE2StatusObject(JsonUtil::parseObject(res.payloadJsonUtf8));
-            showToast(QStringLiteral("已删除离线模型，空间已释放"), QStringLiteral("ok"));
+            showToast(tr("已删除离线模型，空间已释放"), QStringLiteral("ok"));
             refreshLocalAiStatus();
         },
         dirUtf8.constData(), body.constData());
@@ -226,8 +230,8 @@ void AiMcpController::stopLocalWorker() {
             if (!res.isOk()) return;
             const bool stopped =
                 JsonUtil::parseObject(res.payloadJsonUtf8).value(QStringLiteral("stopped")).toBool();
-            showToast(stopped ? QStringLiteral("显存已释放")
-                              : QStringLiteral("当前未占用显存"),
+            showToast(stopped ? tr("显存已释放")
+                              : tr("当前未占用显存"),
                       QStringLiteral("ok"));
             refreshLocalAiStatus();
         });
@@ -235,20 +239,20 @@ void AiMcpController::stopLocalWorker() {
 
 void AiMcpController::buildVisualIndex(const QStringList& assetIds) {
     if (m_aiTaskRunning) {
-        showToast(QStringLiteral("已有后台 AI 任务正在执行"), QStringLiteral("info"));
+        showToast(tr("已有后台 AI 任务正在执行"), QStringLiteral("info"));
         return;
     }
     if (!m_engine || !m_engine->engineHandle().isValid() || !m_library || !m_library->libraryOpen()) {
         return;
     }
     if (m_library->readOnly()) {
-        showToast(QStringLiteral("只读素材库禁止写入视觉向量索引"), QStringLiteral("error"));
+        showToast(tr("只读素材库禁止写入视觉向量索引"), QStringLiteral("error"));
         return;
     }
 
     m_aiTaskRunning = true;
     m_aiTaskIsGlobal = false;
-    m_aiTaskLabel = QStringLiteral("正在建立搜图索引");
+    m_aiTaskLabel = tr("正在建立搜图索引");
     m_aiTaskDone = 0;
     m_aiTaskTotal = assetIds.size();
     m_aiTaskCurrentItem.clear();
@@ -267,7 +271,7 @@ void AiMcpController::buildVisualIndex(const QStringList& assetIds) {
             m_aiTaskIsGlobal = false;
             emit aiTaskChanged();
             if (!res.isOk()) {
-                showToast(QStringLiteral("构建本地视觉索引失败：%1").arg(res.message),
+                showToast(tr("构建本地视觉索引失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 refreshLocalAiStatus();
                 return;
@@ -278,15 +282,14 @@ void AiMcpController::buildVisualIndex(const QStringList& assetIds) {
             const bool paused = obj.value(QStringLiteral("pausedByVramGuard")).toBool(false);
             const QString notice = obj.value(QStringLiteral("guardNotice")).toString();
             if (paused) {
-                showToast(QStringLiteral("已自动暂停：%1（已完成 %2 项）")
-                              .arg(notice)
-                              .arg(indexed),
+                showToast(tr("已自动暂停：%1（已完成 %n 项）", nullptr, indexed)
+                              .arg(notice),
                           QStringLiteral("warn"));
             } else {
-                showToast(QStringLiteral("搜图索引已更新：完成 %1 项%2")
-                              .arg(indexed)
-                              .arg(failed > 0 ? QStringLiteral("，失败 %1 项").arg(failed)
-                                              : QString()),
+                showToast(failed > 0
+                              ? tr("搜图索引已更新：完成 %n 项，失败 %1 项", nullptr, indexed)
+                                    .arg(failed)
+                              : tr("搜图索引已更新：完成 %n 项", nullptr, indexed),
                           failed > 0 ? QStringLiteral("warn") : QStringLiteral("ok"));
             }
             refreshSemanticStats();
@@ -297,20 +300,20 @@ void AiMcpController::buildVisualIndex(const QStringList& assetIds) {
 
 void AiMcpController::runLocalOcr(const QStringList& assetIds) {
     if (m_aiTaskRunning) {
-        showToast(QStringLiteral("已有后台 AI 任务正在执行"), QStringLiteral("info"));
+        showToast(tr("已有后台 AI 任务正在执行"), QStringLiteral("info"));
         return;
     }
     if (!m_engine || !m_engine->engineHandle().isValid() || !m_library || !m_library->libraryOpen()) {
         return;
     }
     if (m_library->readOnly()) {
-        showToast(QStringLiteral("只读素材库禁止写入 OCR 结果"), QStringLiteral("error"));
+        showToast(tr("只读素材库禁止写入 OCR 结果"), QStringLiteral("error"));
         return;
     }
 
     m_aiTaskRunning = true;
     m_aiTaskIsGlobal = false;
-    m_aiTaskLabel = QStringLiteral("正在识别图中文字");
+    m_aiTaskLabel = tr("正在识别图中文字");
     m_aiTaskDone = 0;
     m_aiTaskTotal = assetIds.size();
     m_aiTaskCurrentItem.clear();
@@ -329,7 +332,7 @@ void AiMcpController::runLocalOcr(const QStringList& assetIds) {
             m_aiTaskIsGlobal = false;
             emit aiTaskChanged();
             if (!res.isOk()) {
-                showToast(QStringLiteral("本地 OCR 执行失败：%1").arg(res.message),
+                showToast(tr("本地 OCR 执行失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -339,7 +342,7 @@ void AiMcpController::runLocalOcr(const QStringList& assetIds) {
             if (!notice.isEmpty() && updated == 0) {
                 showToast(notice, QStringLiteral("info"));
             } else {
-                showToast(QStringLiteral("识字完成：已识别 %1 张图片").arg(updated),
+                showToast(tr("识字完成：已识别 %n 张图片", nullptr, updated),
                           QStringLiteral("ok"));
             }
             refreshLocalAiStatus();
@@ -371,7 +374,7 @@ void AiMcpController::runCropVisualSearch(const QString& assetId, double xNorm, 
             m_cropSearching = false;
             if (!res.isOk()) {
                 emit cropSearchChanged();
-                showToast(QStringLiteral("局部视觉搜图失败：%1").arg(res.message),
+                showToast(tr("局部视觉搜图失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -382,11 +385,11 @@ void AiMcpController::runCropVisualSearch(const QString& assetId, double xNorm, 
                 JsonUtil::toVariantMapList(obj.value(QStringLiteral("hits")).toArray());
             emit cropSearchChanged();
             if (m_cropSearchTotalIndexed == 0) {
-                showToast(QStringLiteral("还没有搜图索引，请先在 AI 设置中点击「建立搜图索引」"),
+                showToast(tr("还没有搜图索引，请先在 AI 设置中点击「建立搜图索引」"),
                           QStringLiteral("info"));
             } else {
-                showToast(QStringLiteral("找到 %1 张相似素材")
-                              .arg(m_cropSearchHits.size()),
+                showToast(tr("找到 %n 张相似素材", nullptr,
+                             static_cast<int>(m_cropSearchHits.size())),
                           QStringLiteral("ok"));
             }
             refreshLocalAiStatus();
@@ -452,7 +455,7 @@ void AiMcpController::handleVisualImageSearchResult(uint64_t seq, const QString&
     m_imageSearching = false;
     emit imageSearchChanged();
     if (!res.isOk()) {
-        showToast(QStringLiteral("以图搜图失败：%1").arg(res.message), QStringLiteral("error"));
+        showToast(tr("以图搜图失败：%1").arg(res.message), QStringLiteral("error"));
         return;
     }
     const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -465,13 +468,13 @@ void AiMcpController::handleVisualImageSearchResult(uint64_t seq, const QString&
     if (totalIndexed == 0) {
         showToast(!notice.isEmpty()
                       ? notice
-                      : QStringLiteral("当前素材库尚未建立搜图索引，请先在「偏好设置 → AI 设置」点击「建立搜图索引」"),
+                      : tr("当前素材库尚未建立搜图索引，请先在「偏好设置 → AI 设置」点击「建立搜图索引」"),
                   QStringLiteral("info"));
     } else if (ids.isEmpty()) {
-        showToast(QStringLiteral("未找到与该图片视觉相似的素材"), QStringLiteral("info"));
+        showToast(tr("未找到与该图片视觉相似的素材"), QStringLiteral("info"));
     } else {
         const QString label = !omniTrim.isEmpty()
-                                  ? QStringLiteral("%1（%2）").arg(sourceLabel, omniTrim)
+                                  ? /*: %1 是以图搜图的来源名称，%2 是附加的搜索条件。英语在左括号前加一个空格并用半角括号 */ tr("%1（%2）").arg(sourceLabel, omniTrim)
                                   : sourceLabel;
         if (m_shell) m_shell->setActivePage(QStringLiteral("gallery"));
         if (m_library) {
@@ -480,11 +483,12 @@ void AiMcpController::handleVisualImageSearchResult(uint64_t seq, const QString&
         if (!notice.isEmpty()) {
             showToast(notice, QStringLiteral("info"));
         } else if (ids.size() > LibraryController::kSimilarInitialPageSize) {
-            showToast(QStringLiteral("以图搜图完成：共找到 %1 张视觉相似素材（先显示前 200 张，可点击「加载更多」每次追加 500 张）")
-                          .arg(ids.size()),
+            showToast(tr("以图搜图完成：共找到 %n 张视觉相似素材（先显示前 200 张，可点击「加载更多」每次追加 500 张）",
+                         nullptr, static_cast<int>(ids.size())),
                       QStringLiteral("ok"));
         } else {
-            showToast(QStringLiteral("以图搜图完成：找到 %1 张视觉相似素材").arg(ids.size()),
+            showToast(tr("以图搜图完成：找到 %n 张视觉相似素材", nullptr,
+                         static_cast<int>(ids.size())),
                       QStringLiteral("ok"));
         }
     }
@@ -497,7 +501,7 @@ void AiMcpController::runImageFileSearch(const QString& filePathOrUrl, const QSt
     }
     const QString localPath = AppPaths::toNativeLocalPath(filePathOrUrl);
     if (localPath.isEmpty() || !QFileInfo(localPath).isFile()) {
-        showToast(QStringLiteral("请选择有效的本地图片文件"), QStringLiteral("error"));
+        showToast(tr("请选择有效的本地图片文件"), QStringLiteral("error"));
         return;
     }
 
@@ -517,7 +521,7 @@ void AiMcpController::runImageFileSearch(const QString& filePathOrUrl, const QSt
         m_engine->engineHandle(), m_engine->dispatcher(), this,
         miaopic_e2_image_path_search_async,
         [this, seq, omniTrim = omniQuery.trimmed()](const FfiCallResult& res) {
-            handleVisualImageSearchResult(seq, omniTrim, QStringLiteral("本地图片"), res);
+            handleVisualImageSearchResult(seq, omniTrim, tr("本地图片"), res);
         },
         dirUtf8.constData(), dbUtf8.constData(), pathUtf8.constData(),
         FfiAsync::cStrOrNull(omniUtf8), FfiAsync::cStrOrNull(fidUtf8), static_cast<uint32_t>(0));
@@ -536,7 +540,7 @@ void AiMcpController::runClipboardImageSearch(const QString& omniQuery) {
     const QClipboard* cb = QGuiApplication::clipboard();
     const QImage img = cb != nullptr ? cb->image() : QImage();
     if (img.isNull()) {
-        showToast(QStringLiteral("剪贴板中没有图片，请先截图或复制图片文件"), QStringLiteral("info"));
+        showToast(tr("剪贴板中没有图片，请先截图或复制图片文件"), QStringLiteral("info"));
         return;
     }
 
@@ -569,7 +573,7 @@ void AiMcpController::runClipboardImageSearch(const QString& omniQuery) {
             if (pngBytes.isEmpty()) {
                 m_imageSearching = false;
                 emit imageSearchChanged();
-                showToast(QStringLiteral("剪贴板图片编码失败"), QStringLiteral("error"));
+                showToast(tr("剪贴板图片编码失败"), QStringLiteral("error"));
                 return;
             }
             if (!m_engine || !m_engine->engineHandle().isValid()) {
@@ -579,14 +583,14 @@ void AiMcpController::runClipboardImageSearch(const QString& omniQuery) {
             }
             const QByteArray dirUtf8 = dirCopy.toUtf8();
             const QByteArray dbUtf8 = dbCopy.toUtf8();
-            const QByteArray labelUtf8 = QByteArray("剪贴板图片");
+            const QByteArray labelUtf8 = tr("剪贴板图片").toUtf8();
             const QByteArray omniUtf8 = omniTrim.toUtf8();
             const QByteArray fidUtf8 = fidCopy.toUtf8();
             dispatchForLibrary(
                 m_engine->engineHandle(), m_engine->dispatcher(), this,
                 miaopic_e2_image_bytes_search_async,
                 [this, seq, omniTrim](const FfiCallResult& res) {
-                    handleVisualImageSearchResult(seq, omniTrim, QStringLiteral("剪贴板图片"), res);
+                    handleVisualImageSearchResult(seq, omniTrim, tr("剪贴板图片"), res);
                 },
                 dirUtf8.constData(), dbUtf8.constData(),
                 reinterpret_cast<const uint8_t*>(pngBytes.constData()),

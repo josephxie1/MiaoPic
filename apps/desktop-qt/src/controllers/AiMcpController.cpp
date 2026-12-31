@@ -144,7 +144,7 @@ void AiMcpController::loadConfig() {
         [this, seq](const FfiCallResult& res) {
             if (seq != m_configSeq) return;
             if (!res.isOk()) {
-                showToast(QStringLiteral("加载 AI/MCP 配置失败：%1").arg(res.message),
+                showToast(tr("加载 AI/MCP 配置失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -219,7 +219,7 @@ void AiMcpController::persistCurrentConfig() {
         [this, seq](const FfiCallResult& res) {
             if (seq != m_configSeq) return;
             if (!res.isOk()) {
-                showToast(QStringLiteral("保存 AI/MCP 配置失败：%1").arg(res.message),
+                showToast(tr("保存 AI/MCP 配置失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -259,10 +259,10 @@ void AiMcpController::saveProvider(const QString& providerId, const QString& nam
             miaopic_ai_set_provider_key_async,
             [this](const FfiCallResult& res) {
                 if (!res.isOk()) {
-                    showToast(QStringLiteral("保存 API Key 失败：%1").arg(res.message),
+                    showToast(tr("保存 API Key 失败：%1").arg(res.message),
                               QStringLiteral("error"));
                 } else {
-                    showToast(QStringLiteral("已加密保存 API Key"),
+                    showToast(tr("已加密保存 API Key"),
                               QStringLiteral("ok"));
                 }
                 persistCurrentConfig();
@@ -270,7 +270,7 @@ void AiMcpController::saveProvider(const QString& providerId, const QString& nam
             dirUtf8.constData(), pidUtf8.constData(), keyUtf8.constData());
     } else {
         persistCurrentConfig();
-        showToast(QStringLiteral("已保存模型配置"), QStringLiteral("ok"));
+        showToast(tr("已保存模型配置"), QStringLiteral("ok"));
     }
 }
 
@@ -281,8 +281,9 @@ void AiMcpController::addProvider(const QString& name, const QString& protocol,
                            .arg(QUuid::createUuid().toString(QUuid::Id128).left(8));
     QJsonObject item;
     item.insert(QStringLiteral("id"), id);
+    //: 新增 AI 模型服务商时，用户没填名称就用这个默认名
     item.insert(QStringLiteral("name"),
-                name.trimmed().isEmpty() ? QStringLiteral("自定义接口") : name.trimmed());
+                name.trimmed().isEmpty() ? tr("自定义接口") : name.trimmed());
     item.insert(QStringLiteral("protocol"),
                 protocol.trimmed().isEmpty() ? QStringLiteral("openai-compatible")
                                              : protocol.trimmed());
@@ -293,7 +294,7 @@ void AiMcpController::addProvider(const QString& name, const QString& protocol,
     arr.append(item);
     m_rawConfig.insert(QStringLiteral("providers"), arr);
     persistCurrentConfig();
-    showToast(QStringLiteral("已新增模型服务商"), QStringLiteral("ok"));
+    showToast(tr("已新增模型服务商"), QStringLiteral("ok"));
 }
 
 void AiMcpController::removeProvider(const QString& providerId) {
@@ -359,7 +360,7 @@ void AiMcpController::setBatchConfirmThreshold(int threshold) {
 void AiMcpController::testProvider(const QString& providerId) {
     if (!m_engine || !m_engine->engineHandle().isValid() || m_testingProvider) return;
     m_testingProvider = true;
-    m_lastTestSummary = QStringLiteral("正在测试连接...");
+    m_lastTestSummary = tr("正在测试连接...");
     emit testStateChanged();
 
     const QByteArray dirUtf8 = m_configDir.toUtf8();
@@ -371,7 +372,7 @@ void AiMcpController::testProvider(const QString& providerId) {
             if (!res.isOk()) {
                 m_lastTestOk = false;
                 m_lastTestSummary = res.message;
-                showToast(QStringLiteral("连通性测试失败：%1").arg(res.message),
+                showToast(tr("连通性测试失败：%1").arg(res.message),
                           QStringLiteral("error"));
             } else {
                 const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -397,7 +398,7 @@ void AiMcpController::startMcpServer() {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_mcp_start_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("启动 MCP 服务失败：%1").arg(res.message),
+                showToast(tr("启动 MCP 服务失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -410,7 +411,7 @@ void AiMcpController::startMcpServer() {
             m_ingestEndpointBase = QStringLiteral("http://127.0.0.1:%1").arg(m_mcpPort);
             emit mcpStateChanged();
             scheduleUiContextSync(true);
-            showToast(QStringLiteral("MCP 服务已启动：%1").arg(m_mcpEndpoint),
+            showToast(tr("MCP 服务已启动：%1").arg(m_mcpEndpoint),
                       QStringLiteral("ok"));
         },
         dirUtf8.constData(), FfiAsync::cStrOrNull(dbUtf8), ro, &AiMcpController::onRustEvent,
@@ -425,7 +426,7 @@ void AiMcpController::stopMcpServer() {
             if (res.isOk()) {
                 m_mcpRunning = false;
                 emit mcpStateChanged();
-                showToast(QStringLiteral("MCP 本地服务已停止"), QStringLiteral("info"));
+                showToast(tr("MCP 本地服务已停止"), QStringLiteral("info"));
             }
         });
 }
@@ -437,7 +438,7 @@ void AiMcpController::rotateMcpToken() {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_mcp_rotate_token_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("轮换 MCP 令牌失败：%1").arg(res.message),
+                showToast(tr("轮换 MCP 令牌失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -449,7 +450,7 @@ void AiMcpController::rotateMcpToken() {
                 m_mcpEndpoint = obj.value(QStringLiteral("endpoint")).toString();
             }
             emit mcpStateChanged();
-            showToast(QStringLiteral("已重置访问令牌，请更新外部工具配置"),
+            showToast(tr("已重置访问令牌，请更新外部工具配置"),
                       QStringLiteral("ok"));
         },
         dirUtf8.constData());
@@ -499,7 +500,7 @@ QString AiMcpController::buildStdioMcpSnippet() const {
 void AiMcpController::copyHttpMcpConfig() {
     if (QClipboard* cb = QGuiApplication::clipboard()) {
         cb->setText(buildHttpMcpSnippet());
-        showToast(QStringLiteral("已复制 HTTP MCP 配置"),
+        showToast(tr("已复制 HTTP MCP 配置"),
                   QStringLiteral("ok"));
     }
 }
@@ -507,7 +508,7 @@ void AiMcpController::copyHttpMcpConfig() {
 void AiMcpController::copyStdioMcpConfig() {
     if (QClipboard* cb = QGuiApplication::clipboard()) {
         cb->setText(buildStdioMcpSnippet());
-        showToast(QStringLiteral("已复制 Stdio MCP 配置"),
+        showToast(tr("已复制 Stdio MCP 配置"),
                   QStringLiteral("ok"));
     }
 }
@@ -747,13 +748,13 @@ void AiMcpController::undoBatch(const QString& batchId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_ai_undo_batch_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("撤销失败：%1").arg(res.message),
+                showToast(tr("撤销失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             showToast(
-                obj.value(QStringLiteral("summary")).toString(QStringLiteral("已撤销批次")),
+                obj.value(QStringLiteral("summary")).toString(tr("已撤销批次")),
                 QStringLiteral("ok"));
             refreshBatches();
         },
@@ -771,9 +772,9 @@ void AiMcpController::resolveConfirm(bool approved) {
     }
     if (isBrowserPairing && resolved) {
         if (approved) {
-            showToast(QStringLiteral("已授权浏览器扩展自动连接 MiaoPic"), QStringLiteral("ok"));
+            showToast(tr("已授权浏览器扩展自动连接 MiaoPic"), QStringLiteral("ok"));
         } else {
-            showToast(QStringLiteral("已拒绝浏览器扩展的连接请求"), QStringLiteral("info"));
+            showToast(tr("已拒绝浏览器扩展的连接请求"), QStringLiteral("info"));
         }
     }
     if (!m_confirmQueue.isEmpty()) {
@@ -830,11 +831,12 @@ void AiMcpController::handleRustEventOnGuiThread(const QString& eventType,
         for (const QJsonValue& sc : scopes) {
             const QString s = sc.toString();
             if (s == QStringLiteral("web_capture")) {
-                showToast(QStringLiteral("已通过浏览器扩展捕获新素材并自动入库"), QStringLiteral("ok"));
+                showToast(tr("已通过浏览器扩展捕获新素材并自动入库"), QStringLiteral("ok"));
             } else if (s == QStringLiteral("watch_inbox")) {
                 const QString rname = obj.value(QStringLiteral("ruleName")).toString(QStringLiteral("Watch Inbox"));
                 const int cnt = static_cast<int>(obj.value(QStringLiteral("assetIds")).toArray().size());
-                showToast(QStringLiteral("%1 自动入库 %2 张新素材").arg(rname).arg(cnt), QStringLiteral("ok"));
+                //: %1 是 Watch Inbox（文件夹监听）规则的名称
+                showToast(tr("%1 自动入库 %n 张新素材", nullptr, cnt).arg(rname), QStringLiteral("ok"));
             } else if (s == QStringLiteral("reference_packs")) {
                 refreshReferencePacks();
             }
@@ -901,8 +903,8 @@ void AiMcpController::handleRustEventOnGuiThread(const QString& eventType,
 
     if (eventType == QStringLiteral("agent.proposal_created")) {
         const QString pid = obj.value(QStringLiteral("proposalId")).toString();
-        const QString title = obj.value(QStringLiteral("title")).toString(QStringLiteral("AI 批量整理提案"));
-        showToast(QStringLiteral("收到待审提案：%1").arg(title), QStringLiteral("info"));
+        const QString title = obj.value(QStringLiteral("title")).toString(tr("AI 批量整理提案"));
+        showToast(tr("收到待审提案：%1").arg(title), QStringLiteral("info"));
         openDiffPreview(pid);
         return;
     }

@@ -72,17 +72,19 @@ Item {
     FileDialog {
         id: collageDialog
         property var pendingNodeIds: []
-        title: "导出为拼图 PNG"
+        title: qsTr("导出为拼图 PNG")
         fileMode: FileDialog.SaveFile
-        nameFilters: ["PNG 图片 (*.png)"]
+        //: 文件对话框的类型筛选项；括号里的通配符（*.png、*.exe、*）由程序解析，必须原样保留
+        nameFilters: [qsTr("PNG 图片 (*.png)")]
         onAccepted: BoardController.exportNodesAsCollagePng(collageDialog.pendingNodeIds, selectedFile.toString(), 2.0)
     }
 
     FileDialog {
         id: editorPicker
         property string pendingAssetId: ""
-        title: "选择外部应用"
-        nameFilters: ["应用程序 (*.exe)", "所有文件 (*)"]
+        title: qsTr("选择外部应用")
+        //: 文件对话框的类型筛选项；括号里的通配符（*.png、*.exe、*）由程序解析，必须原样保留
+        nameFilters: [qsTr("应用程序 (*.exe)"), qsTr("所有文件 (*)")]
         onAccepted: {
             const p = AssetContextController.normalizePathOrUrl(selectedFile.toString())
             if (p.length > 0) {
@@ -124,18 +126,19 @@ Item {
         MContextMenuItem {
             enabled: ctxRoot.canWrite && !ctxRoot.primaryLocked
             leadingIconName: "edit"
-            text: "编辑文字"
+            text: qsTr("编辑文字")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardEditText)
             onTriggered: ctxRoot.requestStartNodeEdit(ctxRoot.primaryId)
         }
         MContextMenuItem {
             leadingIconName: "copy"
-            text: "复制纯文本"
-            onTriggered: OrganizeController.copyTextToClipboard(String(ctxRoot.primaryNode.text || ""), "注释文本")
+            text: qsTr("复制纯文本")
+            //: 复制成功提示里对所复制内容的称呼，会拼进「已复制 注释文本：…」
+            onTriggered: OrganizeController.copyTextToClipboard(String(ctxRoot.primaryNode.text || ""), qsTr("注释文本"))
         }
         MContextMenuItem {
             enabled: ctxRoot.canWrite
-            text: "复制副本"
+            text: qsTr("复制副本")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardClone)
             onTriggered: BoardController.cloneSelectedNodes()
         }
@@ -145,12 +148,12 @@ Item {
         MContextMenuItem {
             enabled: ctxRoot.canWrite && !ctxRoot.primaryLocked
             leadingIconName: "swap"
-            text: ctxRoot.primaryVariant === "plain" ? "切换为便签" : "切换为纯文本"
+            text: ctxRoot.primaryVariant === "plain" ? qsTr("切换为便签") : qsTr("切换为纯文本")
             onTriggered: BoardController.toggleTextVariant(ctxRoot.primaryId)
         }
         BoardMenuSwatchBar {
             menuInnerWidth: textMenu.implicitWidth - 10
-            label: "便签底色"
+            label: qsTr("便签底色")
             currentColor: ctxRoot.primaryBgColor
             barEnabled: ctxRoot.canWrite && !ctxRoot.primaryLocked
             onSwatchChosen: (hex, _) => {
@@ -164,7 +167,7 @@ Item {
         }
         MContextMenu {
             id: textFmtSub
-            title: "字号与对齐"
+            title: qsTr("字号与对齐")
             leadingIconName: "type"
             enabled: ctxRoot.canWrite && !ctxRoot.primaryLocked
             autoFitWidth: true
@@ -172,15 +175,16 @@ Item {
 
             MContextMenuItem {
                 leadingIconName: "type"
-                text: "标题 (18px)"
+                text: qsTr("标题 (18px)")
                 onTriggered: BoardController.setSelectedTextFontSize(18)
             }
             MContextMenuItem {
-                text: "正文 (13px)"
+                text: qsTr("正文 (13px)")
                 onTriggered: BoardController.setSelectedTextFontSize(13)
             }
             MContextMenuItem {
-                text: "标注 (11px)"
+                //: 文字节点的字号预设：最小一档，用于标注说明文字
+                text: qsTr("标注 (11px)")
                 onTriggered: BoardController.setSelectedTextFontSize(11)
             }
             MContextSeparator {}
@@ -188,19 +192,19 @@ Item {
                 leadingIconName: "align-left"
                 checkedIndicator: ctxRoot.primaryAlign === "left"
                 accent: ctxRoot.primaryAlign === "left"
-                text: "左对齐"
+                text: qsTr("左对齐")
                 onTriggered: BoardController.setTextAlign([ctxRoot.primaryId], "left")
             }
             MContextMenuItem {
                 checkedIndicator: ctxRoot.primaryAlign === "center"
                 accent: ctxRoot.primaryAlign === "center"
-                text: "居中对齐"
+                text: qsTr("居中对齐")
                 onTriggered: BoardController.setTextAlign([ctxRoot.primaryId], "center")
             }
             MContextMenuItem {
                 checkedIndicator: ctxRoot.primaryAlign === "right"
                 accent: ctxRoot.primaryAlign === "right"
-                text: "右对齐"
+                text: qsTr("右对齐")
                 onTriggered: BoardController.setTextAlign([ctxRoot.primaryId], "right")
             }
         }
@@ -211,7 +215,7 @@ Item {
             visible: ctxRoot.primaryInFrame || ctxRoot.overlappingFrameId.length > 0
             enabled: ctxRoot.canWrite
             leadingIconName: "board"
-            text: ctxRoot.primaryInFrame ? "移出当前小画板" : "附着至下方小画板"
+            text: ctxRoot.primaryInFrame ? qsTr("移出当前小画板") : qsTr("附着至下方小画板")
             onTriggered: {
                 if (ctxRoot.primaryInFrame) BoardController.detachSelectedFromFrame()
                 else BoardController.attachNodeToOverlappingFrame(ctxRoot.primaryId)
@@ -225,7 +229,7 @@ Item {
         MContextMenuItem {
             enabled: ctxRoot.canWrite
             leadingIconName: ctxRoot.primaryLocked ? "unlock" : "lock"
-            text: ctxRoot.primaryLocked ? "解锁节点" : "锁定节点"
+            text: ctxRoot.primaryLocked ? qsTr("解锁节点") : qsTr("锁定节点")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardToggleLock)
             onTriggered: BoardController.toggleLockSelected()
         }
@@ -236,7 +240,7 @@ Item {
             danger: true
             enabled: ctxRoot.canWrite
             leadingIconName: "trash"
-            text: "删除注释"
+            text: qsTr("删除注释")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqDelete)
             onTriggered: BoardController.deleteSelectedNodes()
         }
@@ -250,13 +254,13 @@ Item {
         MContextMenuItem {
             enabled: ctxRoot.canWrite && !ctxRoot.primaryLocked
             leadingIconName: "edit"
-            text: "重命名小画板"
+            text: qsTr("重命名小画板")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqRename)
             onTriggered: ctxRoot.requestStartNodeEdit(ctxRoot.primaryId)
         }
         BoardMenuSwatchBar {
             menuInnerWidth: frameMenu.implicitWidth - 10
-            label: "画板配色"
+            label: qsTr("画板配色")
             showReset: true
             currentColor: ctxRoot.primaryBgColor
             barEnabled: ctxRoot.canWrite && !ctxRoot.primaryLocked
@@ -268,19 +272,19 @@ Item {
         MContextMenuItem {
             enabled: ctxRoot.canWrite && !ctxRoot.primaryLocked && ctxRoot.frameChildCount > 0
             leadingIconName: "maximize"
-            text: "适应内容尺寸"
+            text: qsTr("适应内容尺寸")
             onTriggered: BoardController.fitFrameToContent(ctxRoot.primaryId, 24.0)
         }
         MContextMenuItem {
             enabled: ctxRoot.canWrite && ctxRoot.frameChildCount > 0
             leadingIconName: "package"
-            text: "同步/打包为参考包"
+            text: qsTr("同步/打包为参考包")
             onTriggered: AiMcpController.syncReferencePackFromBoardFrame(BoardController.boardId, ctxRoot.primaryId)
         }
         MContextMenuItem {
             enabled: ctxRoot.canWrite
             leadingIconName: "ungroup"
-            text: "解散小画板"
+            text: qsTr("解散小画板")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardUngroupFrame)
             onTriggered: BoardController.ungroupFrame(ctxRoot.primaryId)
         }
@@ -289,7 +293,7 @@ Item {
 
         MContextMenuItem {
             leadingIconName: "export"
-            text: "导出为拼图..."
+            text: qsTr("导出为拼图...")
             onTriggered: ctxRoot.openCollageExport([ctxRoot.primaryId])
         }
         BoardLayerOrderRow {
@@ -300,7 +304,7 @@ Item {
         MContextMenuItem {
             enabled: ctxRoot.canWrite
             leadingIconName: ctxRoot.primaryLocked ? "unlock" : "lock"
-            text: ctxRoot.primaryLocked ? "解锁小画板" : "锁定小画板"
+            text: ctxRoot.primaryLocked ? qsTr("解锁小画板") : qsTr("锁定小画板")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardToggleLock)
             onTriggered: BoardController.toggleLockSelected()
         }
@@ -311,7 +315,7 @@ Item {
             danger: true
             enabled: ctxRoot.canWrite
             leadingIconName: "trash"
-            text: "删除小画板及内容"
+            text: qsTr("删除小画板及内容")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqDelete)
             onTriggered: BoardController.deleteFrameWithChildren(ctxRoot.primaryId)
         }
@@ -325,7 +329,7 @@ Item {
         MContextMenuItem {
             enabled: ctxRoot.canWrite && ctxRoot.canPasteNow
             leadingIconName: "clipboard"
-            text: "粘贴"
+            text: qsTr("粘贴")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqPasteImport)
             onTriggered: BoardController.pasteAtWorld(ctxRoot.menuWorldX, ctxRoot.menuWorldY)
         }
@@ -335,22 +339,24 @@ Item {
         MContextMenuItem {
             enabled: ctxRoot.canWrite
             leadingIconName: "plus"
-            text: "新建文字"
+            text: qsTr("新建文字")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardNewText)
-            onTriggered: BoardController.addTextNode("双击编辑文字...", ctxRoot.menuWorldX - 120, ctxRoot.menuWorldY - 55, 240, 110)
+            //: 新建文字节点时预填的占位内容
+            onTriggered: BoardController.addTextNode(qsTr("双击编辑文字..."), ctxRoot.menuWorldX - 120, ctxRoot.menuWorldY - 55, 240, 110)
         }
         MContextMenuItem {
             enabled: ctxRoot.canWrite
-            text: "新建小画板"
+            text: qsTr("新建小画板")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardNewFrame)
-            onTriggered: BoardController.addFrameNode("小画板", ctxRoot.menuWorldX - 280, ctxRoot.menuWorldY - 200, 560, 400)
+            //: 新建小画板（Frame）时的默认名称
+            onTriggered: BoardController.addFrameNode(qsTr("小画板"), ctxRoot.menuWorldX - 280, ctxRoot.menuWorldY - 200, 560, 400)
         }
 
         MContextSeparator {}
 
         MContextMenu {
             id: bgSub
-            title: "画布背景"
+            title: qsTr("画布背景")
             leadingIconName: "palette"
             enabled: ctxRoot.canWrite
             autoFitWidth: true
@@ -360,31 +366,31 @@ Item {
                 leadingIconName: "palette"
                 checkedIndicator: BoardController.bgStyle === "plain"
                 accent: BoardController.bgStyle === "plain"
-                text: "纯色"
+                text: qsTr("纯色")
                 onTriggered: BoardController.setBgStyle("plain")
             }
             MContextMenuItem {
                 checkedIndicator: BoardController.bgStyle === "dots"
                 accent: BoardController.bgStyle === "dots"
-                text: "点阵"
+                text: qsTr("点阵")
                 onTriggered: BoardController.setBgStyle("dots")
             }
             MContextMenuItem {
                 checkedIndicator: BoardController.bgStyle === "grid"
                 accent: BoardController.bgStyle === "grid"
-                text: "网格"
+                text: qsTr("网格")
                 onTriggered: BoardController.setBgStyle("grid")
             }
         }
         MContextMenuItem {
             enabled: BoardController.nodeCount > 0
             leadingIconName: "maximize"
-            text: "适应全部内容"
+            text: qsTr("适应全部内容")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardFitAll)
             onTriggered: ctxRoot.requestFitAllViewport()
         }
         MContextMenuItem {
-            text: "缩放至 100%"
+            text: qsTr("缩放至 100%")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardZoom100)
             onTriggered: ctxRoot.requestResetZoom100()
         }
@@ -394,7 +400,7 @@ Item {
         MContextMenuItem {
             enabled: BoardController.nodeCount > 0
             leadingIconName: "select-all"
-            text: "全选节点"
+            text: qsTr("全选节点")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqSelectAll)
             onTriggered: BoardController.selectAllNodes()
         }

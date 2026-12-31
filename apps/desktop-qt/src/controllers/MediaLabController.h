@@ -121,13 +121,13 @@ private:
     QString m_cacheDir;
     QString m_lastPregenDbPath;
     int m_lastPregenBucket = 768;
-    QString m_thumbCacheSummary = QStringLiteral("统计中...");
+    QString m_thumbCacheSummary = tr("统计中...");
     bool m_thumbPregenActive = false;
     bool m_thumbPregenPaused = false;
     bool m_thumbPregenQuotaReached = false;
     int m_thumbPregenDone = 0;
     int m_thumbPregenTotal = 0;
-    QString m_thumbPregenSummary = QStringLiteral("空闲 · 导入后自动在后台生成");
+    QString m_thumbPregenSummary = tr("空闲 · 导入后自动在后台生成");
 };
 
 }  // namespace miaopic

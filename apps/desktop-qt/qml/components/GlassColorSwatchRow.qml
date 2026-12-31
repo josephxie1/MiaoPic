@@ -8,7 +8,7 @@ import MiaoPic
 Item {
     id: swatchRoot
 
-    property string label: "颜色"
+    property string label: qsTr("颜色")
     property string leadingIconName: ""
     property int leadingIconSize: 14
     property string currentColor: ""
@@ -22,7 +22,7 @@ Item {
     property int dotSize: 17
     property int swatchSpacing: 0
     property bool showCheckDot: false
-    property string resetTooltip: "跟随主题默认"
+    property string resetTooltip: qsTr("跟随主题默认")
 
     signal colorSelected(string hex)
     signal customToggleRequested()
@@ -94,7 +94,7 @@ Item {
                         border.width: 1; border.color: Theme.borderHud
                     }
                     MText {
-                        text: (swatchRoot.inlinePickerEnabled && swatchRoot.pickerExpanded) ? "收起色板" : "自定义…"
+                        text: (swatchRoot.inlinePickerEnabled && swatchRoot.pickerExpanded) ? qsTr("收起色板") : qsTr("自定义…")
                         color: !swatchRoot.writable ? Theme.textMuted
                             : (swatchRoot.pickerExpanded || customMouse.containsMouse ? Theme.accentText : Theme.textSecondary)
                         fontSize: Theme.fontSizeXs

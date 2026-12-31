@@ -195,7 +195,7 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     iconName: "close"
                     circular: true
-                    tooltipText: "关闭 (Esc)"
+                    tooltipText: qsTr("关闭 (Esc)")
                     buttonSize: 26
                     iconSize: 13
                     onClicked: modal.closed()

@@ -101,6 +101,11 @@ void AppCoordinator::initialize(QGuiApplication& app, const FontLoadSummary& fon
                                          fonts.usingBundledPrimary, fonts.bundledFileName);
     m_appShellController.setSystemTrayDisabled(opts.disableSystemTray);
     m_appShellController.initialize(opts.customConfigDir);
+    // 界面语言要在其余控制器初始化之前生效：它们在初始化时就会生成面向用户的文案。
+    m_uiLanguageOverride = opts.uiLanguageOverride;
+    applyUiLanguage();
+    connect(&m_appShellController, &AppShellController::uiLanguageChanged, this,
+            &AppCoordinator::applyUiLanguage);
     m_appShellController.refreshTextEngineSummary();
 
     m_engineController.initialize();
@@ -257,6 +262,35 @@ void AppCoordinator::initialize(QGuiApplication& app, const FontLoadSummary& fon
             Qt::DirectConnection);
 #endif
     connect(&app, &QCoreApplication::aboutToQuit, this, &AppCoordinator::teardown);
+
+    // 控制器是本类的成员，构造早于翻译器安装：它们在构造函数和成员初值里生成的文案是源语言的。
+    // 以非源语言启动时，在全部初始化完成后按当前语言补刷一遍。
+    if (m_uiLanguage.current() != QLatin1String(UiLanguage::kSource)) retranslateControllers();
+}
+
+void AppCoordinator::applyUiLanguage() {
+    const QString language = m_uiLanguageOverride.isEmpty()
+                                 ? m_appShellController.effectiveUiLanguage()
+                                 : m_uiLanguageOverride;
+    if (language == m_uiLanguage.current()) return;
+    m_uiLanguage.apply(language);
+    // QML 引擎还没挂上说明仍在启动阶段，控制器尚未初始化完，由 initialize() 末尾统一刷新。
+    if (m_qmlEngine.isNull()) return;
+    retranslateControllers();
+    // 让所有用到 qsTr() 的 QML 绑定按新语言重新求值，切换语言不需要重启。
+    m_qmlEngine->retranslate();
+}
+
+void AppCoordinator::retranslateControllers() {
+    // retranslate() 只会重算用到 qsTr() 的 QML 绑定。由 C++ 生成、长期挂在界面上的文案要么缓存在成员里，
+    // 要么在读取时现算但只在状态变化时通知，这里按当前语言重新生成，或补发一次通知让 QML 重新读取。
+    // 一次性的提示（Toast、上一次操作的结果摘要）不在此列，它们会在下一次事件时自然更新。
+    m_appShellController.refreshDisplayProfile();
+    m_appShellController.refreshTextEngineSummary();
+    m_appShellController.retranslateTray();
+    m_mediaLabController.refreshThumbCacheStats();
+    emit m_colorController.displayColorChanged();
+    emit m_updateController.stateChanged();
 }
 
 QQuickWindow* AppCoordinator::attachQmlEngine(QQmlApplicationEngine& engine, QGuiApplication& app,
@@ -287,6 +321,7 @@ QQuickWindow* AppCoordinator::attachQmlEngine(QQmlApplicationEngine& engine, QGu
         new ColorLutImageProvider([this]() { return m_colorController.activeLutIccPath(); }));
     connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
             []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
+    m_qmlEngine = &engine;
     engine.loadFromModule("MiaoPic", "Main");
     if (engine.rootObjects().isEmpty()) return nullptr;
 

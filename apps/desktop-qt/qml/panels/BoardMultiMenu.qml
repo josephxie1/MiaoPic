@@ -26,7 +26,8 @@ MContextMenu {
     // ═══ 一、规格化与自动排版 ═══
     MContextMenu {
         id: normSub
-        title: "规格化"
+        //: 白板多选菜单的子菜单标题：把选中的图片统一成相同宽度 / 高度 / 面积 / 缩放比例
+        title: qsTr("规格化")
         leadingIconName: "maximize"
         menuVisible: multiMenu.isPureImages
         enabled: multiMenu.canWrite
@@ -35,25 +36,25 @@ MContextMenu {
 
         MContextMenuItem {
             leadingIconName: "maximize"
-            text: "统一宽度"
+            text: qsTr("统一宽度")
             onTriggered: BoardController.normalizeSelected("same_width", 0)
         }
         MContextMenuItem {
-            text: "统一高度"
+            text: qsTr("统一高度")
             onTriggered: BoardController.normalizeSelected("same_height", 0)
         }
         MContextMenuItem {
-            text: "统一面积"
+            text: qsTr("统一面积")
             onTriggered: BoardController.normalizeSelected("same_area", 0)
         }
         MContextMenuItem {
-            text: "统一缩放比例"
+            text: qsTr("统一缩放比例")
             onTriggered: BoardController.normalizeSelected("same_scale", 1.0)
         }
     }
     MContextMenu {
         id: arrangeSub
-        title: "自动排列"
+        title: qsTr("自动排列")
         leadingIconName: "masonry"
         enabled: multiMenu.canWrite
         autoFitWidth: true
@@ -61,20 +62,20 @@ MContextMenu {
 
         MContextMenuItem {
             leadingIconName: "masonry"
-            text: "紧凑拼贴"
+            text: qsTr("紧凑拼贴")
             shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardAutoArrangeCompact)
             onTriggered: BoardController.autoArrangeSelected("compact", 12)
         }
         MContextMenuItem {
-            text: "网格排列"
+            text: qsTr("网格排列")
             onTriggered: BoardController.autoArrangeSelected("grid", 16)
         }
         MContextMenuItem {
-            text: "单行横排"
+            text: qsTr("单行横排")
             onTriggered: BoardController.autoArrangeSelected("row", 16)
         }
         MContextMenuItem {
-            text: "单列竖排"
+            text: qsTr("单列竖排")
             onTriggered: BoardController.autoArrangeSelected("column", 16)
         }
     }
@@ -84,16 +85,17 @@ MContextMenu {
     // ═══ 二、跨小画板对齐与分布（行内图标栏） ═══
     BoardMenuIconBar {
         menuInnerWidth: multiMenu.implicitWidth - 10
-        label: "对齐"
+        //: 白板多选菜单里一行对齐按钮的行标题（左对齐、居中、右对齐……）
+        label: qsTr("对齐")
         leadingIconName: "align-left"
         barEnabled: multiMenu.canWrite && multiMenu.selCount >= 2
         buttons: [
-            { op: "left", icon: "align-left", tip: "左对齐" },
-            { op: "centerX", icon: "align-center-h", tip: "水平居中" },
-            { op: "right", icon: "align-right", tip: "右对齐" },
-            { op: "top", icon: "align-top", tip: "顶对齐" },
-            { op: "centerY", icon: "align-center-v", tip: "垂直居中" },
-            { op: "bottom", icon: "align-bottom", tip: "底对齐" }
+            { op: "left", icon: "align-left", tip: qsTr("左对齐") },
+            { op: "centerX", icon: "align-center-h", tip: qsTr("水平居中") },
+            { op: "right", icon: "align-right", tip: qsTr("右对齐") },
+            { op: "top", icon: "align-top", tip: qsTr("顶对齐") },
+            { op: "centerY", icon: "align-center-v", tip: qsTr("垂直居中") },
+            { op: "bottom", icon: "align-bottom", tip: qsTr("底对齐") }
         ]
         onActionTriggered: (op) => {
             BoardController.alignSelected(op)
@@ -102,12 +104,13 @@ MContextMenu {
     }
     BoardMenuIconBar {
         menuInnerWidth: multiMenu.implicitWidth - 10
-        label: "分布"
+        //: 白板多选菜单里一行等距分布按钮的行标题（水平等距、垂直等距）
+        label: qsTr("分布")
         leadingIconName: "distribute-h"
         barEnabled: multiMenu.canWrite && multiMenu.canDistribute
         buttons: [
-            { op: "distributeH", icon: "distribute-h", tip: "水平等距（≥3项）" },
-            { op: "distributeV", icon: "distribute-v", tip: "垂直等距（≥3项）" }
+            { op: "distributeH", icon: "distribute-h", tip: qsTr("水平等距（≥3项）") },
+            { op: "distributeV", icon: "distribute-v", tip: qsTr("垂直等距（≥3项）") }
         ]
         onActionTriggered: (op) => {
             BoardController.alignSelected(op)
@@ -121,14 +124,14 @@ MContextMenu {
     MContextMenuItem {
         enabled: multiMenu.canWrite
         leadingIconName: "board"
-        text: "编组为小画板"
+        text: qsTr("编组为小画板")
         shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardWrapFrame)
-        onTriggered: BoardController.wrapSelectedInFrame("小画板", 24.0)
+        onTriggered: BoardController.wrapSelectedInFrame(qsTr("小画板"), 24.0)
     }
     MContextMenuItem {
         visible: multiMenu.allInFrame
         enabled: multiMenu.canWrite
-        text: "移出当前小画板"
+        text: qsTr("移出当前小画板")
         onTriggered: BoardController.detachSelectedFromFrame()
     }
     BoardLayerOrderRow {
@@ -139,7 +142,7 @@ MContextMenu {
     MContextMenuItem {
         enabled: multiMenu.canWrite
         leadingIconName: multiMenu.anyUnlocked ? "lock" : "unlock"
-        text: multiMenu.anyUnlocked ? "批量锁定" : "批量解锁"
+        text: multiMenu.anyUnlocked ? qsTr("批量锁定") : qsTr("批量解锁")
         shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardToggleLock)
         onTriggered: BoardController.toggleLockSelected()
     }
@@ -151,19 +154,19 @@ MContextMenu {
         visible: multiMenu.isPureImages
         enabled: multiMenu.imageAssetIds.length >= 2
         leadingIconName: "eye"
-        text: "对比图片 (" + Math.min(4, multiMenu.imageAssetIds.length) + " 张)"
+        text: qsTr("对比图片 (%n 张)", "", Math.min(4, multiMenu.imageAssetIds.length))
         onTriggered: multiMenu.requestCompare(multiMenu.imageAssetIds)
     }
     MContextMenuItem {
         leadingIconName: "export"
-        text: "导出为拼图..."
+        text: qsTr("导出为拼图...")
         onTriggered: multiMenu.requestExportCollage(multiMenu.selectedIds)
     }
     MContextMenuItem {
         danger: true
         enabled: multiMenu.canWrite
         leadingIconName: "trash"
-        text: "全部移出白板"
+        text: qsTr("全部移出白板")
         shortcutHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqDelete)
         onTriggered: BoardController.deleteSelectedNodes()
     }

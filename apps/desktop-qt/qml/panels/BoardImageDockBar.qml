@@ -118,7 +118,7 @@ Item {
             circular: true
             active: dockRoot.hasCrop && dockRoot.isSingleImage
             enabled: dockRoot.canCrop
-            tooltipText: dockRoot.hasCrop ? "裁剪图片（已裁剪）" : "裁剪图片"
+            tooltipText: dockRoot.hasCrop ? qsTr("裁剪图片（已裁剪）") : qsTr("裁剪图片")
             onClicked: dockRoot.requestStartCrop(dockRoot.primaryNodeId)
         }
 
@@ -136,7 +136,7 @@ Item {
                 circular: true
                 active: dockRoot.isFlipH
                 enabled: dockRoot.canTransform
-                tooltipText: "水平镜像 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardFlipH) + ")"
+                tooltipText: qsTr("水平镜像 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardFlipH)))
                 onClicked: BoardController.toggleImageFlipH(dockRoot.selectedIds)
             }
 
@@ -148,7 +148,7 @@ Item {
                 circular: true
                 active: dockRoot.isFlipV
                 enabled: dockRoot.canTransform
-                tooltipText: "垂直翻转"
+                tooltipText: qsTr("垂直翻转")
                 onClicked: BoardController.toggleImageFlipV(dockRoot.selectedIds)
             }
 
@@ -161,8 +161,8 @@ Item {
                 active: Math.abs(dockRoot.curRotation) > 0.1
                 enabled: dockRoot.canTransform
                 tooltipText: Math.abs(dockRoot.curRotation) > 0.1
-                    ? ("顺时针旋转 90°（当前 " + Math.round(dockRoot.curRotation) + "°）")
-                    : "顺时针旋转 90°"
+                    ? qsTr("顺时针旋转 90°（当前 %1°）").arg(String(Math.round(dockRoot.curRotation)))
+                    : qsTr("顺时针旋转 90°")
                 onClicked: BoardController.rotateImageCw90(dockRoot.selectedIds)
             }
 
@@ -174,7 +174,7 @@ Item {
                 circular: true
                 active: dockRoot.isGrayscale
                 enabled: dockRoot.canTransform
-                tooltipText: "灰度显示"
+                tooltipText: qsTr("灰度显示")
                 onClicked: BoardController.toggleImageGrayscale(dockRoot.selectedIds)
             }
         }
@@ -192,7 +192,7 @@ Item {
                 buttonSize: 28
                 circular: true
                 enabled: dockRoot.canReset
-                tooltipText: "恢复原始尺寸 (1:1)"
+                tooltipText: qsTr("恢复原始尺寸 (1:1)")
                 onClicked: BoardController.resetSelectedImagesSize1to1()
             }
 
@@ -203,7 +203,7 @@ Item {
                 buttonSize: 28
                 circular: true
                 enabled: dockRoot.canReset && dockRoot.hasCrop
-                tooltipText: "清除裁剪"
+                tooltipText: qsTr("清除裁剪")
                 onClicked: BoardController.clearSelectedImagesCrop()
             }
 
@@ -214,7 +214,7 @@ Item {
                 buttonSize: 28
                 circular: true
                 enabled: dockRoot.canReset && dockRoot.hasTransform
-                tooltipText: "重置全部变换"
+                tooltipText: qsTr("重置全部变换")
                 onClicked: BoardController.resetSelectedImagesTransforms()
             }
         }
@@ -232,7 +232,7 @@ Item {
                 buttonSize: 28
                 circular: true
                 enabled: dockRoot.canReorder
-                tooltipText: "置顶图层"
+                tooltipText: qsTr("置顶图层")
                 onClicked: BoardController.bringSelectedToFront()
             }
 
@@ -243,7 +243,7 @@ Item {
                 buttonSize: 28
                 circular: true
                 enabled: dockRoot.canReorder
-                tooltipText: "上移一层 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerUp) + ")"
+                tooltipText: qsTr("上移一层 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerUp)))
                 onClicked: BoardController.bringSelectedForward()
             }
 
@@ -254,7 +254,7 @@ Item {
                 buttonSize: 28
                 circular: true
                 enabled: dockRoot.canReorder
-                tooltipText: "下移一层 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerDown) + ")"
+                tooltipText: qsTr("下移一层 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerDown)))
                 onClicked: BoardController.sendSelectedBackward()
             }
 
@@ -265,7 +265,7 @@ Item {
                 buttonSize: 28
                 circular: true
                 enabled: dockRoot.canReorder
-                tooltipText: "置底图层"
+                tooltipText: qsTr("置底图层")
                 onClicked: BoardController.sendSelectedToBack()
             }
         }
@@ -284,8 +284,8 @@ Item {
                 circular: true
                 active: dockRoot.isLocked
                 enabled: dockRoot.writable
-                tooltipText: (dockRoot.isLocked ? "解锁节点" : "锁定节点")
-                    + " (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardToggleLock) + ")"
+                tooltipText: (dockRoot.isLocked ? qsTr("解锁节点 (%1)") : qsTr("锁定节点 (%1)"))
+                    .arg(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardToggleLock))
                 onClicked: BoardController.toggleLockSelected()
             }
 
@@ -297,8 +297,8 @@ Item {
                 circular: true
                 danger: true
                 enabled: dockRoot.canRemove
-                tooltipText: (dockRoot.isSingleImage ? "移出白板" : "全部移出白板")
-                    + " (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqDelete) + ")"
+                tooltipText: (dockRoot.isSingleImage ? qsTr("移出白板 (%1)") : qsTr("全部移出白板 (%1)"))
+                    .arg(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqDelete))
                 onClicked: BoardController.deleteSelectedNodes()
             }
         }

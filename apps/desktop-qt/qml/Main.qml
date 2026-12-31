@@ -150,7 +150,8 @@ Window {
     minimumHeight: 540
     visible: false
     color: Theme.windowGlassActive ? "transparent" : Theme.bgCanvas
-    title: "MiaoPic 喵图 v3"
+    //: 主窗口标题（显示在任务栏 / 窗口切换器里）；「喵图」是产品的中文名
+    title: qsTr("MiaoPic 喵图 v3")
 
     Timer {
         id: boardUnloadTimer
@@ -961,12 +962,13 @@ Window {
                     const cnt = OrganizeController.cardDragCount
                     if (OrganizeController.hoveredDropBoardId.length > 0) {
                         const bn = OrganizeController.hoveredDropBoardName
-                        return "放入「" + (bn.length > 0 ? bn : "白板") + "」· " + cnt
+                        //: 拖拽素材悬停在白板上时的跟随提示；%1 是白板名，末尾的 %n 是正在拖拽的素材个数
+                        return qsTr("放入「%1」· %n", "", cnt).arg(String(bn.length > 0 ? bn : qsTr("白板")))
                     }
                     if (OrganizeController.hoveredDropFolderId.length > 0) {
-                        return "归类 " + cnt + " 项"
+                        return qsTr("归类 %n 项", "", cnt)
                     }
-                    return "拖拽 " + cnt + " 项 → 文件夹 / 白板"
+                    return qsTr("拖拽 %n 项 → 文件夹 / 白板", "", cnt)
                 }
                 color: Theme.textEmphasis; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis
             }

@@ -2,6 +2,7 @@
 
 #include <QClipboard>
 #include <QColorSpace>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -71,7 +72,7 @@ QImage decodeViaRustPreview(const QString& absPath, const QString& cacheRoot, QS
     const QImage img = decodeRustPreviewToImage(absPath, cacheRoot, 2560, &st);
     if (img.isNull()) {
         if (outErr != nullptr) {
-            *outErr = st.errorMessage.isEmpty() ? QStringLiteral("Rust 预览解码失败") : st.errorMessage;
+            *outErr = st.errorMessage.isEmpty() ? QCoreApplication::translate("MiaoPic", "Rust 预览解码失败") : st.errorMessage;
         }
         return {};
     }
@@ -124,9 +125,11 @@ QPixmap makeDragBadgePixmap(int count, const QString& firstName, double dpr, QPo
     f.setWeight(QFont::Medium);
     p.setFont(f);
     const QString label = count > 1
-                              ? QStringLiteral("复制 %1 张原图").arg(count)
-                              : (firstName.isEmpty() ? QStringLiteral("复制原图")
-                                                     : (QStringLiteral("复制 ") + firstName));
+                              ? QCoreApplication::translate("MiaoPic", "复制 %n 张原图", nullptr, count)
+                              : (firstName.isEmpty()
+                                     ? QCoreApplication::translate("MiaoPic", "复制原图")
+                                     //: 拖出素材时跟随鼠标的提示，后面直接拼接文件名（如「复制 photo.jpg」），请保留结尾的空格
+                                     : (QCoreApplication::translate("MiaoPic", "复制 ") + firstName));
     const QString elided = p.fontMetrics().elidedText(label, Qt::ElideRight, w - 22);
     p.drawText(QRect(11, 0, w - 22, h), Qt::AlignVCenter | Qt::AlignLeft, elided);
     if (outHotSpot != nullptr) *outHotSpot = QPoint(14, h / 2);
@@ -371,7 +374,7 @@ bool TransferController::resolveOnlinePath(const QString& assetId, QString* outP
                                            QString* outExt, QString* outName, QString* outErr,
                                            bool checkDiskExists) const {
     if (assetId.isEmpty()) {
-        if (outErr != nullptr) *outErr = QStringLiteral("未选中素材");
+        if (outErr != nullptr) *outErr = tr("未选中素材");
         return false;
     }
     QString absPath;
@@ -398,11 +401,11 @@ bool TransferController::resolveOnlinePath(const QString& assetId, QString* outP
         }
     }
     if (offline) {
-        if (outErr != nullptr) *outErr = QStringLiteral("素材所在磁盘卷已离线，无法读取原图");
+        if (outErr != nullptr) *outErr = tr("素材所在磁盘卷已离线，无法读取原图");
         return false;
     }
     if (absPath.isEmpty() || (checkDiskExists && !QFileInfo::exists(absPath))) {
-        if (outErr != nullptr) *outErr = QStringLiteral("原图文件不存在或路径已失效");
+        if (outErr != nullptr) *outErr = tr("原图文件不存在或路径已失效");
         return false;
     }
     if (outPath != nullptr) *outPath = absPath;
@@ -415,7 +418,7 @@ void TransferController::copyBitmapToClipboard(const QString& assetId) {
     QString absPath;
     QString err;
     if (!resolveOnlinePath(assetId, &absPath, nullptr, nullptr, &err)) {
-        showToast(QStringLiteral("复制位图失败：") + err, QStringLiteral("error"));
+        showToast(tr("复制位图失败：") + err, QStringLiteral("error"));
         emit copyBitmapCompleted(assetId, false, err);
         return;
     }
@@ -438,14 +441,14 @@ void TransferController::copyBitmapToClipboard(const QString& assetId) {
             emit busyChanged();
             auto& [img, decodeErr] = res;
             if (img.isNull()) {
-                const QString msg = decodeErr.isEmpty() ? QStringLiteral("位图解码失败") : decodeErr;
-                showToast(QStringLiteral("复制位图失败：") + msg, QStringLiteral("error"));
+                const QString msg = decodeErr.isEmpty() ? tr("位图解码失败") : decodeErr;
+                showToast(tr("复制位图失败：") + msg, QStringLiteral("error"));
                 emit copyBitmapCompleted(assetId, false, msg);
                 return;
             }
             if (QClipboard* cb = QGuiApplication::clipboard(); cb != nullptr) cb->setImage(img);
             const QString okMsg =
-                QStringLiteral("已复制位图到剪贴板（%1×%2）").arg(img.width()).arg(img.height());
+                tr("已复制位图到剪贴板（%1×%2）").arg(img.width()).arg(img.height());
             showToast(okMsg, QStringLiteral("ok"));
             emit copyBitmapCompleted(assetId, true, okMsg);
         },
@@ -622,7 +625,7 @@ bool TransferController::executeAssetDrag(const QStringList& assetIds, QObject* 
     const bool writable = (m_libraryCtrl != nullptr && !m_libraryCtrl->readOnly());
     const bool hasOnline = hasAnyOnlineAsset(assetIds, !allowInternalTargets);
     if (!hasOnline && (!allowInternalTargets || !writable)) {
-        showToast(QStringLiteral("所选素材均处于离线或不可访问状态，无法拖出原图"),
+        showToast(tr("所选素材均处于离线或不可访问状态，无法拖出原图"),
                   QStringLiteral("error"));
         return false;
     }
@@ -686,7 +689,7 @@ bool TransferController::executeAssetDrag(const QStringList& assetIds, QObject* 
 
     if (!handledInternally && urlsBuilt->load(std::memory_order_relaxed) &&
         urlsEmpty->load(std::memory_order_relaxed)) {
-        showToast(QStringLiteral("原图文件不存在或所在磁盘卷已离线，无法拖出复制"),
+        showToast(tr("原图文件不存在或所在磁盘卷已离线，无法拖出复制"),
                   QStringLiteral("error"));
     }
     return true;
@@ -696,11 +699,11 @@ bool TransferController::openWithDefaultApp(const QString& assetId) {
     QString absPath;
     QString err;
     if (!resolveOnlinePath(assetId, &absPath, nullptr, nullptr, &err)) {
-        showToast(QStringLiteral("打开原图失败：") + err, QStringLiteral("error"));
+        showToast(tr("打开原图失败：") + err, QStringLiteral("error"));
         return false;
     }
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(absPath))) {
-        showToast(QStringLiteral("系统无法调用默认程序打开该文件"), QStringLiteral("error"));
+        showToast(tr("系统无法调用默认程序打开该文件"), QStringLiteral("error"));
         return false;
     }
     return true;
@@ -710,7 +713,7 @@ bool TransferController::revealInExplorer(const QString& assetId) {
     QString absPath;
     QString err;
     if (!resolveOnlinePath(assetId, &absPath, nullptr, nullptr, &err)) {
-        showToast(QStringLiteral("定位原图失败：") + err, QStringLiteral("error"));
+        showToast(tr("定位原图失败：") + err, QStringLiteral("error"));
         return false;
     }
 #ifdef Q_OS_WIN
@@ -733,7 +736,7 @@ bool TransferController::revealInExplorer(const QString& assetId) {
 #else
     const bool ok = QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(absPath).absolutePath()));
 #endif
-    if (!ok) showToast(QStringLiteral("无法启动资源管理器定位该文件"), QStringLiteral("error"));
+    if (!ok) showToast(tr("无法启动资源管理器定位该文件"), QStringLiteral("error"));
     return ok;
 }
 

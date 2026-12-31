@@ -22,16 +22,17 @@ ColumnLayout {
 
     // 1. 缩略图生成策略
     MSettingsRow {
-        title: "缩略图生成"
+        title: qsTr("缩略图生成")
         description: SyncController.isNasShared
-            ? "NAS 共享模式默认仅水化共享缩略图并按需生成，避免拉原图占满内网带宽（可在「多设备同步」手动为团队预生成）"
+            //: 「水化」指把共享目录里别人已生成好的缩略图取到本机使用，不重新生成；「多设备同步」是本程序里一个弹窗的名称，译文要和那个弹窗的标题一致
+            ? qsTr("NAS 共享模式默认仅水化共享缩略图并按需生成，避免拉原图占满内网带宽（可在「多设备同步」手动为团队预生成）")
             : ""
         showFooterDivider: AppShellController.thumbGenMode === "background" || MediaLabController.thumbPregenActive
 
         MOptionChipsRow {
             model: [
-                { id: "background", label: "后台预生成" },
-                { id: "on_demand", label: "浏览时生成" }
+                { id: "background", label: qsTr("后台预生成") },
+                { id: "on_demand", label: qsTr("浏览时生成") }
             ]
             currentValue: AppShellController.thumbGenMode
             onSelected: (v) => {
@@ -40,8 +41,8 @@ ColumnLayout {
                 MediaLabController.refreshThumbCacheStats()
                 AppShellController.showToast(
                     mode === "background"
-                        ? "已切换为后台预生成"
-                        : "已切换为浏览时生成",
+                        ? qsTr("已切换为后台预生成")
+                        : qsTr("已切换为浏览时生成"),
                     mode === "background" ? "ok" : "info"
                 )
             }
@@ -82,7 +83,8 @@ ColumnLayout {
 
                     MButton {
                         visible: MediaLabController.thumbPregenActive
-                        text: "暂停"
+                        //: 按钮：暂停后台缩略图预生成
+                        text: qsTr("暂停")
                         variant: "ghost"
                         compact: true
                         onClicked: MediaLabController.stopBackgroundThumbPregenNow()
@@ -90,12 +92,12 @@ ColumnLayout {
 
                     MButton {
                         visible: !MediaLabController.thumbPregenActive && LibraryController.libraryOpen
-                        text: "立即生成"
+                        text: qsTr("立即生成")
                         variant: "ghost"
                         compact: true
                         onClicked: {
                             MediaLabController.triggerBackgroundThumbPregenNow()
-                            AppShellController.showToast("已开始后台生成缩略图", "info")
+                            AppShellController.showToast(qsTr("已开始后台生成缩略图"), "info")
                         }
                     }
                 }
@@ -122,13 +124,15 @@ ColumnLayout {
 
     // 2. 缩略图规格三档预设胶囊（全档保持线性光高画质编码与按需静止 LOD，零清空惰性升级）
     MSettingsRow {
-        title: "缩略图清晰度"
-        description: AppShellController.displayProbeSummary + " · 推荐 " + AppShellController.autoRecommendedThumbBucket + "px"
+        title: qsTr("缩略图清晰度")
+        //: 「缩略图清晰度」的说明后半段（前面会拼上显示器检测结果）：%1 是推荐的缩略图边长像素值
+        description: AppShellController.displayProbeSummary + " · " + qsTr("推荐 %1px").arg(String(AppShellController.autoRecommendedThumbBucket))
         MOptionChipsRow {
             model: [
-                { id: 384, label: "紧凑 384" },
-                { id: 512, label: "均衡 512" },
-                { id: 768, label: "高清 768" }
+                //: 缩略图清晰度档位，数字是缩略图边长（像素）；另外两档「均衡 512」「高清 768」同理
+                { id: 384, label: qsTr("紧凑 384") },
+                { id: 512, label: qsTr("均衡 512") },
+                { id: 768, label: qsTr("高清 768") }
             ]
             currentValue: AppShellController.recommendedThumbBucket
             onSelected: (v) => {
@@ -136,8 +140,8 @@ ColumnLayout {
                 AppShellController.thumbBucket = b
                 MediaLabController.refreshThumbCacheStats()
                 AppShellController.showToast(
-                    b <= 384 ? "已切换为紧凑 384px"
-                        : (b <= 512 ? "已切换为均衡 512px" : "已切换为高清 768px"),
+                    b <= 384 ? qsTr("已切换为紧凑 384px")
+                        : (b <= 512 ? qsTr("已切换为均衡 512px") : qsTr("已切换为高清 768px")),
                     "info"
                 )
             }
@@ -146,7 +150,7 @@ ColumnLayout {
 
     // 3. 本地 SSD 缩略图缓存配额与清理
     MSettingsRow {
-        title: "本地缩略图缓存"
+        title: qsTr("本地缩略图缓存")
         description: MediaLabController.thumbCacheSummary
         controlSpacing: 6
 
@@ -166,19 +170,20 @@ ColumnLayout {
         }
 
         MButton {
-            text: "清理"
+            //: 按钮：清空本机的缩略图缓存
+            text: qsTr("清理")
             variant: "ghost"
             compact: true
             onClicked: {
                 MediaLabController.clearThumbCache()
-                AppShellController.showToast("已清空本地缩略图缓存", "ok")
+                AppShellController.showToast(qsTr("已清空本地缩略图缓存"), "ok")
             }
         }
     }
 
     // 4. 亚克力磨砂模糊特效开关
     MSettingsRow {
-        title: "亚克力磨砂效果"
+        title: qsTr("亚克力磨砂效果")
         MToggleSwitch {
             checked: AppShellController.glassBlurEnabled
             onToggled: (next) => { AppShellController.glassBlurEnabled = next }
@@ -188,18 +193,19 @@ ColumnLayout {
     // 5. 跨设备同步缩略图（默认关闭，仅写入本机 SSD）
     MSettingsRow {
         showDivider: false
-        title: "跨设备同步缩略图"
+        title: qsTr("跨设备同步缩略图")
         description: SyncController.isNasShared
-            ? "NAS 共享模式已自动开启，其他设备无需重复生成"
+            ? qsTr("NAS 共享模式已自动开启，其他设备无需重复生成")
             : (AppShellController.syncThumbsToLibrary
-                ? "同时保存到素材库目录，供多设备共用"
-                : "仅保存在本机，不占用共享目录空间")
+                ? qsTr("同时保存到素材库目录，供多设备共用")
+                : qsTr("仅保存在本机，不占用共享目录空间"))
 
         MOptionChipsRow {
             itemsEnabled: !SyncController.isNasShared
             model: [
-                { id: false, label: "仅本机" },
-                { id: true, label: SyncController.isNasShared ? "NAS 共享已开" : "同步到库目录" }
+                //: 「跨设备同步缩略图」选项：缩略图只保存在本机
+                { id: false, label: qsTr("仅本机") },
+                { id: true, label: SyncController.isNasShared ? qsTr("NAS 共享已开") : qsTr("同步到库目录") }
             ]
             currentValue: SyncController.isNasShared || AppShellController.syncThumbsToLibrary
             onSelected: (v) => { AppShellController.syncThumbsToLibrary = Boolean(v) }

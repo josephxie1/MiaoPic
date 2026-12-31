@@ -1,4 +1,4 @@
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Network Quick QuickControls2 QuickDialogs2 ShaderTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Network Quick QuickControls2 QuickDialogs2 ShaderTools LinguistTools)
 if(MIAOPIC_BUILD_TESTS)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
 endif()
@@ -29,7 +29,21 @@ if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
     endif()
 endif()
 
-qt_standard_project_setup(REQUIRES 6.8)
+# ---- 界面多语言 ----
+# 源码里的文案是简体中文（qsTr / tr 的参数），所以简体中文不需要译文；下面列出的每门语言各有一份译文。
+#
+# 新增一门语言只需要三步，不用改任何 C++ 或 QML：
+#   1. 把语言代码追加到 MIAOPIC_UI_LANGUAGES（写法同 Qt 的区域名：ja、de、fr、pt_BR、zh_TW …）；
+#   2. 运行 `cmake --build <构建目录> --target update_translations`，lupdate 会生成 i18n/MiaoPic_<代码>.ts；
+#   3. 翻译这份 .ts（Qt Linguist 可以同时打开 MiaoPic_en.ts 作对照）。其中上下文 UiLanguage 下的
+#      「简体中文」一条要填这门语言自己的名字（如 日本語），它就是语言列表里显示的名称。
+# 程序在运行时从嵌入的资源里枚举可用语言，「跟随系统」也会自动把新语言纳入匹配。
+# `MiaoPic --health-check` 会检查每门语言都能加载且填了语言名。
+set(MIAOPIC_UI_LANGUAGES en)
+qt_standard_project_setup(REQUIRES 6.8
+    I18N_SOURCE_LANGUAGE zh_CN
+    I18N_TRANSLATED_LANGUAGES ${MIAOPIC_UI_LANGUAGES}
+)
 
 # 统一在构建期将 Rust FFI 动态库与伴生工具同步到输出目录一次，
 # 消除主程序与多个测试目标并发 POST_BUILD 拷贝同一文件的竞态。
@@ -105,6 +119,8 @@ add_library(miaopic_providers STATIC
     src/platform/FramelessWindowHelper.cpp
     src/platform/SystemTrayHelper.h
     src/platform/SystemTrayHelper.cpp
+    src/platform/UiLanguage.h
+    src/platform/UiLanguage.cpp
     src/rendering/HdrRhiHelpers.h
     src/rendering/HdrUniformMath.h
     src/rendering/SGMaterialBase.h
@@ -506,6 +522,20 @@ set_target_properties(MiaoPic PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
+# ---- 界面译文 ----
+# i18n/MiaoPic_<代码>.ts 是各语言的译文（入库，人工维护）；构建时由 lrelease 编译成 .qm 并作为资源嵌入
+# miaopic_controllers 静态库（:/i18n/MiaoPic_<代码>.qm）。主程序、烟测和截图工具都链接这个库，
+# 所以都带着全部译文，也不产生需要随包部署的额外文件。语言清单见上方 MIAOPIC_UI_LANGUAGES。
+# 源码里增删文案后运行 `cmake --build <构建目录> --target update_translations`，
+# lupdate 会扫描下列目标的 C++ 与 QML 源码并更新 .ts。
+qt_add_translations(TARGETS miaopic_controllers
+    SOURCE_TARGETS miaopic_bridge miaopic_providers miaopic_controllers MiaoPic
+    TS_FILE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/i18n"
+    RESOURCE_PREFIX "/i18n"
+    NO_GENERATE_PLURALS_TS_FILE
+    LUPDATE_OPTIONS -no-obsolete -locations relative
+)
+
 # ---- macOS：主程序做成 MiaoPic.app ----
 # 非 Windows 平台可执行文件没有后缀，裸文件 `MiaoPic` 会与上面 QML 模块的输出目录
 # `${CMAKE_CURRENT_BINARY_DIR}/MiaoPic` 同名，链接器写不进去（ld: Is a directory）。
@@ -606,6 +636,7 @@ if(MIAOPIC_BUILD_TESTS)
     miaopic_add_unit_test(PluginTest tests/PluginTest.cpp miaopic_controllers)
     miaopic_add_unit_test(SyncLibraryTest tests/SyncLibraryTest.cpp miaopic_controllers)
     miaopic_add_unit_test(AssetContextTest tests/AssetContextTest.cpp miaopic_controllers)
+    miaopic_add_unit_test(UiLanguageTest tests/UiLanguageTest.cpp miaopic_providers)
 
     # 独立端到端 UI 烟测二进制（已彻底剥离出生产版 MiaoPic.exe）
     qt_add_executable(MiaoPicSmokeTest tests/SmokeTest.cpp)
@@ -620,6 +651,19 @@ if(MIAOPIC_BUILD_TESTS)
         target_compile_options(MiaoPicSmokeTest PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME MiaoPicSmokeTest COMMAND MiaoPicSmokeTest)
+
+    # 界面截图工具（不是自动化测试，不注册到 ctest）：导出指定语言下主要页面的画面，
+    # 新增或修改译文后用它人工检查有没有溢出、截断或漏译。用法见 tests/I18nScreenshots.cpp 文件头。
+    qt_add_executable(MiaoPicI18nShots tests/I18nScreenshots.cpp)
+    target_link_libraries(MiaoPicI18nShots PRIVATE
+        miaopic_controllers
+        miaopic_controllersplugin
+    )
+    if(MSVC)
+        target_compile_options(MiaoPicI18nShots PRIVATE /W4 /utf-8)
+    else()
+        target_compile_options(MiaoPicI18nShots PRIVATE -Wall -Wextra)
+    endif()
 
     if(WIN32)
         set_tests_properties(BridgeTest LayoutBenchmarkTest PROPERTIES

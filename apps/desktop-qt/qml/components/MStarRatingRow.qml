@@ -15,7 +15,8 @@ RowLayout {
     property bool useGlyphText: false
     property int glyphFontSize: Theme.fontSizeMd
     property string tooltipPrefix: ""
-    property string tooltipSuffix: " 星"
+    //: 星级按钮悬停提示的后缀，前面直接拼星数（如「3 星」）；开头的空格是数字和后缀之间的间隔
+    property string tooltipSuffix: qsTr(" 星")
     property bool showTooltip: true
     property int hoveredStar: 0
 

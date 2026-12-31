@@ -190,37 +190,36 @@ void MediaLabController::applyThumbCacheStatsPayload(const QJsonObject& obj) {
     if (nextPregenActive) {
         nextPregenSummary =
             nextPregenTotal <= 0
-                ? QStringLiteral("正在扫描待生成素材...")
+                ? tr("正在扫描待生成素材...")
                 : (nextPregenPaused
-                       ? QStringLiteral("滚动浏览中，已暂停生成（%1 / %2）")
+                       ? tr("滚动浏览中，已暂停生成（%1 / %2）")
                              .arg(nextPregenDone)
                              .arg(nextPregenTotal)
-                       : QStringLiteral("后台生成中 %1 / %2（新增 %3）")
+                       : tr("后台生成中 %1 / %2（新增 %3）")
                              .arg(nextPregenDone)
                              .arg(nextPregenTotal)
                              .arg(nextPregenGenerated));
     } else {
         nextPregenSummary =
             nextPregenQuotaReached
-                ? QStringLiteral("已达缓存上限，已就绪 %1 / %2")
+                ? tr("已达缓存上限，已就绪 %1 / %2")
                       .arg(nextPregenDone)
                       .arg(nextPregenTotal)
             : (nextPregenTotal > 0 && nextPregenDone >= nextPregenTotal)
-                ? QStringLiteral("全库 %1 项缩略图已就绪").arg(nextPregenTotal)
-                : QStringLiteral("空闲 · 导入后自动在后台生成");
+                ? tr("全库 %n 项缩略图已就绪", nullptr, nextPregenTotal)
+                : tr("空闲 · 导入后自动在后台生成");
     }
 
     QString nextCacheSummary =
-        QStringLiteral("磁盘 %1 MB（%2 张）· 内存 %3 / %4 MB")
+        tr("磁盘 %1 MB（%n 张）· 内存 %2 / %3 MB", nullptr, nextDiskFileCount)
             .arg(nextDiskUsedMb, 0, 'f', 1)
-            .arg(nextDiskFileCount)
             .arg(nextMemUsedMb, 0, 'f', 1)
             .arg(nextMemBudgetMb, 0, 'f', 0);
     if (prewarmActive && prewarmTotal > 0) {
-        nextCacheSummary += QStringLiteral(" · NAS 预热 %1/%2").arg(prewarmDone).arg(prewarmTotal);
+        nextCacheSummary += tr(" · NAS 预热 %1/%2").arg(prewarmDone).arg(prewarmTotal);
     } else if (nasHydrated > 0 || nasUploaded > 0) {
         nextCacheSummary +=
-            QStringLiteral(" · NAS 缓存 ↓%1 / ↑%2").arg(nasHydrated).arg(nasUploaded);
+            tr(" · NAS 缓存 ↓%1 / ↑%2").arg(nasHydrated).arg(nasUploaded);
     }
 
     const bool changed =

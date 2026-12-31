@@ -2,6 +2,7 @@
 
 #include <QIcon>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QTimer>
 
@@ -23,9 +24,11 @@
 #include "controllers/UpdateController.h"
 #include "platform/FontLoader.h"
 #include "platform/HdrDisplayMonitor.h"
+#include "platform/UiLanguage.h"
 
 class QGuiApplication;
 class QQmlApplicationEngine;
+class QQmlEngine;
 class QQuickWindow;
 
 namespace miaopic {
@@ -35,6 +38,9 @@ struct AppCoordinatorOptions {
     bool disableSystemTray = false;
     bool disableAutoUpdateCheck = false;
     QString customConfigDir;
+    /// 非空时无视已保存的界面语言设置，固定使用该语言（zh_CN / en）。
+    /// 烟测按源语言文案断言，用它锁定简体中文，不受测试机系统语言影响。
+    QString uiLanguageOverride;
 };
 
 /// 应用级控制器生命周期与跨控制器协调中心。
@@ -90,6 +96,8 @@ public:
 
 private:
     void bindSingletons(bool active);
+    void applyUiLanguage();
+    void retranslateControllers();
     void syncThumbConfig();
     void triggerBgPregenIfEnabled();
 
@@ -111,6 +119,10 @@ private:
     AssetContextController m_assetContextController;
     StudioController m_studioController;
     UpdateController m_updateController;
+
+    UiLanguage m_uiLanguage;
+    QString m_uiLanguageOverride;
+    QPointer<QQmlEngine> m_qmlEngine;
 
     QTimer m_bgStartupDeferTimer;
     QTimer m_idleTrimTimer;

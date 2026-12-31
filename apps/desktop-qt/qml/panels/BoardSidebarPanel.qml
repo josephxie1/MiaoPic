@@ -75,7 +75,7 @@ ColumnLayout {
                 }
                 MText {
                     Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.alignment: Qt.AlignVCenter
-                    text: "自由白板"
+                    text: qsTr("自由白板")
                     color: headerMouse.containsMouse ? Theme.textSecondary : Theme.textMuted
                     fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true
                 }
@@ -98,7 +98,7 @@ ColumnLayout {
             objectName: "createBoardPlusBtn"
             visible: !LibraryController.readOnly; enabled: LibraryController.libraryOpen
             Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.alignment: Qt.AlignVCenter
-            iconName: "plus"; iconSize: 13; tooltipText: "新建白板"; buttonSize: 22; circular: true
+            iconName: "plus"; iconSize: 13; tooltipText: qsTr("新建白板"); buttonSize: 22; circular: true
             onClicked: boardPanel.requestCreateBoard()
         }
     }
@@ -111,7 +111,7 @@ ColumnLayout {
             required property var modelData
             readonly property string bid: String(bRow.modelData.id)
             readonly property string bname: String(bRow.modelData.name)
-            readonly property string displayName: bRow.bname === "新建情绪板" ? "新建白板" : bRow.bname
+            readonly property string displayName: bRow.bname === "新建情绪板" ? qsTr("新建白板") : bRow.bname
             readonly property int ncount: Number(bRow.modelData.nodeCount || 0)
             readonly property bool detachedActive: AppShellController.boardDetached && BoardController.boardId === bRow.bid
             readonly property bool active: (AppShellController.activePage === "board" && BoardController.boardId === bRow.bid) || bRow.detachedActive
@@ -207,10 +207,10 @@ ColumnLayout {
                     visible: bHover.hovered && !bRow.isInlineRenaming && !OrganizeController.cardDragActive
                     Layout.alignment: Qt.AlignVCenter; spacing: 2
                     MIconButton {
-                        iconName: "external"; iconSize: 13; tooltipText: "独立窗口"; buttonSize: 22; circular: true
+                        iconName: "external"; iconSize: 13; /*: 侧栏白板行上按钮的提示，指「在独立窗口中打开这个白板」 */ tooltipText: qsTr("独立窗口"); buttonSize: 22; circular: true
                         onClicked: boardPanel.requestOpenBoardDetached(bRow.bid)
                     }
-                    MIconButton { visible: !LibraryController.readOnly; iconName: "edit"; iconSize: 11; tooltipText: "重命名"; buttonSize: 22; circular: true; onClicked: boardPanel.editingBoardId = bRow.bid }
+                    MIconButton { visible: !LibraryController.readOnly; iconName: "edit"; iconSize: 11; tooltipText: qsTr("重命名"); buttonSize: 22; circular: true; onClicked: boardPanel.editingBoardId = bRow.bid }
                     MIconButton {
                         id: delBoardBtn
                         property bool armed: false
@@ -219,7 +219,7 @@ ColumnLayout {
                         iconSize: 11
                         danger: true
                         active: armed
-                        tooltipText: armed ? "再次点击确认删除白板" : "删除白板"
+                        tooltipText: armed ? qsTr("再次点击确认删除白板") : qsTr("删除白板")
                         buttonSize: 22; circular: true
                         Timer { id: delBoardArmTimer; interval: 3500; repeat: false; onTriggered: delBoardBtn.armed = false }
                         onClicked: {
@@ -254,25 +254,25 @@ ColumnLayout {
 
         MContextMenuItem {
             leadingIconName: "board-item"
-            text: "在当前窗口打开"
+            text: qsTr("在当前窗口打开")
             onTriggered: if (boardRowMenu.targetBoardId.length > 0) boardPanel.requestOpenBoardEmbedded(boardRowMenu.targetBoardId)
         }
         MContextMenuItem {
-            text: "独立窗口打开"
+            text: qsTr("独立窗口打开")
             onTriggered: if (boardRowMenu.targetBoardId.length > 0) boardPanel.requestOpenBoardDetached(boardRowMenu.targetBoardId)
         }
         MContextSeparator { visible: !LibraryController.readOnly }
         MContextMenuItem {
             visible: !LibraryController.readOnly
             leadingIconName: "edit"
-            text: "重命名"
+            text: qsTr("重命名")
             onTriggered: if (boardRowMenu.targetBoardId.length > 0) boardPanel.editingBoardId = boardRowMenu.targetBoardId
         }
         MContextMenuItem {
             visible: !LibraryController.readOnly
             danger: true
             leadingIconName: "trash"
-            text: "删除白板"
+            text: qsTr("删除白板")
             onTriggered: if (boardRowMenu.targetBoardId.length > 0) BoardController.deleteBoard(boardRowMenu.targetBoardId)
         }
     }

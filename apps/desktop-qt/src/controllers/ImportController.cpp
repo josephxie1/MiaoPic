@@ -139,7 +139,7 @@ void ImportController::importEagleLibrary(const QString& eagleDirOrUrl, const QS
     if (!ensureWritableLibrary()) return;
     const QString dirPath = AppPaths::toNativeLocalPath(eagleDirOrUrl);
     if (dirPath.isEmpty()) {
-        showToast(QStringLiteral("请选择有效的 Eagle .library 目录"), QStringLiteral("error"));
+        showToast(tr("请选择有效的 Eagle .library 目录"), QStringLiteral("error"));
         return;
     }
 
@@ -148,7 +148,7 @@ void ImportController::importEagleLibrary(const QString& eagleDirOrUrl, const QS
     const QByteArray dirUtf8 = dirPath.toUtf8();
     const QByteArray nameUtf8 = displayName.trimmed().toUtf8();
     submitImportTask(
-        QStringLiteral("正在扫描 Eagle 素材库..."), QStringLiteral("Eagle 导入失败："),
+        tr("正在扫描 Eagle 素材库..."), tr("Eagle 导入失败："),
         [&](uint64_t reqId, MiaoFfiAsyncCallback cb, void* tok) {
             return miaopic_import_eagle_async(
                 m_engineCtrl->engineHandle().raw(), reqId, dbUtf8.constData(), dirUtf8.constData(),
@@ -164,11 +164,9 @@ void ImportController::importEagleLibrary(const QString& eagleDirOrUrl, const QS
             m_importStatus = cancelled ? QStringLiteral("cancelled") : QStringLiteral("completed");
             m_lastSummary =
                 cancelled
-                    ? QStringLiteral("已取消 Eagle 导入（已保留 %1 张素材 / %2 文件夹）")
-                          .arg(created)
+                    ? tr("已取消 Eagle 导入（已保留 %n 张素材 / %1 文件夹）", nullptr, created)
                           .arg(folders)
-                    : QStringLiteral("Eagle 导入完成：%1 张素材 / %2 文件夹（跳过无效 %3）")
-                          .arg(created)
+                    : tr("Eagle 导入完成：%n 张素材 / %1 文件夹（跳过无效 %2）", nullptr, created)
                           .arg(folders)
                           .arg(skippedInvalid);
             emit progressChanged();
@@ -280,13 +278,13 @@ void ImportController::rescanIndexedLibrary(bool silent) {
     if (!ensureWritableLibrary()) return;
     const QString kind = m_libraryCtrl->libraryKind();
     if (kind != QStringLiteral("indexed") && kind != QStringLiteral("nas_shared")) {
-        if (!silent) showToast(QStringLiteral("当前素材库不是索引库，无需扫描磁盘"), QStringLiteral("info"));
+        if (!silent) showToast(tr("当前素材库不是索引库，无需扫描磁盘"), QStringLiteral("info"));
         return;
     }
     const uint64_t epoch = m_libraryCtrl->libraryEpoch();
     const QByteArray dbUtf8 = m_libraryCtrl->currentDbPath().toUtf8();
     submitImportTask(
-        QStringLiteral("正在扫描索引库磁盘变更..."), QStringLiteral("磁盘扫描失败："),
+        tr("正在扫描索引库磁盘变更..."), tr("磁盘扫描失败："),
         [&](uint64_t reqId, MiaoFfiAsyncCallback cb, void* tok) {
             return miaopic_indexed_rescan_async(
                 m_engineCtrl->engineHandle().raw(), reqId, dbUtf8.constData(),
@@ -309,21 +307,31 @@ void ImportController::rescanIndexedLibrary(bool silent) {
 
             m_importStatus = cancelled ? QStringLiteral("cancelled") : QStringLiteral("completed");
             if (cancelled) {
-                m_lastSummary = QStringLiteral("已取消磁盘扫描（已处理新增 %1 / 迁移 %2）")
+                m_lastSummary = tr("已取消磁盘扫描（已处理新增 %1 / 迁移 %2）")
                                     .arg(added)
                                     .arg(relocated);
             } else if (!hasChanges) {
-                m_lastSummary = QStringLiteral("磁盘扫描完成：目录与图库完全一致");
+                m_lastSummary = tr("磁盘扫描完成：目录与图库完全一致");
             } else {
                 QStringList parts;
-                if (added > 0) parts.append(QStringLiteral("新增 %1").arg(added));
-                if (relocated > 0) parts.append(QStringLiteral("无损迁移 %1").arg(relocated));
-                if (updated > 0) parts.append(QStringLiteral("更新 %1").arg(updated));
-                if (restored > 0) parts.append(QStringLiteral("恢复 %1").arg(restored));
-                if (offline > 0) parts.append(QStringLiteral("离线 %1").arg(offline));
-                if (foldersAdded > 0) parts.append(QStringLiteral("新目录 %1").arg(foldersAdded));
-                if (foldersRemoved > 0) parts.append(QStringLiteral("清理空目录 %1").arg(foldersRemoved));
-                m_lastSummary = QStringLiteral("磁盘扫描完成：") + parts.join(QStringLiteral("，"));
+                //: 磁盘扫描结果摘要中的一项：新发现的素材数。各项用「，」连接，接在「磁盘扫描完成：」之后
+                if (added > 0) parts.append(tr("新增 %1").arg(added));
+                //: 磁盘扫描结果摘要中的一项：文件被移动或改名后原样认回的素材数
+                if (relocated > 0) parts.append(tr("无损迁移 %1").arg(relocated));
+                //: 磁盘扫描结果摘要中的一项：内容有变化、已更新的素材数
+                if (updated > 0) parts.append(tr("更新 %1").arg(updated));
+                //: 磁盘扫描结果摘要中的一项：之前离线、现在重新找到的素材数
+                if (restored > 0) parts.append(tr("恢复 %1").arg(restored));
+                //: 磁盘扫描结果摘要中的一项：磁盘上找不到、被标记为离线的素材数
+                if (offline > 0) parts.append(tr("离线 %1").arg(offline));
+                //: 磁盘扫描结果摘要中的一项：新发现的文件夹数
+                if (foldersAdded > 0) parts.append(tr("新目录 %1").arg(foldersAdded));
+                //: 磁盘扫描结果摘要中的一项：已清理的空文件夹数
+                if (foldersRemoved > 0) parts.append(tr("清理空目录 %1").arg(foldersRemoved));
+                //: 列表分隔符：把若干个统计片段（新增 3、恢复 2 …）连成一句。英语填逗号加一个空格
+                const QString separator = tr("，");
+                //: 后面直接接上用分隔符连起来的若干统计片段，所以译文末尾要留一个空格
+                m_lastSummary = tr("磁盘扫描完成：") + parts.join(separator);
             }
             if (silent && !hasChanges) m_barVisible = false;
             emit progressChanged();
@@ -372,20 +380,20 @@ void ImportController::restoreIgnoredPaths(const QStringList& relKeys) {
         [this, epoch](const FfiCallResult& res) {
             if (m_libraryCtrl == nullptr || m_libraryCtrl->libraryEpoch() != epoch) return;
             if (!res.isOk()) {
-                showToast(QStringLiteral("恢复忽略路径失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("恢复忽略路径失败：") + res.message, QStringLiteral("error"));
                 return;
             }
             const int restored =
                 JsonUtil::parseObject(res.payloadJsonUtf8).value(QStringLiteral("restored")).toInt();
             refreshIgnoredPaths();
             if (restored > 0) {
-                showToast(QStringLiteral("已移出忽略名单 %1 项，正在重新扫描…").arg(restored),
+                showToast(tr("已移出忽略名单 %n 项，正在重新扫描…", nullptr, restored),
                           QStringLiteral("ok"));
                 rescanIndexedLibrary(false);
             }
         },
         [this](const FfiCallResult& sub) {
-            showToast(QStringLiteral("恢复忽略路径失败：") + sub.message, QStringLiteral("error"));
+            showToast(tr("恢复忽略路径失败：") + sub.message, QStringLiteral("error"));
         },
         m_libraryCtrl->currentDbPath().toUtf8().constData(), JsonUtil::toCompact(req).constData());
 }
@@ -451,7 +459,7 @@ void ImportController::importMiaoPack(const QString& packFileOrUrl, const QStrin
     if (!ensureWritableLibrary()) return;
     const QString localPack = AppPaths::toNativeLocalPath(packFileOrUrl);
     if (localPack.isEmpty()) {
-        showToast(QStringLiteral("请选择有效的 .miaopack 素材包文件"), QStringLiteral("error"));
+        showToast(tr("请选择有效的 .miaopack 素材包文件"), QStringLiteral("error"));
         return;
     }
     const uint64_t epoch = m_libraryCtrl->libraryEpoch();
@@ -460,7 +468,7 @@ void ImportController::importMiaoPack(const QString& packFileOrUrl, const QStrin
     const QByteArray packUtf8 = localPack.toUtf8();
     const QByteArray parentUtf8 = cleanParent.toUtf8();
     submitImportTask(
-        QStringLiteral("正在解析并导入素材包..."), QStringLiteral("导入素材包失败："),
+        tr("正在解析并导入素材包..."), tr("导入素材包失败："),
         [&](uint64_t reqId, MiaoFfiAsyncCallback cb, void* tok) {
             return miaopic_pack_import_async(
                 m_engineCtrl->engineHandle().raw(), reqId, dbUtf8.constData(), packUtf8.constData(),
@@ -477,19 +485,20 @@ void ImportController::importMiaoPack(const QString& packFileOrUrl, const QStrin
             const int failed = obj.value(QStringLiteral("assetsFailed")).toInt();
             m_importStatus = cancelled ? QStringLiteral("cancelled") : QStringLiteral("completed");
             if (cancelled) {
-                m_lastSummary = QStringLiteral("已取消导入素材包「%1」（已入库 %2，关联已有 %3）")
-                                    .arg(rootFolderName)
-                                    .arg(assetsCreated)
-                                    .arg(dupsLinked);
+                m_lastSummary = tr("已取消导入素材包「%1」（已入库 %2，关联已有 %3）")
+                                    .arg(rootFolderName, QString::number(assetsCreated),
+                                         QString::number(dupsLinked));
             } else {
-                QString summary = QStringLiteral("已导入素材包「%1」：新增 %2 项，%3 个文件夹")
-                                      .arg(rootFolderName)
-                                      .arg(assetsCreated)
-                                      .arg(foldersCreated);
+                QString summary =
+                    tr("已导入素材包「%1」：新增 %n 项，%2 个文件夹", nullptr, assetsCreated)
+                        .arg(rootFolderName, QString::number(foldersCreated));
                 QStringList extras;
-                if (dupsLinked > 0) extras.append(QStringLiteral("关联已有 %1").arg(dupsLinked));
-                if (failed > 0) extras.append(QStringLiteral("失败 %1").arg(failed));
-                if (!extras.isEmpty()) summary += QStringLiteral("（%1）").arg(extras.join(QStringLiteral("，")));
+                //: 素材包导入结果的补充说明之一：内容与库内已有素材相同、直接关联的数量。放在摘要末尾的括号里
+                if (dupsLinked > 0) extras.append(tr("关联已有 %1").arg(dupsLinked));
+                //: 素材包导入结果的补充说明之一：导入失败的素材数量。放在摘要末尾的括号里
+                if (failed > 0) extras.append(tr("失败 %1").arg(failed));
+                //: 紧跟在一句提示后面的括号补充说明，%1 是用分隔符连起来的若干片段。英语在左括号前加一个空格并用半角括号
+                if (!extras.isEmpty()) summary += tr("（%1）").arg(extras.join(tr("，")));
                 m_lastSummary = summary;
             }
             emit progressChanged();
@@ -521,7 +530,7 @@ void ImportController::importUrlsForBoard(const QList<QUrl>& urls, const QString
         }
     }
     if (cleanPaths.isEmpty()) {
-        showToast(QStringLiteral("未检测到有效的本地图片文件"), QStringLiteral("error"));
+        showToast(tr("未检测到有效的本地图片文件"), QStringLiteral("error"));
         return;
     }
     PendingBoardDrop drop;
@@ -552,9 +561,9 @@ void ImportController::startBatchImport(const QStringList& cleanPaths, const QSt
     const QByteArray dbUtf8 = m_libraryCtrl->currentDbPath().toUtf8();
     const QByteArray reqUtf8 = JsonUtil::toCompact(reqObj);
     submitImportTask(
-        preserveFolderStructure ? QStringLiteral("正在扫描文件夹层级...")
-                                : QStringLiteral("正在扫描待导入文件..."),
-        QStringLiteral("导入失败："),
+        preserveFolderStructure ? tr("正在扫描文件夹层级...")
+                                : tr("正在扫描待导入文件..."),
+        tr("导入失败："),
         [&](uint64_t reqId, MiaoFfiAsyncCallback cb, void* tok) {
             return miaopic_import_paths_async(
                 m_engineCtrl->engineHandle().raw(), reqId, dbUtf8.constData(), reqUtf8.constData(),
@@ -570,12 +579,10 @@ void ImportController::startBatchImport(const QStringList& cleanPaths, const QSt
             m_importStatus = cancelled ? QStringLiteral("cancelled") : QStringLiteral("completed");
             m_lastSummary =
                 cancelled
-                    ? QStringLiteral("已取消导入（保留已入库 %1 张，重复 %2，失败 %3）")
-                          .arg(created)
+                    ? tr("已取消导入（保留已入库 %n 张，重复 %1，失败 %2）", nullptr, created)
                           .arg(duplicates)
                           .arg(failed)
-                    : QStringLiteral("导入完成：新增 %1 张，重复 %2，失败 %3")
-                          .arg(created)
+                    : tr("导入完成：新增 %n 张，重复 %1，失败 %2", nullptr, created)
                           .arg(duplicates)
                           .arg(failed);
             emit progressChanged();
@@ -591,8 +598,8 @@ void ImportController::startBatchImport(const QStringList& cleanPaths, const QSt
                 } else {
                     const QString errMsg =
                         (skippedInPlan > 0 || failed > 0)
-                            ? QStringLiteral("拖入白板的外部文件均无效或导入失败")
-                            : QStringLiteral("未能解析拖入白板的素材信息");
+                            ? tr("拖入白板的外部文件均无效或导入失败")
+                            : tr("未能解析拖入白板的素材信息");
                     showToast(errMsg, QStringLiteral("error"));
                 }
             } else {
@@ -615,7 +622,7 @@ void ImportController::cancelImport() {
     }
     (void)FfiCallResult::takeRaw(
         miaopic_import_cancel(m_engineCtrl->engineHandle().raw(), m_taskId.toUtf8().constData()));
-    m_currentFile = QStringLiteral("正在取消，已提交批次将保留...");
+    m_currentFile = tr("正在取消，已提交批次将保留...");
     emit progressChanged();
 }
 
@@ -683,15 +690,15 @@ void ImportController::handleProgressOnGui(const QByteArray& payloadJsonUtf8) {
 bool ImportController::ensureWritableLibrary() {
     if (m_engineCtrl == nullptr || !m_engineCtrl->engineHandle().isValid() ||
         m_libraryCtrl == nullptr || !m_libraryCtrl->libraryOpen()) {
-        showToast(QStringLiteral("请先打开或创建一个素材库"), QStringLiteral("error"));
+        showToast(tr("请先打开或创建一个素材库"), QStringLiteral("error"));
         return false;
     }
     if (m_libraryCtrl->readOnly()) {
-        showToast(QStringLiteral("当前素材库处于只读模式，禁止导入写入"), QStringLiteral("error"));
+        showToast(tr("当前素材库处于只读模式，禁止导入写入"), QStringLiteral("error"));
         return false;
     }
     if (m_importing || m_checkingDups) {
-        showToast(QStringLiteral("当前已有导入任务正在执行"), QStringLiteral("info"));
+        showToast(tr("当前已有导入任务正在执行"), QStringLiteral("info"));
         return false;
     }
     return true;

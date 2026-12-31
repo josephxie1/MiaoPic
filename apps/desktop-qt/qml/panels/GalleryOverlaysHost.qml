@@ -84,14 +84,14 @@ Item {
             relocatePicker.pendingRootId = String(LibraryController.offlineRoots[0].id)
             relocatePicker.open()
         } else {
-            AppShellController.showToast("当前未检测到可重定位的离线根目录", "info")
+            AppShellController.showToast(qsTr("当前未检测到可重定位的离线根目录"), "info")
         }
     }
 
     FolderDialog {
         id: relocatePicker
         property string pendingRootId: ""
-        title: "选择离线根目录的新磁盘路径"
+        title: qsTr("选择离线根目录的新磁盘路径")
         onAccepted: {
             if (relocatePicker.pendingRootId.length > 0) {
                 LibraryController.relocateRoot(relocatePicker.pendingRootId, selectedFolder.toString())

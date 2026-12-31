@@ -415,7 +415,7 @@ void AppShellController::resetUiDefaults() {
     }
     m_suppressSave = false;
     saveState();
-    showToast(QStringLiteral("已恢复默认界面与浏览设置"), QStringLiteral("ok"));
+    showToast(tr("已恢复默认界面与浏览设置"), QStringLiteral("ok"));
 }
 
 void AppShellController::setShortcutRecording(bool v) {
@@ -457,7 +457,7 @@ void AppShellController::resetAllShortcuts() {
     ++m_shortcutRevision;
     emit shortcutOverridesChanged();
     saveState();
-    showToast(QStringLiteral("已恢复全部默认快捷键"), QStringLiteral("ok"));
+    showToast(tr("已恢复全部默认快捷键"), QStringLiteral("ok"));
 }
 
 QString AppShellController::resolveShortcut(const QString& actionId, const QString& fallback,
@@ -507,6 +507,30 @@ void AppShellController::setThemeMode(const QString& mode) {
     syncPlatformTheme();
     emit themeChanged();
     scheduleSaveState();
+}
+
+void AppShellController::setUiLanguage(const QString& language) {
+    const QString normalized = UiLanguage::normalizeSetting(language);
+    if (m_uiLanguage == normalized) return;
+    m_uiLanguage = normalized;
+    emit uiLanguageChanged();
+    scheduleSaveState();
+}
+
+QString AppShellController::effectiveUiLanguage() const {
+    return UiLanguage::resolve(m_uiLanguage);
+}
+
+QVariantList AppShellController::uiLanguageOptions() const {
+    QVariantList options;
+    for (const UiLanguageInfo& info : UiLanguage::available()) {
+        // 译文漏填语言名时显示语言代码，保证列表里每一项都能被选中；自检会把这种译文当成构建缺陷拦下。
+        options.append(QVariantMap{
+            {QStringLiteral("id"), info.code},
+            {QStringLiteral("label"), info.nativeName.isEmpty() ? info.code : info.nativeName},
+        });
+    }
+    return options;
 }
 
 bool AppShellController::isDarkTheme() const noexcept {
@@ -632,8 +656,9 @@ void AppShellController::hideMainWindowToTray(bool fromCloseAction) {
 
     if (fromCloseAction && !m_trayHintShown && m_tray.isVisible()) {
         m_trayHintShown = true;
-        m_tray.showMessage(QStringLiteral("MiaoPic 喵图"),
-                           QStringLiteral("已隐藏到系统托盘，点击托盘图标可重新打开，右键可退出。"));
+        //: 应用名称，用作系统托盘的通知标题和图标悬停提示
+        m_tray.showMessage(tr("MiaoPic 喵图"),
+                           tr("已隐藏到系统托盘，点击托盘图标可重新打开，右键可退出。"));
     }
 }
 
@@ -705,7 +730,8 @@ void AppShellController::syncSystemTray() {
 
     if (wantTray && SystemTrayHelper::isPlatformSupported()) {
         m_tray.setDarkMode(isDarkTheme());
-        m_tray.setToolTip(QStringLiteral("MiaoPic 喵图"));
+        //: 应用名称，用作系统托盘的通知标题和图标悬停提示
+        m_tray.setToolTip(tr("MiaoPic 喵图"));
         m_tray.setMainWindowVisibleProvider([this]() {
             return m_window != nullptr && m_window->isVisible() && !m_hiddenInTray;
         });
@@ -730,15 +756,22 @@ void AppShellController::syncQuitOnLastWindowClosed() {
     QGuiApplication::setQuitOnLastWindowClosed(!keepAlive);
 }
 
+void AppShellController::retranslateTray() {
+    if (!m_tray.isVisible()) return;
+    //: 应用名称，用作系统托盘的通知标题和图标悬停提示
+    m_tray.setToolTip(tr("MiaoPic 喵图"));
+}
+
 void AppShellController::refreshTextEngineSummary() {
 #ifdef Q_OS_WIN
     const QString backend = QStringLiteral("DirectWrite");
 #else
     const QString backend = QStringLiteral("Native");
 #endif
+    //: %1 是界面字体名称，%2 是文字渲染后端（DirectWrite / Native）
     m_textEngineSummary =
         (m_usingBundledFont ? QStringLiteral("%1 · %2")
-                            : QStringLiteral("%1（系统字体）· %2"))
+                            : tr("%1（系统字体）· %2"))
             .arg(m_uiFontFamily, backend);
     emit textEngineSummaryChanged();
 }
@@ -1168,6 +1201,7 @@ void AppShellController::loadState() {
     m_showSubfolderContents = bVal("showSubfolderContents", true);
     m_folderIconSize = iVal("folderIconSize", kDefaultFolderIconSize, kMinFolderIconSize, kMaxFolderIconSize);
     m_themeMode = choice("themeMode", {"dark", "system"}, "light");
+    m_uiLanguage = UiLanguage::normalizeSetting(obj.value(QStringLiteral("uiLanguage")).toString());
     m_activeViewMode = choice("activeViewMode", {"grid", "adaptive"}, "masonry");
     m_galleryColumns = iVal("galleryColumns", 5, kMinGalleryColumns, kMaxGalleryColumns);
     m_accentPreset = choice("accentPreset", {"cobalt", "emerald", "mono"}, "orange");
@@ -1241,6 +1275,7 @@ void AppShellController::saveState() const {
             {QStringLiteral("showSubfolderContents"), m_showSubfolderContents},
             {QStringLiteral("folderIconSize"), m_folderIconSize},
             {QStringLiteral("themeMode"), m_themeMode},
+            {QStringLiteral("uiLanguage"), m_uiLanguage},
             {QStringLiteral("accentPreset"), m_accentPreset},
             {QStringLiteral("iconStyle"), m_iconStyle},
             {QStringLiteral("glassBlurEnabled"), m_glassBlurEnabled},

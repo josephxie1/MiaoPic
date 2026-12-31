@@ -13,19 +13,19 @@ ColumnLayout {
         Layout.leftMargin: 4
         Layout.topMargin: 6
         Layout.bottomMargin: 2
-        text: "画廊"
+        text: qsTr("画廊")
         color: Theme.textMuted
         fontSize: Theme.fontSizeXs
         fontWeight: Theme.weightEmphasis
     }
 
     MSettingsRow {
-        title: "布局"
+        title: qsTr("布局")
         MOptionChipsRow {
             model: [
-                { id: "masonry", label: "瀑布流" },
-                { id: "grid", label: "网格" },
-                { id: "adaptive", label: "等高行" }
+                { id: "masonry", label: qsTr("瀑布流") },
+                { id: "grid", label: qsTr("网格") },
+                { id: "adaptive", label: qsTr("等高行") }
             ]
             currentValue: AppShellController.activeViewMode
             onSelected: (v) => { AppShellController.activeViewMode = String(v) }
@@ -33,13 +33,13 @@ ColumnLayout {
     }
 
     MSettingsRow {
-        title: "每行列数"
+        title: qsTr("每行列数")
         controlSpacing: 6
 
         MIconButton {
             iconName: "minus"
             iconSize: 13
-            tooltipText: "减少列数"
+            tooltipText: qsTr("减少列数")
             buttonSize: 26
             circular: true
             enabled: AppShellController.galleryColumns > 2
@@ -47,14 +47,15 @@ ColumnLayout {
         }
         MOptionChipsRow {
             model: [3, 5, 7, 9]
-            labelSuffix: " 列"
+            //: 列数选项的单位后缀，接在数字后面组成「3 列」「5 列」；开头的空格是数字和单位之间的间隔
+            labelSuffix: qsTr(" 列")
             currentValue: AppShellController.galleryColumns
             onSelected: (v) => { AppShellController.galleryColumns = Number(v) }
         }
         MIconButton {
             iconName: "plus"
             iconSize: 13
-            tooltipText: "增加列数"
+            tooltipText: qsTr("增加列数")
             buttonSize: 26
             circular: true
             enabled: AppShellController.galleryColumns < 12
@@ -63,7 +64,7 @@ ColumnLayout {
     }
 
     MSettingsRow {
-        title: "卡片底部信息"
+        title: qsTr("卡片底部信息")
         MToggleSwitch {
             checked: AppShellController.showCardMeta
             onToggled: (next) => { AppShellController.showCardMeta = next }
@@ -71,11 +72,11 @@ ColumnLayout {
     }
 
     MSettingsRow {
-        title: "子文件夹内容"
+        title: qsTr("子文件夹内容")
         MOptionChipsRow {
             model: [
-                { id: true, label: "含子目录" },
-                { id: false, label: "仅当前层" }
+                { id: true, label: qsTr("含子目录") },
+                { id: false, label: qsTr("仅当前层") }
             ]
             currentValue: AppShellController.showSubfolderContents
             onSelected: (v) => { AppShellController.showSubfolderContents = Boolean(v) }
@@ -84,13 +85,14 @@ ColumnLayout {
 
     MSettingsRow {
         showDivider: false
-        title: "子文件夹卡片"
+        title: qsTr("子文件夹卡片")
         controlSpacing: 6
 
         MIconButton {
             iconName: "minus"
             iconSize: 13
-            tooltipText: "缩小"
+            //: 按钮提示：把子文件夹卡片调小一档
+            tooltipText: qsTr("缩小")
             buttonSize: 26
             circular: true
             enabled: AppShellController.folderIconSize > 120
@@ -98,10 +100,14 @@ ColumnLayout {
         }
         MOptionChipsRow {
             model: [
-                { id: 136, label: "小" },
-                { id: 184, label: "中" },
-                { id: 232, label: "大" },
-                { id: 280, label: "特大" }
+                //: 子文件夹卡片的尺寸档位
+                { id: 136, label: qsTr("小") },
+                //: 子文件夹卡片的尺寸档位
+                { id: 184, label: qsTr("中") },
+                //: 子文件夹卡片的尺寸档位
+                { id: 232, label: qsTr("大") },
+                //: 子文件夹卡片的尺寸档位
+                { id: 280, label: qsTr("特大") }
             ]
             currentValue: AppShellController.folderIconSize
             onSelected: (v) => { AppShellController.folderIconSize = Number(v) }
@@ -109,7 +115,8 @@ ColumnLayout {
         MIconButton {
             iconName: "plus"
             iconSize: 13
-            tooltipText: "放大"
+            //: 按钮提示：把子文件夹卡片调大一档
+            tooltipText: qsTr("放大")
             buttonSize: 26
             circular: true
             enabled: AppShellController.folderIconSize < 328
@@ -121,21 +128,22 @@ ColumnLayout {
         Layout.leftMargin: 4
         Layout.topMargin: 18
         Layout.bottomMargin: 2
-        text: "灯箱"
+        text: qsTr("灯箱")
         color: Theme.textMuted
         fontSize: Theme.fontSizeXs
         fontWeight: Theme.weightEmphasis
     }
 
     MSettingsRow {
-        title: "默认背景"
+        title: qsTr("默认背景")
         MOptionChipsRow {
             model: [
-                { id: "auto", label: "跟随" },
-                { id: "dark", label: "深黑" },
-                { id: "mid", label: "中灰" },
-                { id: "light", label: "浅白" },
-                { id: "checker", label: "棋盘" }
+                //: 灯箱默认背景的选项：跟随当前外观主题（深色主题用深黑，浅色主题用浅白）
+                { id: "auto", label: qsTr("跟随") },
+                { id: "dark", label: qsTr("深黑") },
+                { id: "mid", label: qsTr("中灰") },
+                { id: "light", label: qsTr("浅白") },
+                { id: "checker", label: qsTr("棋盘") }
             ]
             currentValue: AppShellController.lightboxDefaultBg
             onSelected: (v) => { AppShellController.lightboxDefaultBg = String(v) }
@@ -144,7 +152,7 @@ ColumnLayout {
 
     MSettingsRow {
         showDivider: false
-        title: "幻灯片间隔 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqLightboxSlideshow) + ")"
+        title: qsTr("幻灯片间隔 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqLightboxSlideshow)))
         MOptionChipsRow {
             model: [2, 3, 5, 8]
             labelSuffix: "s"

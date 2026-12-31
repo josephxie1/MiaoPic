@@ -100,7 +100,7 @@ Item {
             MText {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.fillWidth: true
-                text: "AI 助手"
+                text: qsTr("AI 助手")
                 color: Theme.textPrimary
                 fontSize: Theme.fontSizeMd
                 fontWeight: Theme.weightEmphasis
@@ -109,11 +109,11 @@ Item {
 
             MButton {
                 Layout.alignment: Qt.AlignVCenter
-                text: "新对话"
+                text: qsTr("新对话")
                 variant: "ghost"
                 compact: true
                 pill: true
-                onClicked: AiMcpController.createChatSession("新对话")
+                onClicked: AiMcpController.createChatSession(qsTr("新对话"))
             }
 
             MIconButton {
@@ -122,7 +122,7 @@ Item {
                 iconSize: 14
                 buttonSize: 28
                 circular: true
-                tooltipText: "AI 设置"
+                tooltipText: qsTr("AI 设置")
                 onClicked: sidebarRoot.requestOpenAiSettings()
             }
 
@@ -132,7 +132,8 @@ Item {
                 iconSize: 14
                 buttonSize: 28
                 circular: true
-                tooltipText: "收起"
+                //: AI 助手面板右上角关闭按钮的提示，指把面板收起来
+                tooltipText: qsTr("收起")
                 onClicked: AiMcpController.setChatSidebarOpen(false)
             }
         }
@@ -183,7 +184,8 @@ Item {
 
                             MText {
                                 Layout.maximumWidth: 132
-                                text: String(sessChip.modelData.title || "对话")
+                                //: AI 会话没有标题时显示的占位名称
+                                text: String(sessChip.modelData.title || qsTr("对话"))
                                 color: sessChip.isCur ? Theme.accentText : Theme.textSecondary
                                 fontSize: Theme.fontSizeXs
                                 fontWeight: sessChip.isCur ? Theme.weightEmphasis : Theme.weightRegular
@@ -199,7 +201,7 @@ Item {
                                 buttonSize: 18
                                 danger: true
                                 circular: true
-                                tooltipText: "删除会话"
+                                tooltipText: qsTr("删除会话")
                                 Behavior on opacity { NumberAnimation { duration: Theme.animMicro } }
                                 onClicked: AiMcpController.deleteChatSession(sessChip.sid)
                             }
@@ -236,7 +238,8 @@ Item {
                         elideRight: true
                     }
                     MButton {
-                        text: "中止"
+                        //: 按钮：中止正在后台运行的 AI 批量任务
+                        text: qsTr("中止")
                         compact: true
                         pill: true
                         variant: "danger"
@@ -295,7 +298,7 @@ Item {
 
                 MText {
                     Layout.fillWidth: true
-                    text: "画室 AI 助手"
+                    text: qsTr("画室 AI 助手")
                     color: Theme.textPrimary
                     fontSize: Theme.fontSizeMd
                     fontWeight: Theme.weightEmphasis
@@ -320,8 +323,8 @@ Item {
                             color: Number(AiMcpController.semanticStats.indexedAssets || 0) > 0 ? Theme.statusOk : Theme.textMuted
                         }
                         MText {
-                            text: "语义索引 " + Number(AiMcpController.semanticStats.indexedAssets || 0)
-                                + " / " + Number(AiMcpController.semanticStats.totalAssets || 0)
+                            text: qsTr("语义索引 %1 / %2").arg(String(Number(AiMcpController.semanticStats.indexedAssets || 0)))
+                                .arg(String(Number(AiMcpController.semanticStats.totalAssets || 0)))
                             color: Theme.textSecondary
                             fontFamily: Theme.fontMono
                             tabularNums: true
@@ -423,7 +426,8 @@ Item {
                             Item { Layout.fillWidth: true }
                             MButton {
                                 visible: msgItem.batchId.length > 0
-                                text: "撤销"
+                                //: 按钮：撤销 AI 助手这条回复所做的一批写库修改
+                                text: qsTr("撤销")
                                 compact: true
                                 pill: true
                                 variant: "ghost"
@@ -436,8 +440,8 @@ Item {
                                 iconSize: 12
                                 buttonSize: 22
                                 circular: true
-                                tooltipText: "复制回复"
-                                onClicked: OrganizeController.copyTextToClipboard(String(msgItem.modelData.content || ""), "AI 回复")
+                                tooltipText: qsTr("复制回复")
+                                onClicked: OrganizeController.copyTextToClipboard(String(msgItem.modelData.content || ""), qsTr("AI 回复"))
                             }
                         }
                     }
@@ -466,7 +470,7 @@ Item {
 
             MText {
                 Layout.fillWidth: true
-                text: AiMcpController.chatStatusText.length > 0 ? AiMcpController.chatStatusText : "思考中…"
+                text: AiMcpController.chatStatusText.length > 0 ? AiMcpController.chatStatusText : qsTr("思考中…")
                 color: Theme.accentText
                 fontSize: Theme.fontSizeXs
                 elideRight: true
@@ -481,35 +485,35 @@ Item {
                 ? (" (" + sidebarRoot.selectedAssetIds.length + ")") : ""
 
             MButton {
-                text: "打标 + OCR" + parent.selSuffix
+                text: qsTr("打标 + OCR") + parent.selSuffix
                 compact: true
                 pill: true
                 enabled: !AiMcpController.aiTaskRunning && !LibraryController.readOnly
                 onClicked: AiMcpController.runVisionBatch("tag_ocr", sidebarRoot.selectedAssetIds)
             }
             MButton {
-                text: "图钉批注" + parent.selSuffix
+                text: qsTr("图钉批注") + parent.selSuffix
                 compact: true
                 pill: true
                 enabled: !AiMcpController.aiTaskRunning && !LibraryController.readOnly
                 onClicked: AiMcpController.runVisionBatch("pins", sidebarRoot.selectedAssetIds)
             }
             MButton {
-                text: "反推提示词" + parent.selSuffix
+                text: qsTr("反推提示词") + parent.selSuffix
                 compact: true
                 pill: true
                 enabled: !AiMcpController.aiTaskRunning && !LibraryController.readOnly
                 onClicked: AiMcpController.runVisionBatch("reverse_prompt", sidebarRoot.selectedAssetIds)
             }
             MButton {
-                text: "更新索引"
+                text: qsTr("更新索引")
                 compact: true
                 pill: true
                 enabled: !AiMcpController.aiTaskRunning && !LibraryController.readOnly
                 onClicked: AiMcpController.buildSemanticIndex([])
             }
             MButton {
-                text: "AI 生图"
+                text: qsTr("AI 生图")
                 compact: true
                 pill: true
                 variant: "default"
@@ -553,14 +557,15 @@ Item {
                     MOptionChipsRow {
                         model: [
                             { id: "comfyui", label: "ComfyUI" },
-                            { id: "cloud", label: "云端" }
+                            //: AI 生图引擎选项：使用云端服务生成（与本地 ComfyUI 相对）
+                            { id: "cloud", label: qsTr("云端") }
                         ]
                         currentValue: genPanel.genEngine
                         onSelected: (v) => { genPanel.genEngine = String(v) }
                     }
                     Item { Layout.fillWidth: true }
                     MText {
-                        text: BoardController.boardOpen ? "落位至白板" : "自动入库"
+                        text: BoardController.boardOpen ? qsTr("落位至白板") : qsTr("自动入库")
                         color: Theme.textMuted
                         fontSize: Theme.fontSizeXs
                     }
@@ -593,10 +598,11 @@ Item {
                         Layout.fillWidth: true
                         fieldHeight: 30
                         radius: 15
-                        placeholder: "描述画面…"
+                        placeholder: qsTr("描述画面…")
                     }
                     MButton {
-                        text: AiMcpController.generatingImage ? "生成中" : "生成"
+                        //: AI 生图面板的按钮：「生成中」是正在出图时的文字，「生成」是开始出图
+                        text: AiMcpController.generatingImage ? qsTr("生成中") : qsTr("生成")
                         variant: "primary"
                         compact: true
                         pill: true
@@ -630,10 +636,10 @@ Item {
                     id: ctxLbl
                     anchors { verticalCenter: parent.verticalCenter; left: parent.left; right: parent.right; leftMargin: 7; rightMargin: 7 }
                     text: BoardController.boardOpen
-                        ? ("白板 · " + BoardController.boardName)
+                        ? qsTr("白板 · %1").arg(String(BoardController.boardName))
                         : (sidebarRoot.selectedAssetIds.length > 0
-                            ? ("已选 " + sidebarRoot.selectedAssetIds.length + " 项")
-                            : "全部素材")
+                            ? qsTr("已选 %n 项", "", sidebarRoot.selectedAssetIds.length)
+                            : qsTr("全部素材"))
                     color: Theme.textSecondary
                     fontSize: Theme.fontSizeXs
                     elideRight: true
@@ -644,7 +650,7 @@ Item {
 
             MToggleSwitch {
                 compact: true
-                label: "附带图片"
+                label: qsTr("附带图片")
                 labelPosition: "left"
                 checked: sidebarRoot.attachImages
                 onToggled: (next) => { sidebarRoot.attachImages = next }
@@ -660,7 +666,7 @@ Item {
                 Layout.fillWidth: true
                 fieldHeight: 34
                 radius: Theme.radiusSearch
-                placeholder: "输入指令、搜图或排版白板…"
+                placeholder: qsTr("输入指令、搜图或排版白板…")
                 enabled: !AiMcpController.chatBusy
                 onAccepted: {
                     const q = chatInput.text.trim()
@@ -672,7 +678,7 @@ Item {
                 }
             }
             MButton {
-                text: AiMcpController.chatBusy ? "思考中…" : "发送"
+                text: AiMcpController.chatBusy ? qsTr("思考中…") : qsTr("发送")
                 variant: "primary"
                 compact: true
                 pill: true

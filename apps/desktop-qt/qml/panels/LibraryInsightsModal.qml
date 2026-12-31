@@ -8,7 +8,7 @@ import MiaoPic
 MModal {
     id: insModal
 
-    title: "素材库统计"
+    title: qsTr("素材库统计")
     dialogWidth: 680
 
     signal jumpToSection(string section)
@@ -77,10 +77,11 @@ MModal {
 
         Repeater {
             model: [
-                { k: "素材", v: String(insModal.d.totalAssets || 0), sub: String(insModal.d.totalBytesText || "0 B") },
+                //: 统计卡片的标题，卡片上显示素材总数和总容量
+                { k: qsTr("素材"), v: String(insModal.d.totalAssets || 0), sub: String(insModal.d.totalBytesText || "0 B") },
                 { k: "HDR / CMYK", v: String(insModal.d.hdrCount || 0) + " / " + String(insModal.d.cmykCount || 0), sub: "" },
-                { k: "五星精选", v: String(insModal.d.fiveStarCount || 0), sub: "已评分 " + String(insModal.d.ratedCount || 0) },
-                { k: "白板 / 批注", v: String(insModal.d.totalBoards || 0) + " / " + String(insModal.d.totalAnnotations || 0), sub: "" }
+                { k: qsTr("五星精选"), v: String(insModal.d.fiveStarCount || 0), sub: qsTr("已评分 %1").arg(String(insModal.d.ratedCount || 0)) },
+                { k: qsTr("白板 / 批注"), v: String(insModal.d.totalBoards || 0) + " / " + String(insModal.d.totalAnnotations || 0), sub: "" }
             ]
             delegate: Rectangle {
                 id: kpiCard
@@ -106,18 +107,19 @@ MModal {
 
         MButton {
             Layout.fillWidth: true; compact: true
-            text: "未分类 " + String(insModal.d.orphanCount || 0) + " 项"
+            text: qsTr("未分类 %n 项", "", Number(insModal.d.orphanCount || 0))
             onClicked: { insModal.jumpToSection("orphans"); insModal.closed() }
         }
         MButton {
             Layout.fillWidth: true; compact: true
-            text: "未打标 " + String(insModal.d.untaggedCount || 0) + " 项"
+            text: qsTr("未打标 %n 项", "", Number(insModal.d.untaggedCount || 0))
             onClicked: { insModal.jumpToSection("untagged"); insModal.closed() }
         }
         MButton {
             Layout.fillWidth: true; compact: true
-            text: "重复图 " + String(insModal.d.duplicateExtraCount || 0) + " 项 ("
-                + String(insModal.d.duplicateReclaimableText || "0 B") + ")"
+            //: %n 是多余的重复图数量，%1 是清理后可回收的磁盘空间（如 1.2 GB）
+            text: qsTr("重复图 %n 项 (%1)", "", Number(insModal.d.duplicateExtraCount || 0))
+                .arg(String(insModal.d.duplicateReclaimableText || "0 B"))
             active: Number(insModal.d.duplicateExtraCount || 0) > 0
             onClicked: { insModal.openDuplicateStudio(); insModal.closed() }
         }
@@ -130,8 +132,8 @@ MModal {
         Layout.fillWidth: true
         spacing: 12
 
-        DistBarColumn { heading: "格式分布"; entries: insModal.d.formats; labelWidth: 42; barColor: Theme.accent }
-        DistBarColumn { heading: "分辨率分层"; entries: insModal.d.resolutions; labelWidth: 56; barColor: Theme.statusOk }
+        DistBarColumn { heading: qsTr("格式分布"); entries: insModal.d.formats; labelWidth: 42; barColor: Theme.accent }
+        DistBarColumn { heading: qsTr("分辨率分层"); entries: insModal.d.resolutions; labelWidth: 56; barColor: Theme.statusOk }
     }
 
     RowLayout {
@@ -139,13 +141,13 @@ MModal {
         Layout.topMargin: 4
         MText {
             Layout.fillWidth: true
-            text: "文件夹 " + String(insModal.d.totalFolders || 0)
-                + " · 标签 " + String(insModal.d.totalTags || 0)
-                + " · 智能文件夹 " + String(insModal.d.totalSmartFolders || 0)
-                + " · 回收站 " + String(insModal.d.trashedCount || 0)
+            text: qsTr("文件夹 %1").arg(String(insModal.d.totalFolders || 0))
+                + " · " + qsTr("标签 %1").arg(String(insModal.d.totalTags || 0))
+                + " · " + qsTr("智能文件夹 %1").arg(String(insModal.d.totalSmartFolders || 0))
+                + " · " + qsTr("回收站 %1").arg(String(insModal.d.trashedCount || 0))
             color: Theme.textMuted; fontSize: Theme.fontSizeXs; tabularNums: true
         }
-        MButton { text: "刷新"; compact: true; pill: true; variant: "ghost"; onClicked: StudioController.loadInsights() }
-        MButton { text: "完成"; compact: true; pill: true; variant: "primary"; onClicked: insModal.closed() }
+        MButton { text: qsTr("刷新"); compact: true; pill: true; variant: "ghost"; onClicked: StudioController.loadInsights() }
+        MButton { text: qsTr("完成"); compact: true; pill: true; variant: "primary"; onClicked: insModal.closed() }
     }
 }

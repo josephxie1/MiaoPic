@@ -175,7 +175,7 @@ Item {
             if (creativeRoot.eyedropperMode) {
                 const s = StudioController.samplePixel(creativeRoot.absPath, pt.x, pt.y)
                 creativeRoot.sampledColor = s
-                if (s && s.hex) OrganizeController.copyTextToClipboard(String(s.hex), "吸管色值")
+                if (s && s.hex) OrganizeController.copyTextToClipboard(String(s.hex), qsTr("吸管色值"))
                 return
             }
             if (creativeRoot.annotateMode && !creativeRoot.readOnly) {
@@ -225,8 +225,8 @@ Item {
                     spacing: 6
                     RowLayout {
                         Layout.fillWidth: true; spacing: 4
-                        MText { Layout.fillWidth: true; text: "批注 #" + (pinItem.index + 1); color: Theme.textEmphasis; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
-                        MButton { visible: !creativeRoot.readOnly; text: "删除"; compact: true; variant: "danger"; onClicked: { creativeRoot.selectedPinId = ""; StudioController.deleteAnnotation(pinItem.pid) } }
+                        MText { Layout.fillWidth: true; text: qsTr("批注 #%1").arg(String(pinItem.index + 1)); color: Theme.textEmphasis; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
+                        MButton { visible: !creativeRoot.readOnly; text: qsTr("删除"); compact: true; variant: "danger"; onClicked: { creativeRoot.selectedPinId = ""; StudioController.deleteAnnotation(pinItem.pid) } }
                     }
                     MText { Layout.fillWidth: true; text: String(pinItem.modelData.content || ""); color: Theme.textBody; fontSize: Theme.fontSizeXs; wrap: true }
                 }
@@ -252,7 +252,7 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true; spacing: 5
-                MText { Layout.fillWidth: true; text: "添加图钉批注"; color: Theme.textEmphasis; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
+                MText { Layout.fillWidth: true; text: qsTr("添加图钉批注"); color: Theme.textEmphasis; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
                 Repeater {
                     model: ["#FF5A1F", "#38BDF8", "#10B981", "#F59E0B", "#A855F7"]
                     delegate: Rectangle {
@@ -276,8 +276,8 @@ Item {
             RowLayout {
                 Layout.fillWidth: true; spacing: 6
                 Item { Layout.fillWidth: true }
-                MButton { text: "取消"; compact: true; variant: "ghost"; onClicked: creativeRoot.draftOpen = false }
-                MButton { text: "放置图钉"; compact: true; variant: "primary"; onClicked: creativeRoot.commitDraftAnnotation() }
+                MButton { text: qsTr("取消"); compact: true; variant: "ghost"; onClicked: creativeRoot.draftOpen = false }
+                MButton { text: qsTr("放置图钉"); compact: true; variant: "primary"; onClicked: creativeRoot.commitDraftAnnotation() }
             }
         }
     }

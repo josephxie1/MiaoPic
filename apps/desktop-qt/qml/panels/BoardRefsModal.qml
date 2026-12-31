@@ -22,13 +22,13 @@ MModal {
     onOpenChanged: if (!open) BoardController.clearReverseRefBoards()
     Component.onDestruction: BoardController.clearReverseRefBoards()
 
-    title: "引用此素材的白板"
+    title: qsTr("引用此素材的白板")
     dialogWidth: 420
 
     ColumnLayout {
         Layout.fillWidth: true; spacing: 8
 
-        MText { Layout.fillWidth: true; text: "素材：" + refsModal.targetFileName; color: Theme.textSecondary; fontSize: Theme.fontSizeXs; elideRight: true }
+        MText { Layout.fillWidth: true; text: qsTr("素材：%1").arg(String(refsModal.targetFileName)); color: Theme.textSecondary; fontSize: Theme.fontSizeXs; elideRight: true }
 
         Repeater {
             model: BoardController.reverseRefBoards
@@ -44,7 +44,7 @@ MModal {
                     MIcon { Layout.alignment: Qt.AlignVCenter; name: "board"; size: 16; color: Theme.textSecondary }
                     MText { Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter; text: String(refRow.modelData.name); color: Theme.textPrimary; fontSize: Theme.fontSizeSm; elideRight: true }
                     MButton {
-                        text: "打开白板"; compact: true; pill: true; variant: "default"
+                        text: qsTr("打开白板"); compact: true; pill: true; variant: "default"
                         onClicked: {
                             const bid = String(refRow.modelData.id)
                             BoardController.openBoard(bid)
@@ -60,12 +60,12 @@ MModal {
             }
         }
 
-        MText { visible: BoardController.reverseRefBoards.length === 0; Layout.fillWidth: true; text: "暂无白板引用此素材。"; color: Theme.textMuted; fontSize: Theme.fontSizeSm }
+        MText { visible: BoardController.reverseRefBoards.length === 0; Layout.fillWidth: true; text: qsTr("暂无白板引用此素材。"); color: Theme.textMuted; fontSize: Theme.fontSizeSm }
 
         RowLayout {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
-            MButton { text: "关闭"; compact: true; variant: "ghost"; onClicked: { refsModal.open = false; refsModal.closed() } }
+            MButton { text: qsTr("关闭"); compact: true; variant: "ghost"; onClicked: { refsModal.open = false; refsModal.closed() } }
         }
     }
 }

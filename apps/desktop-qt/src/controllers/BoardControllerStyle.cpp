@@ -265,7 +265,7 @@ void BoardController::updateTextStyle(const QStringList& nodeIds, const QVariant
             const int idx = findNodeIndex(id);
             if (idx >= 0 && m_nodes[static_cast<size_t>(idx)].nodeType == QStringLiteral("text") &&
                 isNodeEffectivelyLocked(id)) {
-                showToast(QStringLiteral("所选文字节点已锁定，无法修改样式"), QStringLiteral("info"));
+                showToast(tr("所选文字节点已锁定，无法修改样式"), QStringLiteral("info"));
                 break;
             }
         }
@@ -321,7 +321,7 @@ void BoardController::resetTextStyle(const QStringList& nodeIds) {
         patchNodesStyleInPlace(affected);
         flushDirtyPatch();
     } else if (lockedSkipped > 0) {
-        showToast(QStringLiteral("所选文字节点已锁定，无法重置样式"), QStringLiteral("info"));
+        showToast(tr("所选文字节点已锁定，无法重置样式"), QStringLiteral("info"));
     }
 }
 

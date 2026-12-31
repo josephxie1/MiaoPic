@@ -150,10 +150,10 @@ float HdrDisplayMonitor::hdrHeadroom() const noexcept {
 }
 
 QString HdrDisplayMonitor::displayStatusLabel() const {
-    if (!m_hdrDisplayActive) return QStringLiteral("SDR 显示器");
+    if (!m_hdrDisplayActive) return tr("SDR 显示器");
     const int nits = static_cast<int>(std::lround(m_maxLuminanceNits));
-    return (m_simulateSdr ? QStringLiteral("模拟 SDR 预览 · %1 nits 屏")
-                          : QStringLiteral("HDR 真彩 · %1 nits"))
+    return (m_simulateSdr ? tr("模拟 SDR 预览 · %1 nits 屏")
+                          : tr("HDR 真彩 · %1 nits"))
         .arg(nits);
 }
 

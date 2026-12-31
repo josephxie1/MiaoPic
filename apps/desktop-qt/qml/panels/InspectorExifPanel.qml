@@ -52,7 +52,8 @@ ColumnLayout {
         const fl = Number(panelRoot.focalVal)
         const base = (Math.abs(fl - Math.round(fl)) < 0.05 ? String(Math.round(fl)) : fl.toFixed(1)) + "mm"
         if (panelRoot.hasFocal35 && Math.round(Number(panelRoot.focal35Val)) !== Math.round(fl)) {
-            return base + " (等效 " + String(Math.round(Number(panelRoot.focal35Val))) + "mm)"
+            //: 焦距显示，%1 是实际焦距（如 23mm），%2 是等效 35mm 全画幅的焦距数值
+            return qsTr("%1 (等效 %2mm)").arg(String(base)).arg(String(Math.round(Number(panelRoot.focal35Val))))
         }
         return base
     }
@@ -79,39 +80,45 @@ ColumnLayout {
 
     function formatSummary(): string {
         const lines = []
-        if (panelRoot.cameraDisplay.length > 0) lines.push("相机: " + panelRoot.cameraDisplay)
-        if (panelRoot.lensModel.length > 0) lines.push("镜头: " + (panelRoot.lensMake.length > 0 && panelRoot.lensModel.toLowerCase().indexOf(panelRoot.lensMake.toLowerCase()) !== 0 ? (panelRoot.lensMake + " ") : "") + panelRoot.lensModel)
+        if (panelRoot.cameraDisplay.length > 0) lines.push(qsTr("相机: %1").arg(String(panelRoot.cameraDisplay)))
+        if (panelRoot.lensModel.length > 0) lines.push(qsTr("镜头: %1").arg(String((panelRoot.lensMake.length > 0 && panelRoot.lensModel.toLowerCase().indexOf(panelRoot.lensMake.toLowerCase()) !== 0 ? (panelRoot.lensMake + " ") : "") + panelRoot.lensModel)))
         const tri = []
         if (panelRoot.hasFNumber) tri.push("f/" + Number(panelRoot.fNumberVal))
         if (panelRoot.exposureLabel.length > 0) tri.push(panelRoot.exposureLabel)
         if (panelRoot.hasIso) tri.push("ISO " + String(panelRoot.isoVal))
         if (panelRoot.focalDisplay.length > 0) tri.push(panelRoot.focalDisplay)
         if (panelRoot.hasEv) tri.push((Number(panelRoot.evVal) > 0 ? "+" : "") + Number(panelRoot.evVal).toFixed(1) + " EV")
-        if (tri.length > 0) lines.push("参数: " + tri.join(" · "))
-        if (panelRoot.dateOrig.length > 0) lines.push("时间: " + panelRoot.dateOrig)
-        if (panelRoot.exposureProgram.length > 0) lines.push("曝光: " + panelRoot.exposureProgram)
-        if (panelRoot.meteringMode.length > 0) lines.push("测光: " + panelRoot.meteringMode)
-        if (panelRoot.whiteBalance.length > 0) lines.push("白平衡: " + panelRoot.whiteBalance)
-        if (panelRoot.flashStr.length > 0) lines.push("闪光灯: " + panelRoot.flashStr)
-        if (panelRoot.colorSpace.length > 0) lines.push("色彩空间: " + panelRoot.colorSpace)
-        if (panelRoot.software.length > 0) lines.push("软件: " + panelRoot.software)
-        if (panelRoot.artist.length > 0) lines.push("作者: " + panelRoot.artist)
-        if (panelRoot.copyrightStr.length > 0) lines.push("版权: " + panelRoot.copyrightStr)
+        //: 复制到剪贴板的 EXIF 摘要里的一行，%1 是光圈 / 快门 / ISO / 焦距等拍摄参数
+        if (tri.length > 0) lines.push(qsTr("参数: %1").arg(String(tri.join(" · "))))
+        //: 复制到剪贴板的 EXIF 摘要里的一行，%1 是拍摄时间
+        if (panelRoot.dateOrig.length > 0) lines.push(qsTr("时间: %1").arg(String(panelRoot.dateOrig)))
+        //: 复制到剪贴板的 EXIF 摘要里的一行，%1 是曝光程序（如光圈优先）
+        if (panelRoot.exposureProgram.length > 0) lines.push(qsTr("曝光: %1").arg(String(panelRoot.exposureProgram)))
+        //: 复制到剪贴板的 EXIF 摘要里的一行，%1 是测光模式
+        if (panelRoot.meteringMode.length > 0) lines.push(qsTr("测光: %1").arg(String(panelRoot.meteringMode)))
+        if (panelRoot.whiteBalance.length > 0) lines.push(qsTr("白平衡: %1").arg(String(panelRoot.whiteBalance)))
+        if (panelRoot.flashStr.length > 0) lines.push(qsTr("闪光灯: %1").arg(String(panelRoot.flashStr)))
+        if (panelRoot.colorSpace.length > 0) lines.push(qsTr("色彩空间: %1").arg(String(panelRoot.colorSpace)))
+        //: 复制到剪贴板的 EXIF 摘要里的一行，%1 是生成或处理该图片的软件名
+        if (panelRoot.software.length > 0) lines.push(qsTr("软件: %1").arg(String(panelRoot.software)))
+        if (panelRoot.artist.length > 0) lines.push(qsTr("作者: %1").arg(String(panelRoot.artist)))
+        if (panelRoot.copyrightStr.length > 0) lines.push(qsTr("版权: %1").arg(String(panelRoot.copyrightStr)))
         if (panelRoot.gpsText.length > 0) lines.push("GPS: " + panelRoot.gpsText)
         return lines.join("\n")
     }
 
     function detailRows(): var {
         const rows = []
-        if (panelRoot.dateOrig.length > 0) rows.push({ k: "拍摄时间", v: panelRoot.dateOrig })
-        if (panelRoot.exposureProgram.length > 0) rows.push({ k: "曝光程序", v: panelRoot.exposureProgram })
-        if (panelRoot.meteringMode.length > 0) rows.push({ k: "测光模式", v: panelRoot.meteringMode })
-        if (panelRoot.whiteBalance.length > 0) rows.push({ k: "白平衡", v: panelRoot.whiteBalance })
-        if (panelRoot.flashStr.length > 0) rows.push({ k: "闪光灯", v: panelRoot.flashStr })
-        if (panelRoot.colorSpace.length > 0) rows.push({ k: "色彩空间", v: panelRoot.colorSpace })
-        if (panelRoot.software.length > 0) rows.push({ k: "软件", v: panelRoot.software })
-        if (panelRoot.artist.length > 0) rows.push({ k: "作者", v: panelRoot.artist })
-        if (panelRoot.copyrightStr.length > 0) rows.push({ k: "版权", v: panelRoot.copyrightStr })
+        if (panelRoot.dateOrig.length > 0) rows.push({ k: qsTr("拍摄时间"), v: panelRoot.dateOrig })
+        if (panelRoot.exposureProgram.length > 0) rows.push({ k: qsTr("曝光程序"), v: panelRoot.exposureProgram })
+        if (panelRoot.meteringMode.length > 0) rows.push({ k: qsTr("测光模式"), v: panelRoot.meteringMode })
+        if (panelRoot.whiteBalance.length > 0) rows.push({ k: qsTr("白平衡"), v: panelRoot.whiteBalance })
+        if (panelRoot.flashStr.length > 0) rows.push({ k: qsTr("闪光灯"), v: panelRoot.flashStr })
+        if (panelRoot.colorSpace.length > 0) rows.push({ k: qsTr("色彩空间"), v: panelRoot.colorSpace })
+        //: EXIF 明细里的字段名，指生成或处理该图片的软件
+        if (panelRoot.software.length > 0) rows.push({ k: qsTr("软件"), v: panelRoot.software })
+        if (panelRoot.artist.length > 0) rows.push({ k: qsTr("作者"), v: panelRoot.artist })
+        if (panelRoot.copyrightStr.length > 0) rows.push({ k: qsTr("版权"), v: panelRoot.copyrightStr })
         return rows
     }
 
@@ -123,12 +130,12 @@ ColumnLayout {
         Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 6
         MText {
             Layout.fillWidth: true; Layout.minimumWidth: 0; elideRight: true
-            text: "拍摄参数"
+            text: qsTr("拍摄参数")
             color: Theme.textSecondary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis
         }
         MButton {
-            text: "复制"; compact: true; pill: true; variant: "ghost"
-            onClicked: OrganizeController.copyTextToClipboard(panelRoot.formatSummary(), "EXIF 参数")
+            text: qsTr("复制"); compact: true; pill: true; variant: "ghost"
+            onClicked: OrganizeController.copyTextToClipboard(panelRoot.formatSummary(), qsTr("EXIF 参数"))
         }
     }
 
@@ -218,7 +225,7 @@ ColumnLayout {
             Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 6
             MText {
                 Layout.preferredWidth: Theme.inspectorKeyWidth; Layout.minimumWidth: Theme.inspectorKeyWidth
-                text: "GPS 坐标"
+                text: qsTr("GPS 坐标")
                 color: Theme.textMuted; fontSize: Theme.fontSizeXs
             }
             TextEdit {
@@ -229,10 +236,10 @@ ColumnLayout {
                 font.family: Theme.fontMono; font.pixelSize: Theme.fontSizeXs; font.weight: Theme.weightRegular; font.hintingPreference: Font.PreferNoHinting; clip: true
             }
             MButton {
-                text: "复制"; compact: true; pill: true; variant: "ghost"
+                text: qsTr("复制"); compact: true; pill: true; variant: "ghost"
                 onClicked: OrganizeController.copyTextToClipboard(
                     Number(panelRoot.exifMeta.gpsLat).toFixed(6) + ", " + Number(panelRoot.exifMeta.gpsLon).toFixed(6),
-                    "GPS 坐标"
+                    qsTr("GPS 坐标")
                 )
             }
         }

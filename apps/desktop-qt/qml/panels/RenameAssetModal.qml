@@ -53,7 +53,7 @@ MModal {
         renameModal.closed()
     }
 
-    title: renameModal.isBatch ? ("批量重命名（" + renameModal.pendingAssetIds.length + " 项）") : "重命名素材"
+    title: renameModal.isBatch ? qsTr("批量重命名（%n 项）", "", renameModal.pendingAssetIds.length) : qsTr("重命名素材")
     dialogWidth: 440
 
     ColumnLayout {
@@ -62,8 +62,9 @@ MModal {
         MText {
             Layout.fillWidth: true
             text: renameModal.isBatch
-                ? "模板（{name} 原名，{n}/{nn}/{nnn} 序号，保留后缀）"
-                : ("原名：" + renameModal.singleOldName + "（保留后缀可省略扩展名）")
+                //: {name}、{n}、{nn}、{nnn} 是程序识别的重命名模板占位符，译文里必须原样保留
+                ? qsTr("模板（{name} 原名，{n}/{nn}/{nnn} 序号，保留后缀）")
+                : qsTr("原名：%1（保留后缀可省略扩展名）").arg(String(renameModal.singleOldName))
             color: Theme.textSecondary; fontSize: Theme.fontSizeXs; elideRight: true
         }
 
@@ -74,7 +75,7 @@ MModal {
                 id: startInput
                 visible: renameModal.isBatch
                 Layout.fillWidth: false; Layout.preferredWidth: 82
-                monospace: true; text: "1"; placeholder: "起始号"
+                monospace: true; text: "1"; /*: 批量重命名时序号从几开始的输入框占位提示 */ placeholder: qsTr("起始号")
                 validator: IntValidator { bottom: 1; top: 99999 }
                 onAccepted: renameModal.submit()
             }
@@ -90,7 +91,7 @@ MModal {
                 id: prevCol
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
                 spacing: 3
-                MText { text: "预览（前 3 项）："; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                MText { text: qsTr("预览（前 3 项）："); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
                 Repeater {
                     model: Math.min(3, renameModal.pendingAssetIds ? renameModal.pendingAssetIds.length : 0)
                     delegate: MText {
@@ -106,8 +107,8 @@ MModal {
         RowLayout {
             Layout.fillWidth: true; Layout.topMargin: 4; spacing: 8
             Item { Layout.fillWidth: true }
-            MButton { text: "取消"; compact: true; pill: true; variant: "ghost"; onClicked: { renameModal.open = false; renameModal.closed() } }
-            MButton { text: "重命名"; compact: true; pill: true; variant: "primary"; enabled: nameInput.text.trim().length > 0; onClicked: renameModal.submit() }
+            MButton { text: qsTr("取消"); compact: true; pill: true; variant: "ghost"; onClicked: { renameModal.open = false; renameModal.closed() } }
+            MButton { text: qsTr("重命名"); compact: true; pill: true; variant: "primary"; enabled: nameInput.text.trim().length > 0; onClicked: renameModal.submit() }
         }
     }
 }

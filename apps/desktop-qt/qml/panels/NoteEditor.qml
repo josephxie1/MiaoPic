@@ -50,7 +50,7 @@ ColumnLayout {
         MText {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            text: "备注"
+            text: qsTr("备注")
             color: Theme.textSecondary
             fontSize: Theme.fontSizeXs
             fontWeight: Theme.weightEmphasis
@@ -148,7 +148,7 @@ ColumnLayout {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     visible: noteEdit.text.length === 0
-                    text: noteRoot.readOnly ? "暂无备注（只读）" : "添加备注…"
+                    text: noteRoot.readOnly ? qsTr("暂无备注（只读）") : qsTr("添加备注…")
                     color: Theme.textMuted
                     fontSize: Theme.fontSizeSm
                     wrap: true

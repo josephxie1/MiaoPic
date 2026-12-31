@@ -19,6 +19,7 @@
 #include "platform/DisplayTierProbe.h"
 #include "platform/FramelessWindowHelper.h"
 #include "platform/SystemTrayHelper.h"
+#include "platform/UiLanguage.h"
 
 namespace miaopic {
 
@@ -67,6 +68,12 @@ class AppShellController : public QObject {
     Q_PROPERTY(QString indexedDropPolicy READ indexedDropPolicy WRITE setIndexedDropPolicy NOTIFY indexedDropPolicyChanged)
     Q_PROPERTY(QString themeMode READ themeMode WRITE setThemeMode NOTIFY themeChanged)
     Q_PROPERTY(bool isDarkTheme READ isDarkTheme NOTIFY themeChanged)
+    // 界面语言设置：system（跟随系统）或某个可用语言的代码；effectiveUiLanguage 是解析后实际生效的语言。
+    // uiLanguageOptions 是本构建带的全部语言 [{ id, label }]，label 为该语言自己的写法；
+    // 语言列表来自嵌入的译文资源，新增语言不需要改控制器或 QML。
+    Q_PROPERTY(QString uiLanguage READ uiLanguage WRITE setUiLanguage NOTIFY uiLanguageChanged)
+    Q_PROPERTY(QString effectiveUiLanguage READ effectiveUiLanguage NOTIFY uiLanguageChanged)
+    Q_PROPERTY(QVariantList uiLanguageOptions READ uiLanguageOptions CONSTANT)
     Q_PROPERTY(QString activePage READ activePage WRITE setActivePage NOTIFY activePageChanged)
     Q_PROPERTY(QString activeViewMode READ activeViewMode WRITE setActiveViewMode NOTIFY activeViewModeChanged)
     Q_PROPERTY(int galleryColumns READ galleryColumns WRITE setGalleryColumns NOTIFY galleryColumnsChanged)
@@ -157,6 +164,7 @@ public:
     void setIndexedDropPolicy(const QString& policy);
     void refreshDisplayProfile();
     void setThemeMode(const QString& mode);
+    void setUiLanguage(const QString& language);
     void setActivePage(const QString& page);
     void setActiveViewMode(const QString& mode);
     void setGalleryColumns(int c) { setPersisted(m_galleryColumns, std::clamp(c, kMinGalleryColumns, kMaxGalleryColumns), &AppShellController::galleryColumnsChanged); }
@@ -165,6 +173,8 @@ public:
     void setTraySupportOverrideForTest(std::optional<bool> supported);
     void prepareForSystemShutdown();
     void refreshTextEngineSummary();
+    /// 界面语言变化后按当前语言重设托盘图标的提示文字。
+    void retranslateTray();
 
     /// 立即落盘当前 UI 状态（供侧栏拖拽松手或测试调用）。
     Q_INVOKABLE void saveState() const;
@@ -278,6 +288,9 @@ public:
     [[nodiscard]] bool syncThumbsToLibrary() const noexcept { return m_syncThumbsToLibrary; }
     [[nodiscard]] QString indexedDropPolicy() const { return m_indexedDropPolicy; }
     [[nodiscard]] QString themeMode() const { return m_themeMode; }
+    [[nodiscard]] QString uiLanguage() const { return m_uiLanguage; }
+    [[nodiscard]] QString effectiveUiLanguage() const;
+    [[nodiscard]] QVariantList uiLanguageOptions() const;
     [[nodiscard]] bool isDarkTheme() const noexcept;
     [[nodiscard]] QString activePage() const { return m_activePage; }
     [[nodiscard]] QString activeViewMode() const { return m_activeViewMode; }
@@ -341,6 +354,7 @@ signals:
     void navigationBackRequested();
     void navigationForwardRequested();
     void themeChanged();
+    void uiLanguageChanged();
     void activePageChanged();
     void activeViewModeChanged();
     void galleryColumnsChanged();
@@ -421,6 +435,7 @@ private:
     bool m_syncThumbsToLibrary = false;
     QString m_indexedDropPolicy = QStringLiteral("ask");
     QString m_themeMode = QStringLiteral("light");
+    QString m_uiLanguage = QStringLiteral("system");
     QString m_activePage = QStringLiteral("gallery");
     QString m_activeViewMode = QStringLiteral("masonry");
     int m_galleryColumns = 5;

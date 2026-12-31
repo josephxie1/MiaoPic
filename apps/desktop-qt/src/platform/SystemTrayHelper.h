@@ -76,7 +76,7 @@ private:
 
     bool m_visible = false;
     bool m_darkMode = false;
-    QString m_toolTip = QStringLiteral("MiaoPic 喵图");
+    QString m_toolTip = tr("MiaoPic 喵图");
     std::function<bool()> m_mainWindowVisibleProvider;
 };
 

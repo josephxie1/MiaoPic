@@ -218,7 +218,7 @@ Item {
         lightbox.slideshowActive = !lightbox.slideshowActive
         if (lightbox.slideshowActive) {
             slideshowTimer.restart()
-            AppShellController.showToast("已开始幻灯片播放（" + AppShellController.slideshowIntervalSec + " 秒/张，按 P 暂停）", "info")
+            AppShellController.showToast(qsTr("已开始幻灯片播放（%n 秒/张，按 P 暂停）", "", AppShellController.slideshowIntervalSec), "info")
         } else slideshowTimer.stop()
     }
 
@@ -717,7 +717,7 @@ Item {
                 anchors.centerIn: parent
                 spacing: 8
                 MIcon { Layout.alignment: Qt.AlignVCenter; name: "info"; size: 16; color: Theme.statusBusy }
-                MText { Layout.alignment: Qt.AlignVCenter; text: "所在磁盘已离线，无法预览原图"; color: Theme.statusBusy; fontSize: Theme.fontSizeMd; fontWeight: Theme.weightEmphasis }
+                MText { Layout.alignment: Qt.AlignVCenter; text: qsTr("所在磁盘已离线，无法预览原图"); color: Theme.statusBusy; fontSize: Theme.fontSizeMd; fontWeight: Theme.weightEmphasis }
             }
         }
 
@@ -732,12 +732,14 @@ Item {
             RowLayout {
                 id: animBarRow; anchors.centerIn: parent; spacing: 6
                 MButton {
-                    text: animStageItem.playing ? "暂停" : "播放"
+                    //: 灯箱里动图（GIF 等）播放条上的按钮：暂停 / 播放
+                    text: animStageItem.playing ? qsTr("暂停") : qsTr("播放")
                     variant: "ghost"; compact: true; pill: true
                     onClicked: animStageItem.togglePlay()
                 }
                 MButton {
-                    text: "+1 帧"
+                    //: 灯箱里动图播放条上的按钮：前进一帧
+                    text: qsTr("+1 帧")
                     variant: "ghost"; compact: true; pill: true
                     onClicked: animStageItem.stepNext()
                 }
@@ -770,7 +772,7 @@ Item {
                 anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                 onClicked: lightbox.prev()
             }
-            MTooltip { visible: prevNavMouse.containsMouse; text: "上一张 (←)" }
+            MTooltip { visible: prevNavMouse.containsMouse; text: qsTr("上一张 (←)") }
         }
 
         Rectangle {
@@ -793,7 +795,7 @@ Item {
                 anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                 onClicked: lightbox.next()
             }
-            MTooltip { visible: nextNavMouse.containsMouse; text: "下一张 (→)" }
+            MTooltip { visible: nextNavMouse.containsMouse; text: qsTr("下一张 (→)") }
         }
     }
 

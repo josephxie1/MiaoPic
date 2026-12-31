@@ -76,7 +76,7 @@ void AiMcpController::createChatSession(const QString& title) {
         miaopic_ai_chat_create_session_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("新建对话失败：%1").arg(res.message),
+                showToast(tr("新建对话失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -96,11 +96,11 @@ void AiMcpController::deleteChatSession(const QString& sessionId) {
         return;
     }
     if (m_library->readOnly()) {
-        showToast(QStringLiteral("只读素材库禁止删除对话会话"), QStringLiteral("error"));
+        showToast(tr("只读素材库禁止删除对话会话"), QStringLiteral("error"));
         return;
     }
     if (m_chatBusy && m_activeSessionId == sid) {
-        showToast(QStringLiteral("当前对话正在回复中，请稍后再删除"), QStringLiteral("info"));
+        showToast(tr("当前对话正在回复中，请稍后再删除"), QStringLiteral("info"));
         return;
     }
     const QByteArray dbUtf8 = m_library->currentDbPath().toUtf8();
@@ -110,7 +110,7 @@ void AiMcpController::deleteChatSession(const QString& sessionId) {
         miaopic_ai_chat_delete_session_async,
         [this, sid](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("删除对话失败：%1").arg(res.message),
+                showToast(tr("删除对话失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -120,7 +120,7 @@ void AiMcpController::deleteChatSession(const QString& sessionId) {
                 emit chatStateChanged();
             }
             refreshChatSessions();
-            showToast(QStringLiteral("已删除对话"), QStringLiteral("ok"));
+            showToast(tr("已删除对话"), QStringLiteral("ok"));
         },
         dbUtf8.constData(), sidUtf8.constData());
 }
@@ -154,13 +154,13 @@ void AiMcpController::sendChatMessage(const QString& text, bool attachImages) {
     const QString clean = text.trimmed();
     if (clean.isEmpty() || m_chatBusy) return;
     if (!m_engine || !m_engine->engineHandle().isValid() || !m_library || !m_library->libraryOpen()) {
-        showToast(QStringLiteral("请先打开一个素材库再与 AI 助手对话"), QStringLiteral("info"));
+        showToast(tr("请先打开一个素材库再与 AI 助手对话"), QStringLiteral("info"));
         return;
     }
 
     if (m_activeSessionId.isEmpty()) {
         m_chatBusy = true;
-        m_chatStatusText = QStringLiteral("正在创建对话...");
+        m_chatStatusText = tr("正在创建对话...");
         emit chatBusyChanged();
         const QByteArray dbUtf8 = m_library->currentDbPath().toUtf8();
         const QByteArray titleUtf8 = clean.left(24).toUtf8();
@@ -172,7 +172,7 @@ void AiMcpController::sendChatMessage(const QString& text, bool attachImages) {
                     m_chatBusy = false;
                     m_chatStatusText.clear();
                     emit chatBusyChanged();
-                    showToast(QStringLiteral("创建对话失败：%1").arg(res.message),
+                    showToast(tr("创建对话失败：%1").arg(res.message),
                               QStringLiteral("error"));
                     return;
                 }
@@ -184,7 +184,7 @@ void AiMcpController::sendChatMessage(const QString& text, bool attachImages) {
                     m_chatBusy = false;
                     m_chatStatusText.clear();
                     emit chatBusyChanged();
-                    showToast(QStringLiteral("创建对话失败：未返回会话 ID"),
+                    showToast(tr("创建对话失败：未返回会话 ID"),
                               QStringLiteral("error"));
                     return;
                 }
@@ -212,7 +212,7 @@ void AiMcpController::sendChatToSession(const QString& sessionId, const QString&
     userBubble.insert(QStringLiteral("toolCalls"), QVariantList{});
     m_chatMessages.append(userBubble);
     m_chatBusy = true;
-    m_chatStatusText = QStringLiteral("正在连接模型...");
+    m_chatStatusText = tr("正在连接模型...");
     emit chatStateChanged();
     emit chatBusyChanged();
 
@@ -241,7 +241,7 @@ void AiMcpController::sendChatToSession(const QString& sessionId, const QString&
                     errBubble.insert(QStringLiteral("id"), QStringLiteral("err_reply"));
                     errBubble.insert(QStringLiteral("role"), QStringLiteral("assistant"));
                     errBubble.insert(QStringLiteral("content"),
-                                     QStringLiteral("⚠️ 请求失败：%1").arg(res.message));
+                                     tr("⚠️ 请求失败：%1").arg(res.message));
                     errBubble.insert(QStringLiteral("toolCalls"), QVariantList{});
                     m_chatMessages.append(errBubble);
                     emit chatStateChanged();
@@ -256,7 +256,7 @@ void AiMcpController::sendChatToSession(const QString& sessionId, const QString&
 
 void AiMcpController::runVisionBatch(const QString& mode, const QStringList& assetIds) {
     if (m_aiTaskRunning) {
-        showToast(QStringLiteral("已有后台 AI 任务正在执行，请等待完成或先中止"),
+        showToast(tr("已有后台 AI 任务正在执行，请等待完成或先中止"),
                   QStringLiteral("info"));
         return;
     }
@@ -265,13 +265,13 @@ void AiMcpController::runVisionBatch(const QString& mode, const QStringList& ass
     }
     const QStringList targets = assetIds.isEmpty() ? m_selectedAssetIds : assetIds;
     if (targets.isEmpty()) {
-        showToast(QStringLiteral("请先在画廊中选择至少 1 张素材"), QStringLiteral("info"));
+        showToast(tr("请先在画廊中选择至少 1 张素材"), QStringLiteral("info"));
         return;
     }
 
     m_aiTaskRunning = true;
     m_aiTaskIsGlobal = false;
-    m_aiTaskLabel = QStringLiteral("启动 AI 视觉分析...");
+    m_aiTaskLabel = tr("启动 AI 视觉分析...");
     m_aiTaskDone = 0;
     m_aiTaskTotal = targets.size();
     m_aiTaskCurrentItem.clear();
@@ -289,7 +289,7 @@ void AiMcpController::runVisionBatch(const QString& mode, const QStringList& ass
             m_aiTaskRunning = false;
             emit aiTaskChanged();
             if (!res.isOk()) {
-                showToast(QStringLiteral("AI 视觉任务失败：%1").arg(res.message),
+                showToast(tr("AI 视觉任务失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -297,10 +297,11 @@ void AiMcpController::runVisionBatch(const QString& mode, const QStringList& ass
             const int okCnt = obj.value(QStringLiteral("processed")).toInt(0);
             const int failCnt = obj.value(QStringLiteral("failed")).toInt(0);
             const bool cancelled = obj.value(QStringLiteral("cancelled")).toBool(false);
-            showToast(QStringLiteral("%1：成功 %2 项%3")
-                          .arg(cancelled ? QStringLiteral("任务已中止") : QStringLiteral("AI 视觉整理完成"))
-                          .arg(okCnt)
-                          .arg(failCnt > 0 ? QStringLiteral("，失败 %1 项").arg(failCnt) : QString()),
+            //: %1 是「任务已中止」或「AI 视觉整理完成」；%2 为空，或是「，失败 N 项」
+            showToast(tr("%1：成功 %n 项%2", nullptr, okCnt)
+                          .arg(cancelled ? tr("任务已中止") : tr("AI 视觉整理完成"),
+                               //: 拼在结果提示末尾的补充，前面是「…成功 N 项」或「…N 项已向量化」
+                               failCnt > 0 ? tr("，失败 %n 项", nullptr, failCnt) : QString()),
                       failCnt > 0 ? QStringLiteral("warn") : QStringLiteral("ok"));
             refreshBatches();
         },
@@ -309,7 +310,7 @@ void AiMcpController::runVisionBatch(const QString& mode, const QStringList& ass
 
 void AiMcpController::buildSemanticIndex(const QStringList& assetIds) {
     if (m_aiTaskRunning) {
-        showToast(QStringLiteral("已有后台 AI 任务正在执行"), QStringLiteral("info"));
+        showToast(tr("已有后台 AI 任务正在执行"), QStringLiteral("info"));
         return;
     }
     if (!m_engine || !m_engine->engineHandle().isValid() || !m_library || !m_library->libraryOpen()) {
@@ -318,7 +319,7 @@ void AiMcpController::buildSemanticIndex(const QStringList& assetIds) {
 
     m_aiTaskRunning = true;
     m_aiTaskIsGlobal = false;
-    m_aiTaskLabel = QStringLiteral("构建语义向量索引");
+    m_aiTaskLabel = tr("构建语义向量索引");
     m_aiTaskDone = 0;
     m_aiTaskTotal = assetIds.size();
     m_aiTaskCurrentItem.clear();
@@ -337,16 +338,17 @@ void AiMcpController::buildSemanticIndex(const QStringList& assetIds) {
             m_aiTaskRunning = false;
             emit aiTaskChanged();
             if (!res.isOk()) {
-                showToast(QStringLiteral("语义索引构建失败：%1").arg(res.message),
+                showToast(tr("语义索引构建失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const int indexed = obj.value(QStringLiteral("indexed")).toInt(0);
             const int failed = obj.value(QStringLiteral("failed")).toInt(0);
-            showToast(QStringLiteral("语义索引已更新：%1 项已向量化%2")
-                          .arg(indexed)
-                          .arg(failed > 0 ? QStringLiteral("，失败 %1 项").arg(failed) : QString()),
+            //: %1 为空，或是「，失败 N 项」
+            showToast(tr("语义索引已更新：%n 项已向量化%1", nullptr, indexed)
+                          //: 拼在结果提示末尾的补充，前面是「…成功 N 项」或「…N 项已向量化」
+                          .arg(failed > 0 ? tr("，失败 %n 项", nullptr, failed) : QString()),
                       failed > 0 ? QStringLiteral("warn") : QStringLiteral("ok"));
             refreshSemanticStats();
         },
@@ -373,7 +375,7 @@ void AiMcpController::refreshSemanticStats() {
 
 void AiMcpController::cancelAiTask() {
     miaopic_ai_cancel_bg_task();
-    showToast(QStringLiteral("正在中止当前 AI 后台任务..."), QStringLiteral("info"));
+    showToast(tr("正在中止当前 AI 后台任务..."), QStringLiteral("info"));
 }
 
 void AiMcpController::runNlSearch(const QString& naturalQuery) {
@@ -401,7 +403,7 @@ void AiMcpController::runNlSearch(const QString& naturalQuery) {
             m_nlSearching = false;
             if (!res.isOk()) {
                 emit nlSearchChanged();
-                showToast(QStringLiteral("AI 自然语言搜索失败：%1").arg(res.message),
+                showToast(tr("AI 自然语言搜索失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
@@ -425,7 +427,7 @@ void AiMcpController::runNlSearch(const QString& naturalQuery) {
                 if (!ids.isEmpty()) {
                     const QString baseLabel = !sem.isEmpty() ? sem : origQuery;
                     const QString label = !omni.isEmpty()
-                                              ? QStringLiteral("%1（%2）").arg(baseLabel, omni)
+                                              ? /*: %1 是相似搜索的名称，%2 是附加的搜索条件。英语在左括号前加一个空格并用半角括号 */ tr("%1（%2）").arg(baseLabel, omni)
                                               : (!origQuery.isEmpty() ? origQuery : baseLabel);
                     if (m_shell) m_shell->setActivePage(QStringLiteral("gallery"));
                     if (m_library) {
@@ -434,18 +436,19 @@ void AiMcpController::runNlSearch(const QString& naturalQuery) {
                     if (!notice.isEmpty()) {
                         showToast(notice, QStringLiteral("info"));
                     } else if (ids.size() > LibraryController::kSimilarInitialPageSize) {
-                        showToast(QStringLiteral("视觉搜图完成：共找到 %1 张匹配素材（先显示前 200 张，可点击「加载更多」每次追加 500 张）")
-                                      .arg(ids.size()),
+                        showToast(tr("视觉搜图完成：共找到 %n 张匹配素材（先显示前 200 张，可点击「加载更多」每次追加 500 张）",
+                                     nullptr, static_cast<int>(ids.size())),
                                   QStringLiteral("ok"));
                     } else {
-                        showToast(QStringLiteral("视觉搜图完成：找到 %1 张匹配素材").arg(ids.size()),
+                        showToast(tr("视觉搜图完成：找到 %n 张匹配素材", nullptr,
+                                     static_cast<int>(ids.size())),
                                   QStringLiteral("ok"));
                     }
                 } else {
                     if (m_library) m_library->clearSimilarFilter();
                     showToast(!notice.isEmpty()
                                   ? notice
-                                  : QStringLiteral("未找到与「%1」视觉匹配的素材").arg(origQuery),
+                                  : tr("未找到与「%1」视觉匹配的素材").arg(origQuery),
                               QStringLiteral("info"));
                 }
                 return;
@@ -460,7 +463,8 @@ void AiMcpController::runNlSearch(const QString& naturalQuery) {
             if (!notice.isEmpty()) {
                 showToast(notice, QStringLiteral("info"));
             } else {
-                showToast(QStringLiteral("检索完成：%1（命中 %2 项）").arg(explanation).arg(total),
+                //: %1 是 AI 对本次检索条件的文字说明
+                showToast(tr("检索完成：%1（命中 %n 项）", nullptr, total).arg(explanation),
                           QStringLiteral("ok"));
             }
         },

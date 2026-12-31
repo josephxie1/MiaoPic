@@ -19,7 +19,7 @@ Rectangle {
 
     FolderDialog {
         id: relocateDialog
-        title: "选择新的素材库根目录"
+        title: qsTr("选择新的素材库根目录")
         onAccepted: {
             if (bannerRoot.pendingRelocateRootId.length > 0) {
                 LibraryController.relocateRoot(
@@ -53,7 +53,7 @@ Rectangle {
 
             MText {
                 Layout.fillWidth: true
-                text: LibraryController.offlineRootCount + " 个存储目录离线（数据已保留）"
+                text: qsTr("%n 个存储目录离线（数据已保留）", "", LibraryController.offlineRootCount)
                 color: Theme.textEmphasis
                 fontSize: Theme.fontSizeMd
                 fontWeight: Theme.weightEmphasis
@@ -61,7 +61,7 @@ Rectangle {
             }
 
             MButton {
-                text: "重新检测"
+                text: qsTr("重新检测")
                 compact: true
                 variant: "default"
                 onClicked: LibraryController.refreshOffline(true)
@@ -86,7 +86,7 @@ Rectangle {
                 }
 
                 MButton {
-                    text: "重新定位…"
+                    text: qsTr("重新定位…")
                     compact: true
                     pill: true
                     variant: "primary"

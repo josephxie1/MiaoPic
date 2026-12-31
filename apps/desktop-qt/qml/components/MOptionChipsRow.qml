@@ -155,6 +155,10 @@ Item {
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: chipsRoot.extractLabel(segBtn.modelData)
                     Accessible.checked: segBtn.isAct
+                    // 读屏与辅助功能的操作入口：没有它，这个选项只能用真实鼠标点。
+                    // 单选 / 复选角色在 macOS 上收到的是「切换」动作，其它平台是「按下」，两个都接。
+                    Accessible.onPressAction: { if (chipsRoot.isEntryEnabled(segBtn.modelData)) chipsRoot.selected(segBtn.optVal) }
+                    Accessible.onToggleAction: { if (chipsRoot.isEntryEnabled(segBtn.modelData)) chipsRoot.selected(segBtn.optVal) }
 
                     Behavior on color { ColorAnimation { duration: Theme.animMicro } }
 
@@ -217,6 +221,8 @@ Item {
                 Accessible.role: chipsRoot.multiSelect ? Accessible.CheckBox : Accessible.RadioButton
                 Accessible.name: chipsRoot.extractLabel(optChip.modelData)
                 Accessible.checked: optChip.isAct
+                Accessible.onPressAction: { if (chipsRoot.isEntryEnabled(optChip.modelData)) chipsRoot.selected(optChip.optVal) }
+                Accessible.onToggleAction: { if (chipsRoot.isEntryEnabled(optChip.modelData)) chipsRoot.selected(optChip.optVal) }
 
                 Behavior on color { ColorAnimation { duration: Theme.animMicro } }
                 Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }

@@ -31,7 +31,7 @@ ColumnLayout {
         MText {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            text: "插件与扩展信息"
+            text: qsTr("插件与扩展信息")
             color: Theme.textSecondary
             fontSize: Theme.fontSizeXs
             fontWeight: Theme.weightEmphasis
@@ -40,14 +40,15 @@ ColumnLayout {
 
         MText {
             visible: PluginController.running
-            text: "执行中…"
+            text: qsTr("执行中…")
             color: Theme.accentText
             fontSize: Theme.fontSizeXs
         }
 
         MButton {
             visible: PluginController.running
-            text: "中止"
+            //: 按钮，中止正在执行的插件动作
+            text: qsTr("中止")
             compact: true
             variant: "danger"
             onClicked: PluginController.cancelRunningAction()
@@ -146,7 +147,7 @@ ColumnLayout {
                             iconName: "copy"
                             iconSize: 12
                             circular: true
-                            tooltipText: "复制此字段"
+                            tooltipText: qsTr("复制此字段")
                             buttonSize: 24
                             onClicked: OrganizeController.copyTextToClipboard(mRow.mVal, String(mRow.modelData.label || mRow.mKey))
                         }
@@ -199,8 +200,8 @@ ColumnLayout {
         Layout.preferredWidth: 0
         visible: panelRoot.metaItems.length === 0 && panelRoot.assetId.length > 0
         text: panelRoot.actions.length > 0
-            ? "点击上方按钮提取扩展信息"
-            : "暂无扩展信息"
+            ? qsTr("点击上方按钮提取扩展信息")
+            : qsTr("暂无扩展信息")
         color: Theme.textMuted
         fontSize: Theme.fontSizeXs
         wrap: true

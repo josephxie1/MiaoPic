@@ -18,7 +18,7 @@ Item {
     readonly property bool usingExternalReveal: inspectorRoot.externalReveal >= 0
     property int selectedCount: 0
     property string previewImageUrl: ""
-    property string assetTitle: "未选中"
+    property string assetTitle: qsTr("未选中")
     property string assetDimensions: "—"
     property string assetFormat: "—"
 
@@ -26,7 +26,7 @@ Item {
 
     property string hoveredHex: ""
     readonly property var paletteExportModes: [{ id: "css", lbl: "CSS" }, { id: "json", lbl: "JSON" }, { id: "hex", lbl: "HEX" }]
-    readonly property var hdrLabels: ({ pq: "HDR (PQ)", hlg: "HDR (HLG)", scene_linear: "HDR (线性)", gain_map: "HDR (增益图)" })
+    readonly property var hdrLabels: ({ pq: "HDR (PQ)", hlg: "HDR (HLG)", scene_linear: qsTr("HDR (线性)"), gain_map: qsTr("HDR (增益图)") })
 
     readonly property var detail: OrganizeController.activeDetail
     readonly property bool hasDetail: inspectorRoot.selectedCount === 1 && detail && detail.id !== undefined && String(detail.id).length > 0
@@ -53,19 +53,23 @@ Item {
         if (inspectorRoot.hasDetail) {
             const d = inspectorRoot.detail
             const cm = d.colorMode ? String(d.colorMode) : "RGB"
-            const bd = d.bitDepth ? (" " + String(d.bitDepth) + "位") : ""
+            const bd = d.bitDepth ? (" " + qsTr("%1位").arg(String(d.bitDepth))) : ""
             return [
-                { k: "分辨率", v: d.dimensions ? String(d.dimensions) : "—" },
-                { k: "大小", v: d.fileSizeText ? String(d.fileSizeText) : "—" },
-                { k: "格式", v: (d.extUpper ? String(d.extUpper) : "图像") + " · " + cm + bd },
-                { k: "导入", v: d.importedAtText ? String(d.importedAtText) : "—" }
+                { k: qsTr("分辨率"), v: d.dimensions ? String(d.dimensions) : "—" },
+                //: 详情面板规格卡的标题，下面显示素材文件的体积
+                { k: qsTr("大小"), v: d.fileSizeText ? String(d.fileSizeText) : "—" },
+                { k: qsTr("格式"), v: (d.extUpper ? String(d.extUpper) : qsTr("图像")) + " · " + cm + bd },
+                //: 详情面板规格卡的标题，下面显示素材的导入时间
+                { k: qsTr("导入"), v: d.importedAtText ? String(d.importedAtText) : "—" }
             ]
         }
         return [
-            { k: "已选", v: inspectorRoot.selectedCount > 0 ? (inspectorRoot.selectedCount + " 项") : "—" },
-            { k: "分辨率", v: inspectorRoot.assetDimensions },
-            { k: "格式", v: inspectorRoot.assetFormat },
-            { k: "图库", v: LibraryController.libraryOpen ? (LibraryController.currentAssetCount + " 项") : "未打开" }
+            //: 详情面板规格卡的标题，下面显示当前选中的素材数量
+            { k: qsTr("已选"), v: inspectorRoot.selectedCount > 0 ? qsTr("%n 项", "", inspectorRoot.selectedCount) : "—" },
+            { k: qsTr("分辨率"), v: inspectorRoot.assetDimensions },
+            { k: qsTr("格式"), v: inspectorRoot.assetFormat },
+            //: 详情面板规格卡的标题，下面显示当前素材库里的素材总数；「未打开」指还没有打开任何素材库
+            { k: qsTr("图库"), v: LibraryController.libraryOpen ? qsTr("%n 项", "", LibraryController.currentAssetCount) : qsTr("未打开") }
         ]
     }
 
@@ -74,10 +78,10 @@ Item {
         const d = inspectorRoot.detail
         const rows = []
         const hLbl = inspectorRoot.hdrLabels[d.hdrType ? String(d.hdrType) : ""] || ""
-        if (hLbl.length > 0) rows.push({ k: "动态范围", v: hLbl })
-        if (d.iccProfile && String(d.iccProfile).length > 0) rows.push({ k: "色彩配置", v: String(d.iccProfile) })
-        if (d.rootName && String(d.rootName).length > 0) rows.push({ k: "所属卷", v: String(d.rootName) })
-        if (d.absPath && String(d.absPath).length > 0) rows.push({ k: "路径", v: String(d.absPath) })
+        if (hLbl.length > 0) rows.push({ k: qsTr("动态范围"), v: hLbl })
+        if (d.iccProfile && String(d.iccProfile).length > 0) rows.push({ k: qsTr("色彩配置"), v: String(d.iccProfile) })
+        if (d.rootName && String(d.rootName).length > 0) rows.push({ k: qsTr("所属卷"), v: String(d.rootName) })
+        if (d.absPath && String(d.absPath).length > 0) rows.push({ k: qsTr("路径"), v: String(d.absPath) })
         return rows
     }
 
@@ -141,18 +145,18 @@ Item {
                 Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 4
                 MText {
                     Layout.fillWidth: true; Layout.minimumWidth: 0
-                    text: inspectorRoot.selectedCount > 1 ? ("已选 " + inspectorRoot.selectedCount + " 项") : "详情"
+                    text: inspectorRoot.selectedCount > 1 ? qsTr("已选 %n 项", "", inspectorRoot.selectedCount) : qsTr("详情")
                     color: Theme.textPrimary; fontSize: Theme.fontSizeMd; fontWeight: Theme.weightEmphasis; elideRight: true
                 }
                 MIconButton {
                     iconName: "pin"; buttonSize: 28; iconSize: 15; circular: true
                     active: AppShellController.inspectorPinned
-                    tooltipText: AppShellController.inspectorPinned ? "取消固定" : "固定面板"
+                    tooltipText: AppShellController.inspectorPinned ? qsTr("取消固定") : qsTr("固定面板")
                     onClicked: AppShellController.toggleInspectorPinned()
                 }
                 MIconButton {
                     iconName: "close"; iconSize: 14; buttonSize: 28; circular: true
-                    tooltipText: "关闭 (I)"
+                    tooltipText: qsTr("关闭 (I)")
                     onClicked: AppShellController.inspectorOpen = false
                 }
             }
@@ -187,7 +191,7 @@ Item {
                     }
                     MText {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: inspectorRoot.selectedCount > 1 ? ("已选 " + inspectorRoot.selectedCount + " 项") : "未选中"
+                        text: inspectorRoot.selectedCount > 1 ? qsTr("已选 %n 项", "", inspectorRoot.selectedCount) : qsTr("未选中")
                         color: Theme.textMuted; fontSize: Theme.fontSizeXs
                     }
                 }
@@ -201,7 +205,7 @@ Item {
                     scale: opacity > 0.5 ? 1.0 : 0.92
                     Behavior on opacity { NumberAnimation { duration: Theme.animMicro; easing.type: Easing.OutCubic } }
                     Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutQuart } }
-                    MText { id: previewHintLbl; anchors.centerIn: parent; text: "大图"; color: Theme.textPrimary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
+                    MText { id: previewHintLbl; anchors.centerIn: parent; /*: 鼠标悬停在详情面板缩略图上时出现的小徽章，表示点击可打开大图查看 */ text: qsTr("大图"); color: Theme.textPrimary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
                 }
 
                 MouseArea {
@@ -244,7 +248,7 @@ Item {
                             Binding {
                                 target: inlineTitleInput; property: "text"
                                 value: inspectorRoot.hasDetail ? String(inspectorRoot.detail.fileName)
-                                    : (inspectorRoot.selectedCount > 1 ? ("已选 " + inspectorRoot.selectedCount + " 项") : inspectorRoot.assetTitle)
+                                    : (inspectorRoot.selectedCount > 1 ? qsTr("已选 %n 项", "", inspectorRoot.selectedCount) : inspectorRoot.assetTitle)
                                 when: !inlineTitleInput.activeFocus; restoreMode: Binding.RestoreNone
                             }
                             onActiveFocusChanged: {
@@ -315,7 +319,7 @@ Item {
                         visible: inspectorRoot.detailOffline
                         implicitWidth: offlineLbl.implicitWidth + 12; implicitHeight: 20; radius: 10
                         color: Theme.statusBusySoft; border.width: 1; border.color: Theme.statusBusyRing
-                        MText { id: offlineLbl; anchors.centerIn: parent; text: "离线卷"; color: Theme.statusBusy; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
+                        MText { id: offlineLbl; anchors.centerIn: parent; /*: 状态徽章：这张素材所在的磁盘卷当前处于离线状态 */ text: qsTr("离线卷"); color: Theme.statusBusy; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
                     }
                     RowLayout {
                         visible: inspectorRoot.hasDetail
@@ -324,7 +328,7 @@ Item {
                             objectName: "inspectorFetchOriginalBtn"
                             visible: SyncController.isManagedLibrary && SyncController.remotePath.length > 0
                             iconName: "download"; iconSize: 14
-                            tooltipText: "下载远端原图"
+                            tooltipText: qsTr("下载远端原图")
                             buttonSize: 26; circular: true
                             enabled: inspectorRoot.detailId.length > 0 && !SyncController.syncing
                             onClicked: SyncController.fetchOriginal(inspectorRoot.detailId)
@@ -332,7 +336,7 @@ Item {
                         MIconButton {
                             objectName: "inspectorRevealInExplorerBtn"
                             iconName: "folder"; iconSize: 14
-                            tooltipText: "在文件夹中显示"
+                            tooltipText: qsTr("在文件夹中显示")
                             buttonSize: 26; circular: true
                             enabled: !inspectorRoot.detailOffline
                             onClicked: TransferController.revealInExplorer(inspectorRoot.detailId)
@@ -340,7 +344,7 @@ Item {
                         MIconButton {
                             objectName: "inspectorOpenDefaultAppBtn"
                             iconName: "external"; iconSize: 13
-                            tooltipText: "默认应用打开"
+                            tooltipText: qsTr("默认应用打开")
                             buttonSize: 26; circular: true
                             enabled: !inspectorRoot.detailOffline
                             onClicked: TransferController.openWithDefaultApp(inspectorRoot.detailId)
@@ -360,7 +364,7 @@ Item {
                         fieldHeight: 28; radius: Theme.radiusSm; bgColor: Theme.bgInput
                         focusBorderColor: Theme.accentRing; textColor: Theme.syntaxText
                         monospace: true; fontSize: Theme.fontSizeXs; readOnly: LibraryController.readOnly
-                        placeholder: "来源链接…"
+                        placeholder: qsTr("来源链接…")
                         Binding {
                             target: urlInput; property: "text"
                             value: inspectorRoot.hasDetail && inspectorRoot.detail.sourceUrl ? String(inspectorRoot.detail.sourceUrl) : ""
@@ -405,11 +409,11 @@ Item {
                     MIconButton {
                         objectName: "inspectorOpenSourceUrlBtn"
                         visible: inspectorRoot.hasDetail && inspectorRoot.detail.sourceUrl && String(inspectorRoot.detail.sourceUrl).length > 0
-                        iconName: "globe"; iconSize: 14; tooltipText: "打开链接"; buttonSize: 26; circular: true
+                        iconName: "globe"; iconSize: 14; tooltipText: qsTr("打开链接"); buttonSize: 26; circular: true
                         onClicked: {
                             const rawUrl = String((inspectorRoot.detail && inspectorRoot.detail.sourceUrl) || "").trim()
                             if (!inspectorRoot.isSafeHttpUrl(rawUrl)) {
-                                AppShellController.showToast("已拦截非网页链接（仅支持 http:// 或 https://）", "warn")
+                                AppShellController.showToast(qsTr("已拦截非网页链接（仅支持 http:// 或 https://）"), "warn")
                                 return
                             }
                             Qt.openUrlExternally(rawUrl)
@@ -450,7 +454,7 @@ Item {
                     MText {
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
-                        text: "选择素材查看色彩、EXIF 与规格"
+                        text: qsTr("选择素材查看色彩、EXIF 与规格")
                         color: Theme.textSecondary
                         fontSize: Theme.fontSizeXs
                         wrap: true
@@ -465,7 +469,7 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 4
-                    MText { Layout.fillWidth: true; Layout.minimumWidth: 0; text: "主色调"; color: Theme.textSecondary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true }
+                    MText { Layout.fillWidth: true; Layout.minimumWidth: 0; text: qsTr("主色调"); color: Theme.textSecondary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true }
                     MText { visible: inspectorRoot.hoveredHex.length > 0; text: inspectorRoot.hoveredHex; color: Theme.accentText; fontFamily: Theme.fontMono; tabularNums: true; fontSize: Theme.fontSizeXs }
                     Repeater {
                         model: inspectorRoot.paletteExportModes
@@ -510,7 +514,7 @@ Item {
                                         inspectorRoot.hoveredHex = String(swRect.modelData.hex) + (pct > 0 ? (" · " + pct + "%") : "")
                                     }
                                     onExited: inspectorRoot.hoveredHex = ""
-                                    onClicked: OrganizeController.copyTextToClipboard(String(swRect.modelData.hex), "色值")
+                                    onClicked: OrganizeController.copyTextToClipboard(String(swRect.modelData.hex), qsTr("色值"))
                                 }
                             }
                         }

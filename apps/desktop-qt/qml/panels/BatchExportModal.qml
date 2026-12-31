@@ -9,7 +9,7 @@ import MiaoPic
 MModal {
     id: expModal
 
-    title: "批量导出"
+    title: qsTr("批量导出")
     dialogWidth: 540
 
     property var pendingAssetIds: []
@@ -20,7 +20,7 @@ MModal {
     property string renamePattern: "{name}"
 
     function openForAssets(ids: var): void {
-        if (!ids || ids.length === 0) { AppShellController.showToast("请先选择要导出的素材", "info"); return }
+        if (!ids || ids.length === 0) { AppShellController.showToast(qsTr("请先选择要导出的素材"), "info"); return }
         expModal.pendingAssetIds = ids
         expModal.open = true
     }
@@ -36,21 +36,21 @@ MModal {
 
     FolderDialog {
         id: destPicker
-        title: "选择导出目录"
+        title: qsTr("选择导出目录")
         onAccepted: expModal.destDir = StudioController.urlToLocalPath(selectedFolder)
     }
 
     // 1. 待导出数量与目标目录
     RowLayout {
         Layout.fillWidth: true; spacing: 8
-        MPill { label: "待导出 " + (expModal.pendingAssetIds ? expModal.pendingAssetIds.length : 0) + " 项"; active: true }
+        MPill { label: qsTr("待导出 %n 项", "", expModal.pendingAssetIds ? expModal.pendingAssetIds.length : 0); active: true }
         MText {
             Layout.fillWidth: true
-            text: expModal.destDir.length > 0 ? expModal.destDir : "请选择导出目录..."
+            text: expModal.destDir.length > 0 ? expModal.destDir : qsTr("请选择导出目录...")
             color: expModal.destDir.length > 0 ? Theme.textPrimary : Theme.textMuted
             fontSize: Theme.fontSizeXs; elideRight: true
         }
-        MButton { text: "选择目录..."; compact: true; onClicked: destPicker.open() }
+        MButton { text: qsTr("选择目录..."); compact: true; onClicked: destPicker.open() }
     }
 
     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
@@ -58,10 +58,10 @@ MModal {
     // 2. 输出格式
     RowLayout {
         Layout.fillWidth: true; spacing: 8
-        MText { text: "输出格式"; color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
+        MText { text: qsTr("输出格式"); color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
         Item { Layout.fillWidth: true }
         MOptionChipsRow {
-            model: [{ id: "original", label: "原格式" }, { id: "webp", label: "WebP" }, { id: "png", label: "PNG" }, { id: "jpg", label: "JPEG" }]
+            model: [{ id: "original", label: qsTr("原格式") }, { id: "webp", label: "WebP" }, { id: "png", label: "PNG" }, { id: "jpg", label: "JPEG" }]
             currentValue: expModal.targetFormat
             onSelected: (v) => expModal.targetFormat = String(v)
         }
@@ -70,10 +70,10 @@ MModal {
     // 3. 长边缩放（Lanczos3）
     RowLayout {
         Layout.fillWidth: true; spacing: 8
-        MText { text: "尺寸限制"; color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
+        MText { text: qsTr("尺寸限制"); color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
         Item { Layout.fillWidth: true }
         MOptionChipsRow {
-            model: [{ px: 0, label: "原尺寸" }, { px: 3840, label: "4K" }, { px: 2048, label: "2K" }, { px: 1920, label: "1920px" }, { px: 1024, label: "1024px" }]
+            model: [{ px: 0, label: qsTr("原尺寸") }, { px: 3840, label: "4K" }, { px: 2048, label: "2K" }, { px: 1920, label: "1920px" }, { px: 1024, label: "1024px" }]
             currentValue: expModal.maxEdge
             onSelected: (v) => expModal.maxEdge = Number(v)
         }
@@ -83,7 +83,7 @@ MModal {
     RowLayout {
         visible: expModal.targetFormat === "webp" || expModal.targetFormat === "jpg"
         Layout.fillWidth: true; spacing: 8
-        MText { text: "编码质量"; color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
+        MText { text: qsTr("编码质量"); color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
         Item { Layout.fillWidth: true }
         MOptionChipsRow {
             model: [75, 85, 90, 96, 100]
@@ -99,7 +99,7 @@ MModal {
 
         RowLayout {
             Layout.fillWidth: true; spacing: 6
-            MText { text: "命名模板"; color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
+            MText { text: qsTr("命名模板"); color: Theme.textSecondary; fontSize: Theme.fontSizeSm }
             Item { Layout.fillWidth: true }
             MOptionChipsRow {
                 model: ["{name}", "{name}_{w}x{h}", "{index}_{name}"]
@@ -139,9 +139,9 @@ MModal {
     RowLayout {
         Layout.fillWidth: true; spacing: 8
         MText { Layout.fillWidth: true; text: StudioController.lastExportSummary; color: Theme.textSecondary; fontSize: Theme.fontSizeXs; elideRight: true }
-        MButton { text: "取消"; compact: true; pill: true; variant: "ghost"; onClicked: expModal.closed() }
+        MButton { text: qsTr("取消"); compact: true; pill: true; variant: "ghost"; onClicked: expModal.closed() }
         MButton {
-            text: StudioController.exportRunning ? "导出中…" : "开始导出"
+            text: StudioController.exportRunning ? qsTr("导出中…") : qsTr("开始导出")
             compact: true; pill: true; variant: "primary"
             enabled: !StudioController.exportRunning && expModal.destDir.length > 0 && expModal.pendingAssetIds.length > 0
             onClicked: StudioController.runBatchExport(

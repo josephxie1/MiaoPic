@@ -337,13 +337,13 @@ void SystemTrayHelper::showContextMenu() {
     if (menu == nullptr) return;
 
     const bool mainVisible = m_mainWindowVisibleProvider ? m_mainWindowVisibleProvider() : true;
-    AppendMenuW(menu, MF_STRING, kCmdShowWindow, L"显示主窗口");
+    AppendMenuW(menu, MF_STRING, kCmdShowWindow, tr("显示主窗口").toStdWString().c_str());
     if (mainVisible) {
-        AppendMenuW(menu, MF_STRING, kCmdHideToTray, L"隐藏到托盘");
+        AppendMenuW(menu, MF_STRING, kCmdHideToTray, tr("隐藏到托盘").toStdWString().c_str());
     }
-    AppendMenuW(menu, MF_STRING, kCmdOpenPreferences, L"偏好设置...");
+    AppendMenuW(menu, MF_STRING, kCmdOpenPreferences, tr("偏好设置...").toStdWString().c_str());
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, kCmdQuitApp, L"退出 MiaoPic");
+    AppendMenuW(menu, MF_STRING, kCmdQuitApp, tr("退出 MiaoPic").toStdWString().c_str());
     SetMenuDefaultItem(menu, kCmdShowWindow, FALSE);
 
     POINT pt{};

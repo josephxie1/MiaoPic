@@ -15,18 +15,18 @@ MModal {
 
     readonly property bool isSmartCreate: actionModal.actionMode === "createSmartFolder"
     readonly property var titleMap: ({
-        renameFolder: "重命名文件夹",
-        renameTag: "重命名标签",
-        createSmartFolder: "保存为智能文件夹",
-        renameSmartFolder: "重命名智能文件夹",
-        createBoard: "新建白板",
-        createBoardWithAssets: "新建白板",
-        renameBoard: "重命名白板"
+        renameFolder: qsTr("重命名文件夹"),
+        renameTag: qsTr("重命名标签"),
+        createSmartFolder: qsTr("保存为智能文件夹"),
+        renameSmartFolder: qsTr("重命名智能文件夹"),
+        createBoard: qsTr("新建白板"),
+        createBoardWithAssets: qsTr("新建白板"),
+        renameBoard: qsTr("重命名白板")
     })
 
     function openCreateBoardWithAssets(ids: var): void {
         actionModal.pendingAssetIds = ids || []
-        openAction("createBoardWithAssets", "", "新建白板", "")
+        openAction("createBoardWithAssets", "", qsTr("新建白板"), "")
     }
 
     function openAction(mode: string, id: string, initialText: string, queryText: string): void {
@@ -66,26 +66,26 @@ MModal {
         actionModal.closed()
     }
 
-    title: actionModal.titleMap[actionModal.actionMode] || (actionModal.targetId.length > 0 ? "新建子文件夹" : "新建文件夹")
+    title: actionModal.titleMap[actionModal.actionMode] || (actionModal.targetId.length > 0 ? qsTr("新建子文件夹") : qsTr("新建文件夹"))
     dialogWidth: isSmartCreate ? 420 : 380
 
     ColumnLayout {
         Layout.fillWidth: true; spacing: 8
 
-        MText { visible: actionModal.isSmartCreate; text: "名称"; color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
+        MText { visible: actionModal.isSmartCreate; text: qsTr("名称"); color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
         MTextField {
             id: nameInput
-            placeholder: actionModal.isSmartCreate ? "例如：高星暖黄海报…" : "输入名称…"
+            placeholder: actionModal.isSmartCreate ? qsTr("例如：高星暖黄海报…") : qsTr("输入名称…")
             onAccepted: actionModal.submit()
         }
 
-        MText { visible: actionModal.isSmartCreate; text: "搜索条件（如 A/C=暖黄 W+2000 *+4）"; color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
+        MText { visible: actionModal.isSmartCreate; /*: 括号里是搜索语法示例，A/C=暖黄、W+2000、*+4 都由程序解析；翻译时示例要保持为程序能识别的写法 */ text: qsTr("搜索条件（如 A/C=暖黄 W+2000 *+4）"); color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
         MTextField {
             id: queryInput
             visible: actionModal.isSmartCreate
             monospace: true
             fontSize: Theme.fontSizeXs
-            placeholder: "输入搜索条件…"
+            placeholder: qsTr("输入搜索条件…")
             onAccepted: actionModal.submit()
         }
     }
@@ -93,9 +93,9 @@ MModal {
     RowLayout {
         Layout.fillWidth: true; Layout.topMargin: 4; spacing: 8
         Item { Layout.fillWidth: true }
-        MButton { text: "取消"; compact: true; pill: true; variant: "ghost"; onClicked: { actionModal.open = false; actionModal.closed() } }
+        MButton { text: qsTr("取消"); compact: true; pill: true; variant: "ghost"; onClicked: { actionModal.open = false; actionModal.closed() } }
         MButton {
-            text: actionModal.actionMode.indexOf("rename") === 0 ? "重命名" : (actionModal.isSmartCreate ? "保存" : "创建")
+            text: actionModal.actionMode.indexOf("rename") === 0 ? qsTr("重命名") : (actionModal.isSmartCreate ? qsTr("保存") : qsTr("创建"))
             compact: true; pill: true; variant: "primary"
             enabled: nameInput.text.trim().length > 0 && (!actionModal.isSmartCreate || queryInput.text.trim().length > 0)
             onClicked: actionModal.submit()

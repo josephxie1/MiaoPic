@@ -9,7 +9,7 @@ import MiaoPic
 MModal {
     id: tagsModal
 
-    title: "AI 建议新标签审核池"
+    title: qsTr("AI 建议新标签审核池")
     dialogWidth: 720
     open: AiMcpController.suggestedTagsModalOpen
 
@@ -41,13 +41,14 @@ MModal {
         showDivider: false
         surfaceCard: true
         Layout.fillWidth: true
-        title: "受控词表防污染护栏"
+        title: qsTr("受控词表防污染护栏")
         description: AiMcpController.allowAiFreeTags
-            ? "当前允许 AI 自由创建新标签（可能产生同义重复标签）"
-            : "严格受控（推荐）：AI 未命中现有词表的新标签一律拦截至此审核，绝不污染正式标签库"
+            ? qsTr("当前允许 AI 自由创建新标签（可能产生同义重复标签）")
+            : qsTr("严格受控（推荐）：AI 未命中现有词表的新标签一律拦截至此审核，绝不污染正式标签库")
 
         MToggleSwitch {
-            label: "严格受控"
+            //: 开关的标签，指 AI 打标签时严格受现有受控词表约束、不允许自由新建标签
+            label: qsTr("严格受控")
             labelPosition: "left"
             enabled: !LibraryController.readOnly && LibraryController.libraryOpen
             checked: !AiMcpController.allowAiFreeTags
@@ -60,12 +61,12 @@ MModal {
         spacing: 8
         MText {
             Layout.fillWidth: true
-            text: "待审候选标签：" + AiMcpController.suggestedTags.length + " 项（按 AI 命中频次排序）"
+            text: qsTr("待审候选标签：%n 项（按 AI 命中频次排序）", "", AiMcpController.suggestedTags.length)
             color: Theme.textSecondary
             fontSize: Theme.fontSizeXs
         }
         MButton {
-            text: "刷新"
+            text: qsTr("刷新")
             variant: "ghost"
             compact: true
             onClicked: AiMcpController.refreshSuggestedTags("pending")
@@ -80,7 +81,7 @@ MModal {
 
         MText {
             anchors.centerIn: parent
-            text: "暂无被受控词表拦截的待审新标签"
+            text: qsTr("暂无被受控词表拦截的待审新标签")
             color: Theme.textMuted
             fontSize: Theme.fontSizeSm
         }
@@ -134,8 +135,8 @@ MModal {
                         }
                         MText {
                             Layout.fillWidth: true
-                            text: "命中 " + Number(sugRow.modelData.hitCount || 1) + " 次 · 关联 " + sugRow.assetCnt + " 项素材"
-                                + (String(sugRow.modelData.groupHint || "").length > 0 ? (" · 建议分组：" + String(sugRow.modelData.groupHint)) : "")
+                            text: qsTr("命中 %n 次", "", Number(sugRow.modelData.hitCount || 1)) + " · " + qsTr("关联 %n 项素材", "", sugRow.assetCnt)
+                                + (String(sugRow.modelData.groupHint || "").length > 0 ? (" · " + qsTr("建议分组：%1").arg(String(sugRow.modelData.groupHint))) : "")
                             color: Theme.textMuted
                             fontSize: Theme.fontSizeXs
                             elideRight: true
@@ -143,14 +144,14 @@ MModal {
                     }
 
                     MButton {
-                        text: "采纳为正式标签"
+                        text: qsTr("采纳为正式标签")
                         variant: "primary"
                         compact: true
                         enabled: !LibraryController.readOnly
                         onClicked: AiMcpController.acceptSuggestedTag(sugRow.rowId)
                     }
                     MButton {
-                        text: sugRow.mappingExpanded ? "收起映射" : "映射到已有"
+                        text: sugRow.mappingExpanded ? qsTr("收起映射") : qsTr("映射到已有")
                         compact: true
                         enabled: !LibraryController.readOnly
                         onClicked: {
@@ -159,7 +160,8 @@ MModal {
                         }
                     }
                     MButton {
-                        text: "忽略"
+                        //: 按钮，忽略（丢弃）这一条 AI 建议的新标签
+                        text: qsTr("忽略")
                         variant: "ghost"
                         compact: true
                         enabled: !LibraryController.readOnly
@@ -175,7 +177,7 @@ MModal {
 
                     MTextField {
                         Layout.fillWidth: true
-                        placeholder: "筛选已有正式标签并点击映射（自动记入同义词别名表）..."
+                        placeholder: qsTr("筛选已有正式标签并点击映射（自动记入同义词别名表）...")
                         onEdited: (t) => tagsModal.tagSearchFilter = t
                         Binding on text { value: tagsModal.tagSearchFilter; restoreMode: Binding.RestoreNone }
                     }

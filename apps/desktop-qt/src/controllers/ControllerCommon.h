@@ -208,14 +208,17 @@ inline QString formatBytes(qint64 bytes) {
 inline QString formatExportSuccessNotice(int exported, int failed, const QString& firstName) {
     QString msg;
     if (exported == 1 && !firstName.isEmpty()) {
-        msg = QStringLiteral("已成功导出 %1").arg(firstName);
+        msg = QCoreApplication::translate("MiaoPic", "已成功导出 %1").arg(firstName);
     } else if (!firstName.isEmpty()) {
-        msg = QStringLiteral("已成功导出 %1 等 %2 张图片").arg(firstName).arg(exported);
+        //: %1 是第一张图片的文件名，%n 是导出总数
+        msg = QCoreApplication::translate("MiaoPic", "已成功导出 %1 等 %n 张图片", nullptr, exported)
+                  .arg(firstName);
     } else {
-        msg = QStringLiteral("已成功导出 %1 张图片").arg(exported);
+        msg = QCoreApplication::translate("MiaoPic", "已成功导出 %n 张图片", nullptr, exported);
     }
     if (failed > 0) {
-        msg += QStringLiteral("（失败 %1 张）").arg(failed);
+        //: 接在「已成功导出…」提示后面的补充
+        msg += QCoreApplication::translate("MiaoPic", "（失败 %n 张）", nullptr, failed);
     }
     return msg;
 }

@@ -1,5 +1,6 @@
 #include "controllers/SyncController.h"
 
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
@@ -33,7 +34,7 @@ QString deriveLibraryName(const QString& dbPath) {
     const QFileInfo fi(dbPath);
     const QString parentName = fi.dir().dirName();
     if (!parentName.isEmpty() && parentName != QStringLiteral(".")) return parentName;
-    return fi.completeBaseName().isEmpty() ? QStringLiteral("MiaoPic 素材库")
+    return fi.completeBaseName().isEmpty() ? QCoreApplication::translate("MiaoPic", "MiaoPic 素材库")
                                            : fi.completeBaseName();
 }
 
@@ -224,13 +225,14 @@ QString SyncController::lanRealtimeStatusText() const {
     if (!syncSupported()) return QString();
     const int fallbackSec = m_isNasShared ? (kNasFallbackPollMs / 1000) : (kManagedFallbackPollMs / 1000);
     if (!m_autoSync) {
-        return QStringLiteral("已关闭自动同步（开启后将启用局域网 UDP 实时推送 + 每 %1 秒保底）")
-            .arg(fallbackSec);
+        return tr("已关闭自动同步（开启后将启用局域网 UDP 实时推送 + 每 %n 秒保底）", nullptr,
+                  fallbackSec);
     }
     if (m_lanNotifier.isActive()) {
-        return QStringLiteral("%1 · 每 %2 秒定时保底").arg(m_lanNotifier.statusSummary()).arg(fallbackSec);
+        //: %1 是局域网实时同步的状态描述，后半句说明定时轮询的间隔
+        return tr("%1 · 每 %n 秒定时保底", nullptr, fallbackSec).arg(m_lanNotifier.statusSummary());
     }
-    return QStringLiteral("局域网 UDP 端口受限，已自动降级为每 %1 秒定时轮询保底").arg(fallbackSec);
+    return tr("局域网 UDP 端口受限，已自动降级为每 %n 秒定时轮询保底", nullptr, fallbackSec);
 }
 
 void SyncController::updateAutoSyncTimerState() {
@@ -268,7 +270,7 @@ QString SyncController::currentCacheRoot() const {
 
 QString SyncController::lastSyncedAtText() const {
     return m_lastSyncedAt <= 0
-               ? QStringLiteral("尚未同步")
+               ? tr("尚未同步")
                : QDateTime::fromMSecsSinceEpoch(m_lastSyncedAt)
                      .toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
 }
@@ -367,7 +369,7 @@ void SyncController::switchLibrary(const QString& dbPath) {
     if (m_library->libraryOpen() &&
         AppPaths::canonicalPathKey(normalized) == AppPaths::canonicalPathKey(currentDbPath())) {
         m_pending = {};
-        showToast(QStringLiteral("已在当前素材库中"), QStringLiteral("info"));
+        showToast(tr("已在当前素材库中"), QStringLiteral("info"));
         return;
     }
     if (m_pending.kind != PendingCreate::None &&
@@ -397,7 +399,7 @@ void SyncController::openLibraryFromDir(const QString& dirOrUrl) {
 void SyncController::createManagedLibrary(const QString& dirOrUrl, const QString& libraryName) {
     const QString baseDir = normalizePathOrUrl(dirOrUrl);
     if (baseDir.isEmpty()) {
-        showToast(QStringLiteral("请先选择新建托管库目录"), QStringLiteral("warning"));
+        showToast(tr("请先选择新建托管库目录"), QStringLiteral("warning"));
         return;
     }
     const QString cleanName = libraryName.trimmed();
@@ -415,7 +417,7 @@ void SyncController::createManagedLibrary(const QString& dirOrUrl, const QString
 void SyncController::createIndexedLibrary(const QString& dirOrUrl) {
     const QString targetDir = normalizePathOrUrl(dirOrUrl);
     if (targetDir.isEmpty()) {
-        showToast(QStringLiteral("请先选择索引素材库的保存文件夹"), QStringLiteral("warning"));
+        showToast(tr("请先选择索引素材库的保存文件夹"), QStringLiteral("warning"));
         return;
     }
     QDir().mkpath(targetDir);
@@ -431,7 +433,7 @@ void SyncController::createIndexedLibrary(const QString& dirOrUrl) {
 void SyncController::joinOrCreateNasSharedLibrary(const QString& nasDirOrUrl) {
     const QString nasDir = normalizePathOrUrl(nasDirOrUrl);
     if (nasDir.isEmpty()) {
-        showToast(QStringLiteral("请先选择 NAS 共享素材文件夹"), QStringLiteral("warning"));
+        showToast(tr("请先选择 NAS 共享素材文件夹"), QStringLiteral("warning"));
         return;
     }
     struct NasProbeOutcome {
@@ -464,7 +466,7 @@ void SyncController::joinOrCreateNasSharedLibrary(const QString& nasDirOrUrl) {
         [this, probeSeq, nasDir](NasProbeOutcome res) {
             if (probeSeq != m_nasProbeSeq) return;
             if (!res.ok) {
-                showToast(QStringLiteral("所选 NAS 目录不存在或当前无法访问"),
+                showToast(tr("所选 NAS 目录不存在或当前无法访问"),
                           QStringLiteral("error"));
                 return;
             }
@@ -478,7 +480,7 @@ void SyncController::finishJoinNasSharedLibrary(const QString& nasDir,
     QString folderName = manifestName.trimmed();
     if (folderName.isEmpty()) folderName = QDir(nasDir).dirName().trimmed();
     if (folderName.isEmpty() || folderName == QStringLiteral(".")) {
-        folderName = QStringLiteral("NAS 共享库");
+        folderName = tr("NAS 共享库");
     }
 
     QString baseDir = m_recentFilePath.isEmpty()
@@ -563,7 +565,7 @@ void SyncController::removeRecentLibrary(const QString& dbPath) {
     const QString key = AppPaths::canonicalPathKey(dbPath);
     if (key.isEmpty()) return;
     if (key == AppPaths::canonicalPathKey(currentDbPath())) {
-        showToast(QStringLiteral("无法移除当前已打开的素材库"), QStringLiteral("warning"));
+        showToast(tr("无法移除当前已打开的素材库"), QStringLiteral("warning"));
         return;
     }
     QVariantList next;

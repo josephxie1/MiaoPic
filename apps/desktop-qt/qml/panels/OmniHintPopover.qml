@@ -190,14 +190,14 @@ Item {
 
             MButton {
                 visible: LibraryController.libraryOpen
-                text: "以图搜图"
+                text: qsTr("以图搜图")
                 compact: true; pill: true; variant: "ghost"
                 onClicked: popoverRoot.requestImageFileSearch()
             }
 
             MButton {
                 visible: LibraryController.libraryOpen
-                text: "剪贴板搜图"
+                text: qsTr("剪贴板搜图")
                 compact: true; pill: true; variant: "ghost"
                 onClicked: popoverRoot.requestClipboardImageSearch()
             }
@@ -208,7 +208,7 @@ Item {
                 visible: popoverRoot.fullQuery.trim().length > 0
                     && !/(?:^|\s)[?？]/.test(popoverRoot.fullQuery)
                     && LibraryController.libraryOpen && !LibraryController.readOnly
-                text: "存为智能文件夹"
+                text: qsTr("存为智能文件夹")
                 compact: true; pill: true; variant: "primary"
                 onClicked: popoverRoot.saveSmartFolderRequested(popoverRoot.fullQuery)
             }

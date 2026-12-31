@@ -40,7 +40,7 @@ ColumnLayout {
 
     MText {
         Layout.fillWidth: true; Layout.minimumWidth: 0
-        text: "标签"
+        text: qsTr("标签")
         color: Theme.textSecondary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true
     }
 
@@ -92,7 +92,7 @@ ColumnLayout {
         bgColor: Theme.bgInput
         focusBgColor: Theme.bgInputFocus
         textColor: Theme.textBody
-        placeholder: "添加标签…"
+        placeholder: qsTr("添加标签…")
         onAccepted: editorRoot.commitInput()
     }
 

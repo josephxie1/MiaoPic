@@ -19,8 +19,8 @@ Window {
     readonly property bool boardOk: !boardWin.editingText && !AppShellController.shortcutRecording
         && BoardController.boardOpen && !detachedBoardView.cropOverlayActive
     readonly property string currentBoardTitle: {
-        const bn = BoardController.boardName === "新建情绪板" ? "新建白板" : BoardController.boardName
-        return bn.length > 0 ? bn : "自由白板"
+        const bn = BoardController.boardName === "新建情绪板" ? qsTr("新建白板") : BoardController.boardName
+        return bn.length > 0 ? bn : qsTr("自由白板")
     }
 
     signal requestDockToMain()
@@ -66,7 +66,7 @@ Window {
     height: 740
     visible: false
     color: Theme.boardWindowGlassActive ? "transparent" : Theme.bgCanvas
-    title: "白板 · " + boardWin.currentBoardTitle + " — MiaoPic"
+    title: qsTr("白板 · %1 — MiaoPic").arg(String(boardWin.currentBoardTitle))
 
     Component.onCompleted: {
         const g = AppShellController.resolveBoardWindowGeometry()
@@ -297,7 +297,7 @@ Window {
 
                     MTooltip {
                         visible: switcherMouse.containsMouse && !boardSwitcherMenu.visible
-                        text: switcherTitleText.truncated ? (boardWin.currentBoardTitle + "（切换白板）") : "切换白板"
+                        text: switcherTitleText.truncated ? qsTr("%1（切换白板）").arg(String(boardWin.currentBoardTitle)) : qsTr("切换白板")
                     }
                 }
 
@@ -316,7 +316,7 @@ Window {
                         buttonSize: 30
                         circular: true
                         active: AppShellController.boardWindowAlwaysOnTop
-                        tooltipText: AppShellController.boardWindowAlwaysOnTop ? "取消置顶" : "窗口置顶"
+                        tooltipText: AppShellController.boardWindowAlwaysOnTop ? qsTr("取消置顶") : qsTr("窗口置顶")
                         onClicked: AppShellController.setBoardWindowAlwaysOnTop(!AppShellController.boardWindowAlwaysOnTop)
                     }
 
@@ -325,7 +325,7 @@ Window {
                         iconSize: 15
                         buttonSize: 30
                         circular: true
-                        tooltipText: "收回主窗口"
+                        tooltipText: qsTr("收回主窗口")
                         onClicked: boardWin.requestDockToMain()
                     }
                 }
@@ -362,7 +362,7 @@ Window {
                     required property var modelData
                     readonly property string bid: String(swItem.modelData.id)
                     readonly property string rawName: String(swItem.modelData.name)
-                    readonly property string label: swItem.rawName === "新建情绪板" ? "新建白板" : swItem.rawName
+                    readonly property string label: swItem.rawName === "新建情绪板" ? qsTr("新建白板") : swItem.rawName
                     readonly property int ncount: Number(swItem.modelData.nodeCount || 0)
                     readonly property bool isCurrent: BoardController.boardId === swItem.bid
 
@@ -382,8 +382,8 @@ Window {
             MContextMenuItem {
                 enabled: LibraryController.libraryOpen && !LibraryController.readOnly
                 leadingIconName: "plus"
-                text: "新建白板"
-                onTriggered: BoardController.createBoard("新建白板", "dots", true)
+                text: qsTr("新建白板")
+                onTriggered: BoardController.createBoard(qsTr("新建白板"), "dots", true)
             }
         }
 

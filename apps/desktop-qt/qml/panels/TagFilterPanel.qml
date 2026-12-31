@@ -66,7 +66,8 @@ ColumnLayout {
                 }
                 MText {
                     Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.alignment: Qt.AlignVCenter
-                    text: "标签"
+                    //: 侧栏里可折叠的标签筛选区的标题
+                    text: qsTr("标签")
                     color: tagHdrMouse.containsMouse ? Theme.textSecondary : Theme.textMuted
                     fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true
                 }
@@ -86,7 +87,11 @@ ColumnLayout {
 
         MButton {
             visible: !tagPanel.collapsed && LibraryController.tags.length > 0
-            text: LibraryController.tagMatchMode === "and" ? "且" : "或"
+            text: LibraryController.tagMatchMode === "and"
+                //: 标签筛选的匹配方式切换按钮：选了多个标签时，素材必须同时带有全部标签（AND）
+                ? qsTr("且")
+                //: 标签筛选的匹配方式切换按钮：选了多个标签时，素材带有其中任意一个即可（OR）
+                : qsTr("或")
             compact: true; pill: true; variant: "ghost"
             active: LibraryController.activeTagIds.length > 1
             onClicked: LibraryController.setTagMatchMode(LibraryController.tagMatchMode === "and" ? "or" : "and")
@@ -94,7 +99,7 @@ ColumnLayout {
 
         MIconButton {
             visible: LibraryController.activeTagIds.length > 0
-            iconName: "close"; iconSize: 11; tooltipText: "清空标签"; buttonSize: 22; circular: true
+            iconName: "close"; iconSize: 11; /*: 标签筛选区的按钮提示：取消当前选中的全部标签筛选条件（不是删除标签） */ tooltipText: qsTr("清空标签"); buttonSize: 22; circular: true
             onClicked: LibraryController.clearTagFilters()
         }
 
@@ -102,7 +107,8 @@ ColumnLayout {
             visible: !tagPanel.collapsed
             iconName: tagPanel.showZeroCount ? "circle-dot" : "circle"
             iconSize: 12
-            tooltipText: tagPanel.showZeroCount ? "隐藏空标签" : "显示空标签"
+            //: 标签筛选区的按钮提示。「空标签」指还没有任何素材使用的标签
+            tooltipText: tagPanel.showZeroCount ? qsTr("隐藏空标签") : qsTr("显示空标签")
             active: tagPanel.showZeroCount
             buttonSize: 22; circular: true
             onClicked: tagPanel.showZeroCount = !tagPanel.showZeroCount
@@ -175,7 +181,7 @@ ColumnLayout {
 
                 MTooltip {
                     visible: chipHover.hovered && !LibraryController.readOnly
-                    text: chip.modelData.name + "（右键可重命名或删除）"
+                    text: qsTr("%1（右键可重命名或删除）").arg(String(chip.modelData.name))
                 }
             }
         }
@@ -192,7 +198,8 @@ ColumnLayout {
             MText {
                 id: moreLbl
                 anchors.centerIn: parent
-                text: "+" + tagPanel.remainingTagCount + " 更多"
+                //: 标签太多没全部列出时的「展开更多」按钮，%1 是还没显示出来的标签数
+                text: qsTr("+%1 更多").arg(String(tagPanel.remainingTagCount))
                 color: Theme.textSecondary
                 fontSize: Theme.fontSize2xs
                 fontFamily: Theme.fontMono
@@ -215,14 +222,14 @@ ColumnLayout {
 
         MContextMenuItem {
             leadingIconName: "edit"
-            text: "重命名标签…"
+            text: qsTr("重命名标签…")
             onTriggered: if (tagPanel.ctxTagId.length > 0) tagPanel.requestRenameTag(tagPanel.ctxTagId, tagPanel.ctxTagName)
         }
         MContextSeparator {}
         MContextMenuItem {
             leadingIconName: "trash"
             danger: true
-            text: "删除标签「" + tagPanel.ctxTagName + "」"
+            text: qsTr("删除标签「%1」").arg(String(tagPanel.ctxTagName))
             onTriggered: if (tagPanel.ctxTagId.length > 0) OrganizeController.deleteTag(tagPanel.ctxTagId)
         }
     }

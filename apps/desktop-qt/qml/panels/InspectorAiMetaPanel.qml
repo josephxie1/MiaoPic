@@ -44,10 +44,13 @@ ColumnLayout {
         || panelRoot.negativePrompt.length > 0 || panelRoot.loras.length > 0
 
     readonly property var provenanceOptions: [
-        { id: "unknown", label: "未标记" },
-        { id: "ai_generated", label: "AI 生成" },
-        { id: "original_commercial", label: "商用原片" },
-        { id: "reference_only", label: "仅参考" }
+        //: 素材版权 / 来源标记的选项：还没有标记来源
+        { id: "unknown", label: qsTr("未标记") },
+        { id: "ai_generated", label: qsTr("AI 生成") },
+        //: 素材版权 / 来源标记的选项（original_commercial）：可商用的原始素材
+        { id: "original_commercial", label: qsTr("商用原片") },
+        //: 素材版权 / 来源标记的选项（reference_only）：只能当参考，不能直接商用
+        { id: "reference_only", label: qsTr("仅参考") }
     ]
 
     function parseC2paSummary(): string {
@@ -57,9 +60,9 @@ ColumnLayout {
             const parts = []
             if (obj.claimGenerator) parts.push(String(obj.claimGenerator))
             if (obj.digitalSourceType) parts.push(String(obj.digitalSourceType))
-            return parts.length > 0 ? parts.join(" · ") : "含 C2PA 内容凭证"
+            return parts.length > 0 ? parts.join(" · ") : qsTr("含 C2PA 内容凭证")
         } catch (e) {
-            return "含 C2PA 内容凭证"
+            return qsTr("含 C2PA 内容凭证")
         }
     }
 
@@ -130,8 +133,8 @@ ColumnLayout {
                 Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 2
                 MText {
                     Layout.fillWidth: true; elideRight: true
-                    text: (panelRoot.stackInfo && panelRoot.stackInfo.kind === "lineage" ? "衍生血缘叠" : "素材叠")
-                        + " · " + Number(panelRoot.stackInfo ? panelRoot.stackInfo.itemCount : 0) + " 项"
+                    text: (panelRoot.stackInfo && panelRoot.stackInfo.kind === "lineage" ? qsTr("衍生血缘叠") : qsTr("素材叠"))
+                        + " · " + qsTr("%n 项", "", Number(panelRoot.stackInfo ? panelRoot.stackInfo.itemCount : 0))
                     color: Theme.accentText; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis
                 }
                 MText {
@@ -142,7 +145,7 @@ ColumnLayout {
                 }
             }
             MButton {
-                text: "展开叠放"; compact: true; variant: "primary"
+                text: qsTr("展开叠放"); compact: true; variant: "primary"
                 onClicked: if (panelRoot.stackInfo && panelRoot.stackInfo.id) AiMcpController.openStackDrawer(String(panelRoot.stackInfo.id))
             }
         }
@@ -153,11 +156,11 @@ ColumnLayout {
         Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 6
         MText {
             Layout.fillWidth: true; Layout.minimumWidth: 0; elideRight: true
-            text: "AI 与溯源"
+            text: qsTr("AI 与溯源")
             color: Theme.textSecondary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis
         }
         MButton {
-            text: AiMcpController.aiMetaRescanning ? "解析中…" : "重新解析"
+            text: AiMcpController.aiMetaRescanning ? qsTr("解析中…") : qsTr("重新解析")
             compact: true; pill: true; variant: "ghost"
             enabled: !panelRoot.readOnly && !AiMcpController.aiMetaRescanning && panelRoot.assetId.length > 0
             onClicked: AiMcpController.rescanAiMetadata([panelRoot.assetId])
@@ -310,10 +313,10 @@ ColumnLayout {
         Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 3
         RowLayout {
             Layout.fillWidth: true
-            MText { Layout.fillWidth: true; text: "正向提示词"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+            MText { Layout.fillWidth: true; text: qsTr("正向提示词"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
             MButton {
-                text: "复制"; compact: true; pill: true; variant: "ghost"
-                onClicked: OrganizeController.copyTextToClipboard(panelRoot.positivePrompt, "正向提示词")
+                text: qsTr("复制"); compact: true; pill: true; variant: "ghost"
+                onClicked: OrganizeController.copyTextToClipboard(panelRoot.positivePrompt, qsTr("正向提示词"))
             }
         }
         Rectangle {
@@ -347,10 +350,10 @@ ColumnLayout {
         Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 3
         RowLayout {
             Layout.fillWidth: true
-            MText { Layout.fillWidth: true; text: "负向提示词"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+            MText { Layout.fillWidth: true; text: qsTr("负向提示词"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
             MButton {
-                text: "复制"; compact: true; pill: true; variant: "ghost"
-                onClicked: OrganizeController.copyTextToClipboard(panelRoot.negativePrompt, "负向提示词")
+                text: qsTr("复制"); compact: true; pill: true; variant: "ghost"
+                onClicked: OrganizeController.copyTextToClipboard(panelRoot.negativePrompt, qsTr("负向提示词"))
             }
         }
         Rectangle {
@@ -392,13 +395,13 @@ ColumnLayout {
         Layout.fillWidth: true; spacing: 6
         MButton {
             visible: panelRoot.hasAiFields
-            text: "复制全部参数"; compact: true; pill: true; variant: "ghost"
-            onClicked: OrganizeController.copyTextToClipboard(panelRoot.formatAllAiParams(), "AI 生成参数")
+            text: qsTr("复制全部参数"); compact: true; pill: true; variant: "ghost"
+            onClicked: OrganizeController.copyTextToClipboard(panelRoot.formatAllAiParams(), qsTr("AI 生成参数"))
         }
         MButton {
             visible: panelRoot.rawWorkflowJson.length > 0
-            text: "复制工作流"; compact: true; pill: true; variant: "ghost"
-            onClicked: OrganizeController.copyTextToClipboard(panelRoot.rawWorkflowJson, "工作流 JSON")
+            text: qsTr("复制工作流"); compact: true; pill: true; variant: "ghost"
+            onClicked: OrganizeController.copyTextToClipboard(panelRoot.rawWorkflowJson, qsTr("工作流 JSON"))
         }
     }
 
@@ -408,10 +411,10 @@ ColumnLayout {
         Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: 3
         RowLayout {
             Layout.fillWidth: true
-            MText { Layout.fillWidth: true; text: "OCR 文字"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+            MText { Layout.fillWidth: true; text: qsTr("OCR 文字"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
             MButton {
-                text: "复制"; compact: true; pill: true; variant: "ghost"
-                onClicked: OrganizeController.copyTextToClipboard(panelRoot.ocrText, "OCR 文本")
+                text: qsTr("复制"); compact: true; pill: true; variant: "ghost"
+                onClicked: OrganizeController.copyTextToClipboard(panelRoot.ocrText, qsTr("OCR 文本"))
             }
         }
         Rectangle {

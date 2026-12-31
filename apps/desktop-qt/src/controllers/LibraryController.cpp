@@ -141,7 +141,8 @@ void LibraryController::shutdown(bool silent) {
     m_lastOnlineRootCount = -1;
     m_lastOfflineRootCount = -1;
     m_watcherCount = 0;
-    m_watcherSummary = QStringLiteral("未监听");
+    //: 外部目录监听状态：当前没有在监听
+    m_watcherSummary = tr("未监听");
     m_libraryOpen = false;
     m_readOnly = false;
     m_currentDbPath.clear();
@@ -205,7 +206,7 @@ void LibraryController::closeLocalSessionAfterLostLock() {
     m_lastOnlineRootCount = -1;
     m_lastOfflineRootCount = -1;
     m_watcherCount = 0;
-    m_watcherSummary = QStringLiteral("未监听");
+    m_watcherSummary = tr("未监听");
     m_libraryOpen = false;
     m_readOnly = false;
     m_currentDbPath.clear();
@@ -223,7 +224,7 @@ void LibraryController::closeLocalSessionAfterLostLock() {
 
 void LibraryController::openLibrary(const QString& dbPath, bool readOnly, bool forceTakeover) {
     if (m_engineCtrl == nullptr || !m_engineCtrl->engineHandle().isValid()) {
-        m_lastError = QStringLiteral("引擎尚未就绪");
+        m_lastError = tr("引擎尚未就绪");
         emit libraryStateChanged();
         emit libraryOpenFailed(dbPath, false, m_lastError);
         return;
@@ -313,7 +314,7 @@ void LibraryController::openLibrary(const QString& dbPath, bool readOnly, bool f
                 emit libraryStateChanged();
                 emit libraryOpenFailed(normalized, false, res.message);
                 if (m_shellCtrl != nullptr) {
-                    m_shellCtrl->showToast(QStringLiteral("打开素材库失败：") + res.message,
+                    m_shellCtrl->showToast(tr("打开素材库失败：") + res.message,
                                            QStringLiteral("error"));
                 }
                 return;
@@ -366,8 +367,10 @@ void LibraryController::openLibrary(const QString& dbPath, bool readOnly, bool f
             emit libraryStateChanged();
 
             if (m_shellCtrl != nullptr) {
-                const QString badge = m_readOnly ? QStringLiteral("（只读模式）") : QString();
-                m_shellCtrl->showToast(QStringLiteral("已打开素材库%1").arg(badge),
+                //: 接在「已打开素材库」后面的后缀
+                const QString badge = m_readOnly ? tr("（只读模式）") : QString();
+                //: %1 要么为空，要么是后缀「（只读模式）」
+                m_shellCtrl->showToast(tr("已打开素材库%1").arg(badge),
                                        m_readOnly ? QStringLiteral("info") : QStringLiteral("ok"));
             }
 
@@ -491,8 +494,8 @@ void LibraryController::beginInlineCreateFolder(const QString& parentId,
     if (!m_libraryOpen || m_readOnly) {
         if (m_shellCtrl != nullptr) {
             m_shellCtrl->showToast(
-                !m_libraryOpen ? QStringLiteral("请先打开或创建一个素材库")
-                               : QStringLiteral("当前素材库处于只读模式，无法新建文件夹"),
+                !m_libraryOpen ? tr("请先打开或创建一个素材库")
+                               : tr("当前素材库处于只读模式，无法新建文件夹"),
                 QStringLiteral("info"));
         }
         return;
@@ -579,15 +582,17 @@ std::shared_ptr<LibraryController::ParsedSnapshotData> LibraryController::parseS
         if (const QJsonValue infoVal = obj.value(QStringLiteral("libraryInfo"));
             infoVal.isObject()) {
             const QJsonObject infoObj = infoVal.toObject();
+            //: 素材库没有名称时的默认显示名
             out->libraryName =
-                infoObj.value(QStringLiteral("name")).toString(QStringLiteral("MiaoPic 素材库"));
+                infoObj.value(QStringLiteral("name")).toString(tr("MiaoPic 素材库"));
             out->libraryMode =
                 infoObj.value(QStringLiteral("mode")).toString(QStringLiteral("managed"));
             out->libraryKind =
                 infoObj.value(QStringLiteral("libraryKind")).toString(out->libraryMode);
         } else {
             const QString dirName = QFileInfo(currentDbPath).dir().dirName();
-            out->libraryName = dirName.isEmpty() ? QStringLiteral("新建素材库") : dirName;
+            //: 名词：取不到目录名时素材库的默认显示名（不是「新建」这个动作）
+            out->libraryName = dirName.isEmpty() ? tr("新建素材库") : dirName;
             out->libraryMode = QStringLiteral("managed");
             // 尚无 library_roots 的全新空库保持 libraryKind 为空，待首次建根或导入锁定模式
             out->libraryKind.clear();

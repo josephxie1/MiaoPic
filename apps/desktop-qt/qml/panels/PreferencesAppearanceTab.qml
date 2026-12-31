@@ -10,21 +10,33 @@ ColumnLayout {
     spacing: 4
 
     readonly property var themeCards: [
-        { id: "light",  label: "明室浅色", mode: "light" },
-        { id: "dark",   label: "暗室深色", mode: "dark" },
-        { id: "system", label: "跟随系统", mode: "system" }
+        { id: "light",  label: qsTr("明室浅色"), mode: "light" },
+        { id: "dark",   label: qsTr("暗室深色"), mode: "dark" },
+        { id: "system", label: qsTr("跟随系统"), mode: "system" }
     ]
 
+    // 界面语言选项：第一项「跟随系统」，其后是本构建带的全部语言。
+    // 语言列表由 C++ 从嵌入的译文资源里枚举（AppShellController.uiLanguageOptions），新增语言不用改这里。
+    // 语言名用各自语言书写、不随当前界面语言翻译，保证任何语言下用户都能认出自己的那一项。
+    readonly property var languageOptions:
+        [{ id: "system", label: qsTr("跟随系统") }].concat(AppShellController.uiLanguageOptions)
+    readonly property string currentLanguageLabel: {
+        for (const option of appearanceTab.languageOptions) {
+            if (String(option.id) === AppShellController.uiLanguage) return String(option.label)
+        }
+        return ""
+    }
+
     readonly property var accentSwatches: [
-        { id: "orange",  label: "焦橙",   lightHex: "#E04A14", darkHex: "#FF642B" },
-        { id: "cobalt",  label: "冰川蓝", lightHex: "#2563EB", darkHex: "#4C8DFF" },
-        { id: "emerald", label: "翡翠绿", lightHex: "#059669", darkHex: "#22C993" },
-        { id: "mono",    label: "极简",   lightHex: "#18181D", darkHex: "#EAEAEF" }
+        { id: "orange",  label: qsTr("焦橙"),   lightHex: "#E04A14", darkHex: "#FF642B" },
+        { id: "cobalt",  label: qsTr("冰川蓝"), lightHex: "#2563EB", darkHex: "#4C8DFF" },
+        { id: "emerald", label: qsTr("翡翠绿"), lightHex: "#059669", darkHex: "#22C993" },
+        { id: "mono",    label: qsTr("极简"),   lightHex: "#18181D", darkHex: "#EAEAEF" }
     ]
 
     readonly property var iconStyleCards: [
-        { id: "outline",     label: "描边纯色", hint: "极简线性 · 主题自适应" },
-        { id: "solid-color", label: "实心彩色", hint: "多色实心 · 语义分区" }
+        { id: "outline",     label: qsTr("描边纯色"), hint: qsTr("极简线性 · 主题自适应") },
+        { id: "solid-color", label: qsTr("实心彩色"), hint: qsTr("多色实心 · 语义分区") }
     ]
 
     readonly property var iconPreviewNames: ["all", "folder", "star", "board", "palette", "smart"]
@@ -40,7 +52,7 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 8
             MText {
-                text: "外观主题"
+                text: qsTr("外观主题")
                 color: Theme.textPrimary
                 fontSize: Theme.fontSizeMd
                 fontWeight: Theme.weightEmphasis
@@ -212,9 +224,50 @@ ColumnLayout {
 
     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.borderSubtle }
 
+    // 1b. 界面语言（切换后即时生效，无需重启）
+    MSettingsRow {
+        title: qsTr("界面语言")
+        description: qsTr("切换后立即生效；选择「跟随系统」时按系统的首选语言显示")
+
+        // 下拉列表而不是分段按钮：语言数量会增长，列表放得下任意多项
+        MButton {
+            id: languageBtn
+            objectName: "uiLanguageButton"
+            text: appearanceTab.currentLanguageLabel + "  ▾"
+            compact: true
+            Accessible.name: qsTr("界面语言")
+            Accessible.description: appearanceTab.currentLanguageLabel
+            onClicked: languageMenu.popup(languageBtn, 0, languageBtn.height + 4)
+        }
+    }
+
+    MContextMenu {
+        id: languageMenu
+        objectName: "uiLanguageMenu"
+        autoFitWidth: true
+
+        Instantiator {
+            model: appearanceTab.languageOptions
+            delegate: MContextMenuItem {
+                id: langItem
+                required property var modelData
+                text: String(langItem.modelData.label)
+                checkedIndicator: String(langItem.modelData.id) === AppShellController.uiLanguage
+                // 切换语言会让 languageOptions 重新求值、菜单项随之重建；当前这一项正在处理自己的触发信号，
+                // 所以等菜单收起、本次事件处理结束后再切换，避免在信号处理中途销毁发出信号的对象。
+                onTriggered: {
+                    const chosen = String(langItem.modelData.id)
+                    Qt.callLater(() => { AppShellController.uiLanguage = chosen })
+                }
+            }
+            onObjectAdded: (index, object) => languageMenu.insertItem(index, object)
+            onObjectRemoved: (index, object) => languageMenu.removeItem(object)
+        }
+    }
+
     // 2. 主题强调色（触感圆点色盘）
     MSettingsRow {
-        title: "强调色"
+        title: qsTr("强调色")
         controlSpacing: 8
 
         Repeater {
@@ -271,14 +324,14 @@ ColumnLayout {
 
     // 3. 图标风格（描边纯色 / 实心彩色即时切换 + 实景对比预览）
     MSettingsRow {
-        title: "图标风格"
-        description: "实验性测试方向 · 可随时在描边纯色与实心彩色之间切换回退"
+        title: qsTr("图标风格")
+        description: qsTr("实验性测试方向 · 可随时在描边纯色与实心彩色之间切换回退")
 
         MOptionChipsRow {
             objectName: "iconStyleSwitch"
             model: [
-                { id: "outline",     label: "描边纯色" },
-                { id: "solid-color", label: "实心彩色" }
+                { id: "outline",     label: qsTr("描边纯色") },
+                { id: "solid-color", label: qsTr("实心彩色") }
             ]
             currentValue: AppShellController.iconStyle
             onSelected: (v) => { AppShellController.iconStyle = String(v) }
@@ -386,13 +439,13 @@ ColumnLayout {
 
     // 4. 动效偏好（遵循 Windows 动画效果设置，可按需强制减弱动效）
     MSettingsRow {
-        title: "界面动效"
-        description: "跟随系统或减弱过渡动画，保留必要加载状态提示"
+        title: qsTr("界面动效")
+        description: qsTr("跟随系统或减弱过渡动画，保留必要加载状态提示")
         MOptionChipsRow {
             model: [
-                { id: "system",  label: "跟随系统" },
-                { id: "full",    label: "完整动效" },
-                { id: "reduced", label: "减弱动效" }
+                { id: "system",  label: qsTr("跟随系统") },
+                { id: "full",    label: qsTr("完整动效") },
+                { id: "reduced", label: qsTr("减弱动效") }
             ]
             currentValue: AppShellController.motionMode
             onSelected: (v) => { AppShellController.motionMode = String(v) }
@@ -401,7 +454,7 @@ ColumnLayout {
 
     // 5. 侧边栏宽度
     MSettingsRow {
-        title: "侧边栏宽度"
+        title: qsTr("侧边栏宽度")
         MOptionChipsRow {
             model: [184, 220, 260, 320]
             labelSuffix: "px"
@@ -416,11 +469,11 @@ ColumnLayout {
 
     // 6. 详情面板形态
     MSettingsRow {
-        title: "详情面板 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqToggleInspector) + ")"
+        title: qsTr("详情面板 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqToggleInspector)))
         MOptionChipsRow {
             model: [
-                { id: false, label: "悬浮" },
-                { id: true, label: "固定" }
+                { id: false, label: qsTr("悬浮") },
+                { id: true, label: qsTr("固定") }
             ]
             currentValue: AppShellController.inspectorPinned
             onSelected: (v) => { AppShellController.inspectorPinned = Boolean(v) }
@@ -430,10 +483,10 @@ ColumnLayout {
     // 7. 关闭窗口时最小化到系统托盘
     MSettingsRow {
         showDivider: false
-        title: "关闭到托盘"
+        title: qsTr("关闭到托盘")
         description: AppShellController.traySupported
-            ? "点击关闭按钮时隐藏至系统托盘并在后台运行，右键托盘图标可退出"
-            : "当前运行环境不支持系统托盘"
+            ? qsTr("点击关闭按钮时隐藏至系统托盘并在后台运行，右键托盘图标可退出")
+            : qsTr("当前运行环境不支持系统托盘")
         MToggleSwitch {
             objectName: "closeToTraySwitch"
             enabled: AppShellController.traySupported

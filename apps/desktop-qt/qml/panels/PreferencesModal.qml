@@ -14,7 +14,7 @@ MGlassSplitModal {
 
     splitLayout: true
     sidebarIcon: "settings"
-    sidebarTitle: "偏好设置"
+    sidebarTitle: qsTr("偏好设置")
 
     readonly property var tabMap: ({
         appearance: "PreferencesAppearanceTab.qml",
@@ -30,16 +30,16 @@ MGlassSplitModal {
     })
 
     readonly property var navItems: [
-        { id: "appearance",  icon: "sun",      label: "常规与外观" },
-        { id: "browse",      icon: "masonry",  label: "画廊与灯箱" },
-        { id: "color",       icon: "palette",  label: "色彩管理" },
-        { id: "performance", icon: "cpu",      label: "性能与缓存" },
-        { id: "workflow",    icon: "import",   label: "导入与编辑器" },
-        { id: "ai",          icon: "smart",    label: "AI 设置" },
-        { id: "mcp",         icon: "plugins",  label: "MCP 服务" },
-        { id: "shortcuts",   icon: "keyboard", label: "快捷键" },
-        { id: "search",      icon: "search",   label: "搜索指令" },
-        { id: "about",       icon: "info",     label: "关于", dot: UpdateController.updateAvailable }
+        { id: "appearance",  icon: "sun",      label: qsTr("常规与外观") },
+        { id: "browse",      icon: "masonry",  label: qsTr("画廊与灯箱") },
+        { id: "color",       icon: "palette",  label: qsTr("色彩管理") },
+        { id: "performance", icon: "cpu",      label: qsTr("性能与缓存") },
+        { id: "workflow",    icon: "import",   label: qsTr("导入与编辑器") },
+        { id: "ai",          icon: "smart",    label: qsTr("AI 设置") },
+        { id: "mcp",         icon: "plugins",  label: qsTr("MCP 服务") },
+        { id: "shortcuts",   icon: "keyboard", label: qsTr("快捷键") },
+        { id: "search",      icon: "search",   label: qsTr("搜索指令") },
+        { id: "about",       icon: "info",     label: qsTr("关于"), dot: UpdateController.updateAvailable }
     ]
 
     readonly property var currentNavItem: {
@@ -145,7 +145,7 @@ MGlassSplitModal {
 
                 MIconButton {
                     iconName: "close"
-                    tooltipText: "关闭 (Esc)"
+                    tooltipText: qsTr("关闭 (Esc)")
                     buttonSize: 26
                     iconSize: 13
                     circular: true
@@ -251,7 +251,7 @@ MGlassSplitModal {
                 Item { Layout.fillWidth: true }
                 MButton {
                     visible: prefFooter.confirmResetArmed
-                    text: "取消"
+                    text: qsTr("取消")
                     variant: "ghost"
                     compact: true
                     pill: true
@@ -261,7 +261,7 @@ MGlassSplitModal {
                     }
                 }
                 MButton {
-                    text: prefFooter.confirmResetArmed ? "确认恢复全部默认" : "恢复默认…"
+                    text: prefFooter.confirmResetArmed ? qsTr("确认恢复全部默认") : qsTr("恢复默认…")
                     variant: prefFooter.confirmResetArmed ? "danger" : "ghost"
                     compact: true
                     pill: true
@@ -277,7 +277,7 @@ MGlassSplitModal {
                     }
                 }
                 MButton {
-                    text: "完成"
+                    text: qsTr("完成")
                     variant: "primary"
                     compact: true
                     pill: true

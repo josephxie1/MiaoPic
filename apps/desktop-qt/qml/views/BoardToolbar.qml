@@ -34,9 +34,12 @@ Item {
     }
 
     function bgLabel(): string {
-        if (BoardController.bgStyle === "grid") return "网格"
-        if (BoardController.bgStyle === "plain") return "纯色"
-        return "点阵"
+        //: 白板背景样式切换按钮上的当前样式名：网格线背景
+        if (BoardController.bgStyle === "grid") return qsTr("网格")
+        //: 白板背景样式切换按钮上的当前样式名：无纹理的纯色背景
+        if (BoardController.bgStyle === "plain") return qsTr("纯色")
+        //: 白板背景样式切换按钮上的当前样式名：点阵背景
+        return qsTr("点阵")
     }
 
     implicitWidth: Math.min(1100, mainCapsule.implicitWidth)
@@ -84,7 +87,8 @@ Item {
             spacing: 4
 
             MButton {
-                text: "小画板"
+                //: 白板工具条按钮：新建一个小画板（可以把图片和文字框在一起的分组框）
+                text: qsTr("小画板")
                 compact: true
                 pill: true
                 variant: "ghost"
@@ -93,7 +97,8 @@ Item {
             }
 
             MButton {
-                text: "文字"
+                //: 白板工具条按钮：新建一个文字节点
+                text: qsTr("文字")
                 compact: true
                 pill: true
                 variant: "ghost"
@@ -102,7 +107,7 @@ Item {
             }
 
             MButton {
-                text: barRoot.drawerOpen ? "收起素材" : "素材库"
+                text: barRoot.drawerOpen ? qsTr("收起素材") : qsTr("素材库")
                 compact: true
                 pill: true
                 variant: "ghost"
@@ -114,7 +119,8 @@ Item {
             Rectangle { implicitWidth: 1; implicitHeight: 16; color: Theme.borderSubtle }
 
             MButton {
-                text: "对齐 ▾"
+                //: 白板工具条按钮，点击展开对齐方式子菜单；▾ 是下拉箭头
+                text: qsTr("对齐 ▾")
                 compact: true
                 pill: true
                 variant: "ghost"
@@ -124,7 +130,8 @@ Item {
             }
 
             MButton {
-                text: "规格化 ▾"
+                //: 白板工具条按钮，点击展开「统一宽度 / 高度 / 面积 / 比例」子菜单；▾ 是下拉箭头
+                text: qsTr("规格化 ▾")
                 compact: true
                 pill: true
                 variant: "ghost"
@@ -135,7 +142,7 @@ Item {
 
             MIconButton {
                 iconName: "layer-top"
-                tooltipText: "置顶图层（上移一层：" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerUp) + "）"
+                tooltipText: qsTr("置顶图层（上移一层：%1）").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerUp)))
                 buttonSize: 28
                 iconSize: 15
                 circular: true
@@ -145,7 +152,7 @@ Item {
 
             MIconButton {
                 iconName: "layer-bottom"
-                tooltipText: "置底图层（下移一层：" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerDown) + "）"
+                tooltipText: qsTr("置底图层（下移一层：%1）").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerDown)))
                 buttonSize: 28
                 iconSize: 15
                 circular: true
@@ -156,7 +163,7 @@ Item {
             MIconButton {
                 iconName: "trash"
                 danger: true
-                tooltipText: "删除 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqDelete) + ")"
+                tooltipText: qsTr("删除 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqDelete)))
                 buttonSize: 28
                 iconSize: 15
                 circular: true
@@ -168,7 +175,7 @@ Item {
 
             MIconButton {
                 iconName: "undo"
-                tooltipText: "撤销 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardUndo) + ")"
+                tooltipText: qsTr("撤销 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardUndo)))
                 buttonSize: 28
                 iconSize: 15
                 circular: true
@@ -178,7 +185,7 @@ Item {
 
             MIconButton {
                 iconName: "redo"
-                tooltipText: "重做 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardRedo) + ")"
+                tooltipText: qsTr("重做 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardRedo)))
                 buttonSize: 28
                 iconSize: 15
                 circular: true
@@ -202,13 +209,14 @@ Item {
                 pill: true
                 variant: "ghost"
                 onClicked: barRoot.resetViewportRequested()
-                MTooltip { visible: zoomResetBtn.hovered; text: "重置白板视图与缩放 (100%)" }
+                MTooltip { visible: zoomResetBtn.hovered; text: qsTr("重置白板视图与缩放 (100%)") }
             }
 
             MIconButton {
                 visible: !barRoot.inDetachedWindow
                 iconName: "external"
-                tooltipText: "独立窗口"
+                //: 白板工具条按钮提示：把白板拆到一个独立窗口里显示
+                tooltipText: qsTr("独立窗口")
                 buttonSize: 28
                 iconSize: 14
                 circular: true
@@ -216,7 +224,8 @@ Item {
             }
 
             MButton {
-                text: "导出"
+                //: 白板工具条按钮：导出当前白板
+                text: qsTr("导出")
                 compact: true
                 pill: true
                 variant: "primary"
@@ -282,20 +291,20 @@ Item {
             Repeater {
                 model: barRoot.openMenu === "align"
                     ? [
-                        { op: "left", label: "左对齐" },
-                        { op: "centerX", label: "水平居中" },
-                        { op: "right", label: "右对齐" },
-                        { op: "top", label: "顶对齐" },
-                        { op: "centerY", label: "垂直居中" },
-                        { op: "bottom", label: "底对齐" },
-                        { op: "distributeH", label: "水平等距" },
-                        { op: "distributeV", label: "垂直等距" }
+                        { op: "left", label: qsTr("左对齐") },
+                        { op: "centerX", label: qsTr("水平居中") },
+                        { op: "right", label: qsTr("右对齐") },
+                        { op: "top", label: qsTr("顶对齐") },
+                        { op: "centerY", label: qsTr("垂直居中") },
+                        { op: "bottom", label: qsTr("底对齐") },
+                        { op: "distributeH", label: qsTr("水平等距") },
+                        { op: "distributeV", label: qsTr("垂直等距") }
                     ]
                     : [
-                        { op: "same_width", label: "统一宽度" },
-                        { op: "same_height", label: "统一高度" },
-                        { op: "same_area", label: "统一面积" },
-                        { op: "same_scale", label: "统一比例" }
+                        { op: "same_width", label: qsTr("统一宽度") },
+                        { op: "same_height", label: qsTr("统一高度") },
+                        { op: "same_area", label: qsTr("统一面积") },
+                        { op: "same_scale", label: qsTr("统一比例") }
                     ]
                 delegate: MButton {
                     id: subBtn

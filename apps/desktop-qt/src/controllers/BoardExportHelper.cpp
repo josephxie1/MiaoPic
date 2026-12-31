@@ -2,6 +2,7 @@
 
 #include <QColor>
 #include <QColorSpace>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QFont>
@@ -158,9 +159,11 @@ void prerenderCollageTextLayersOnGui(std::vector<CollageNodeSnap>& snaps, double
             QFont hf(baseFontFamily, 10, QFont::DemiBold);
             hf.setPixelSize(13);
             tp.setFont(hf);
+            //: 白板里 Frame 分组容器的默认标题
             tp.drawText(QRectF(10.0, 0.0, std::max(0.0, hdrW - 20.0), hdrH),
                         Qt::AlignVCenter | Qt::AlignLeft,
-                        n.title.isEmpty() ? QStringLiteral("小画板") : n.title);
+                        n.title.isEmpty() ? QCoreApplication::translate("MiaoPic", "小画板")
+                                          : n.title);
             tp.end();
             n.prerenderedText = std::move(layer);
         } else if (n.nodeType == QStringLiteral("text") && !n.text.isEmpty()) {

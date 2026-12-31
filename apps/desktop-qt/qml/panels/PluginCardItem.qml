@@ -28,16 +28,16 @@ Rectangle {
     readonly property string pName: String(pluginData.name || pid)
     readonly property string pVersion: String(pluginData.version || "1.0.0")
     readonly property string pAuthor: {
-        if (pCard.isL3) return "格式编解码 · " + String(pluginData.spdxLicense || "GPL-3.0")
+        if (pCard.isL3) return qsTr("格式编解码") + " · " + String(pluginData.spdxLicense || "GPL-3.0")
         const raw = pluginData.author ? String(pluginData.author).trim() : ""
         if (raw.length > 0) return raw
-        return pCard.pOfficial ? "MiaoPic 官方" : "第三方"
+        return pCard.pOfficial ? qsTr("MiaoPic 官方") : qsTr("第三方")
     }
     readonly property string pDesc: {
         if (pCard.isL3) {
             const dec = (pluginData.decodeExts || []).join(", ")
             const enc = (pluginData.encodeExts || []).join(", ")
-            return "解码: " + (dec || "—") + (enc.length > 0 ? ("  ·  编码: " + enc) : "")
+            return qsTr("解码: %1").arg(String(dec || "—")) + (enc.length > 0 ? ("  ·  " + qsTr("编码: %1").arg(String(enc))) : "")
         }
         return String(pluginData.description || "")
     }
@@ -73,17 +73,17 @@ Rectangle {
     }
 
     readonly property string statusText: {
-        if (pCard.isL3) return "已加载"
-        if (pCard.isThisRunning) return "运行中"
-        if (pCard.hasWarning) return "缺少组件"
-        return pCard.pEnabled ? "已启用" : "已停用"
+        if (pCard.isL3) return qsTr("已加载")
+        if (pCard.isThisRunning) return qsTr("运行中")
+        if (pCard.hasWarning) return qsTr("缺少组件")
+        return pCard.pEnabled ? qsTr("已启用") : qsTr("已停用")
     }
 
     readonly property string categoryHint: {
         if (pCard.isL3) return String(pluginData.spdxLicense || "GPL-3.0")
-        if (pCard.hasWarning) return "需配置环境"
-        if (!pCard.pEnabled) return "已停用"
-        return pCard.pOfficial ? "官方内置" : pCard.pRuntimeLabel
+        if (pCard.hasWarning) return qsTr("需配置环境")
+        if (!pCard.pEnabled) return qsTr("已停用")
+        return pCard.pOfficial ? qsTr("官方内置") : pCard.pRuntimeLabel
     }
 
     function syncDraftSettings(): void {
@@ -242,7 +242,7 @@ Rectangle {
                         MText {
                             id: warnBadgeTxt
                             anchors.centerIn: parent
-                            text: pCard.hasWarning ? "缺少运行组件" : (String(pCard.pActions.length) + " 项动作")
+                            text: pCard.hasWarning ? qsTr("缺少运行组件") : qsTr("%n 项动作", "", pCard.pActions.length)
                             color: pCard.hasWarning ? Theme.statusBusy : Theme.textSecondary
                             fontSize: Theme.fontSize2xs
                             tabularNums: true
@@ -274,7 +274,8 @@ Rectangle {
                         visible: !pCard.isL3 && pCard.pEnabled && pCard.pResolved && !pCard.isThisRunning
                             && pCard.pActions.length === 1
                             && String(pCard.pActions[0].selection || "").toLowerCase() === "none"
-                        text: pCard.pActions.length > 0 ? String(pCard.pActions[0].title || "运行") : "运行"
+                        //: 按钮（动词）：插件动作自己没有标题时，用它作为「运行该动作」的按钮文字
+                        text: pCard.pActions.length > 0 ? String(pCard.pActions[0].title || qsTr("运行")) : qsTr("运行")
                         compact: true
                         variant: "primary"
                         enabled: !PluginController.running
@@ -283,7 +284,8 @@ Rectangle {
 
                     MButton {
                         visible: pCard.isThisRunning
-                        text: "中止"
+                        //: 按钮（动词）：中止正在运行的插件动作
+                        text: qsTr("中止")
                         compact: true
                         variant: "danger"
                         onClicked: PluginController.cancelRunningAction()
@@ -403,7 +405,7 @@ Rectangle {
             MText {
                 Layout.fillWidth: true
                 visible: pCard.hasWarning && pCard.pEntryError.length > 0
-                text: "诊断提示：" + pCard.pEntryError
+                text: qsTr("诊断提示：%1").arg(String(pCard.pEntryError))
                 color: Theme.statusBusy
                 fontSize: Theme.fontSizeXs
                 wrap: true
@@ -413,7 +415,7 @@ Rectangle {
             MText {
                 Layout.fillWidth: true
                 visible: pCard.isL3 && String(pCard.pluginData.libraryPath || "").length > 0
-                text: "动态库路径：" + String(pCard.pluginData.libraryPath || "")
+                text: qsTr("动态库路径：%1").arg(String(pCard.pluginData.libraryPath || ""))
                 color: Theme.textMuted
                 fontSize: Theme.fontSizeXs
                 fontFamily: Theme.fontMono
@@ -425,7 +427,8 @@ Rectangle {
                 Layout.fillWidth: true
                 visible: !pCard.isL3 && pCard.pSearchFields.length > 0
                 spacing: 6
-                MText { text: "搜索指令"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                //: 插件详情里的小标题：这个插件给搜索栏新增了哪些可用的搜索字段
+                MText { text: qsTr("搜索指令"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
                 Flow {
                     Layout.fillWidth: true
                     spacing: 4
@@ -456,7 +459,8 @@ Rectangle {
                 Layout.fillWidth: true
                 visible: !pCard.isL3 && pCard.pPerms.length > 0
                 spacing: 6
-                MText { text: "声明权限"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                //: 插件详情里的小标题：这个插件在清单里声明要用到的权限
+                MText { text: qsTr("声明权限"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
                 Flow {
                     Layout.fillWidth: true
                     spacing: 4
@@ -490,7 +494,7 @@ Rectangle {
 
                 MButton {
                     visible: pCard.isThisRunning
-                    text: "中止运行"
+                    text: qsTr("中止运行")
                     compact: true
                     variant: "danger"
                     onClicked: PluginController.cancelRunningAction()
@@ -509,7 +513,7 @@ Rectangle {
                 }
                 MButton {
                     visible: pCard.pSettings.length > 0
-                    text: pCard.settingsExpanded ? "收起设置" : "插件设置"
+                    text: pCard.settingsExpanded ? qsTr("收起设置") : qsTr("插件设置")
                     compact: true
                     active: pCard.settingsExpanded
                     onClicked: {
@@ -522,7 +526,7 @@ Rectangle {
                 MButton {
                     id: cleanupBtn
                     property bool armed: false
-                    text: armed ? "确认清理数据" : "清理数据…"
+                    text: armed ? qsTr("确认清理数据") : qsTr("清理数据…")
                     variant: armed ? "danger" : "ghost"
                     compact: true
                     enabled: !LibraryController.readOnly
@@ -541,7 +545,8 @@ Rectangle {
                 }
                 MButton {
                     visible: !pCard.pOfficial
-                    text: "卸载"
+                    //: 按钮（动词）：把这个第三方插件从本机移除（uninstall），不是「卸下 / 停用」
+                    text: qsTr("卸载")
                     compact: true
                     variant: "danger"
                     enabled: !PluginController.importing && !pCard.isThisRunning
@@ -563,9 +568,9 @@ Rectangle {
                     id: uninstRow
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 10 }
                     spacing: 8
-                    MText { Layout.fillWidth: true; text: "确认卸载「" + pCard.pName + "」并清理其数据？"; color: Theme.statusError; fontSize: Theme.fontSizeXs; wrap: true }
-                    MButton { text: "取消"; compact: true; variant: "ghost"; onClicked: pCard.uninstallConfirmOpen = false }
-                    MButton { text: "确认卸载"; compact: true; variant: "danger"; onClicked: { pCard.uninstallConfirmOpen = false; PluginController.uninstallPlugin(pCard.pid, true) } }
+                    MText { Layout.fillWidth: true; text: qsTr("确认卸载「%1」并清理其数据？").arg(String(pCard.pName)); color: Theme.statusError; fontSize: Theme.fontSizeXs; wrap: true }
+                    MButton { text: qsTr("取消"); compact: true; variant: "ghost"; onClicked: pCard.uninstallConfirmOpen = false }
+                    MButton { text: qsTr("确认卸载"); compact: true; variant: "danger"; onClicked: { pCard.uninstallConfirmOpen = false; PluginController.uninstallPlugin(pCard.pid, true) } }
                 }
             }
 

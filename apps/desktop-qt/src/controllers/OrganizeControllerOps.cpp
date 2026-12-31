@@ -26,13 +26,13 @@ void OrganizeController::createFolder(const QString& parentId, const QString& na
     const QByteArray afterUtf8 = cleanAfter.toUtf8();
     dispatchOrg(
         miaopic_folder_create_at_async, QStringLiteral("createFolder"),
-        QStringLiteral("新建文件夹失败："), false,
+        tr("新建文件夹失败："), false,
         [this, trimmed, cleanParent](const QJsonObject&) {
             if (!cleanParent.isEmpty() && m_libraryCtrl != nullptr) {
                 m_libraryCtrl->expandFolderPath(cleanParent);
             }
             completeMutation(QStringLiteral("createFolder"),
-                             QStringLiteral("已创建文件夹「%1」").arg(trimmed), false);
+                             tr("已创建文件夹「%1」").arg(trimmed), false);
         },
         FfiAsync::cStrOrNull(parentUtf8), nameUtf8.constData(), FfiAsync::cStrOrNull(afterUtf8),
         prepend ? 1 : 0);
@@ -45,9 +45,9 @@ void OrganizeController::renameFolder(const QString& folderId, const QString& ne
     }
     dispatchOrg(
         miaopic_folder_rename_async, QStringLiteral("renameFolder"),
-        QStringLiteral("重命名文件夹失败："), false,
+        tr("重命名文件夹失败："), false,
         [this](const QJsonObject&) {
-            completeMutation(QStringLiteral("renameFolder"), QStringLiteral("已重命名文件夹"), true);
+            completeMutation(QStringLiteral("renameFolder"), tr("已重命名文件夹"), true);
         },
         folderId.toUtf8().constData(), trimmed.toUtf8().constData());
 }
@@ -59,9 +59,9 @@ void OrganizeController::moveFolder(const QString& folderId, const QString& newP
     const QByteArray parentUtf8 = targetParent.toUtf8();
     dispatchOrg(
         miaopic_folder_move_async, QStringLiteral("moveFolder"),
-        QStringLiteral("移动文件夹失败："), false,
+        tr("移动文件夹失败："), false,
         [this, targetParent](const QJsonObject&) {
-            QString toastMsg = QStringLiteral("已将文件夹移至根层级");
+            QString toastMsg = tr("已将文件夹移至根层级");
             if (!targetParent.isEmpty()) {
                 QString targetName;
                 if (m_libraryCtrl != nullptr) {
@@ -70,8 +70,8 @@ void OrganizeController::moveFolder(const QString& folderId, const QString& newP
                     m_libraryCtrl->recordRecentFolder(targetParent);
                 }
                 toastMsg = targetName.isEmpty()
-                               ? QStringLiteral("已移动文件夹")
-                               : QStringLiteral("已移动到「%1」").arg(targetName);
+                               ? tr("已移动文件夹")
+                               : tr("已移动到「%1」").arg(targetName);
             }
             completeMutation(QStringLiteral("moveFolder"), toastMsg, true);
         },
@@ -94,7 +94,7 @@ void OrganizeController::reorderFolder(const QString& folderId, const QString& b
             if (!res.isOk()) {
                 if (optimisticallyMoved) refreshAfterMutation(false);
                 failMutation(QStringLiteral("reorderFolder"),
-                             QStringLiteral("调整文件夹顺序失败："), res);
+                             tr("调整文件夹顺序失败："), res);
                 return;
             }
             completeMutation(QStringLiteral("reorderFolder"), QString(), false);
@@ -102,7 +102,7 @@ void OrganizeController::reorderFolder(const QString& folderId, const QString& b
         [this, optimisticallyMoved](const FfiCallResult& sub) {
             if (optimisticallyMoved) refreshAfterMutation(false);
             failMutation(QStringLiteral("reorderFolder"),
-                         QStringLiteral("调整文件夹顺序失败："), sub);
+                         tr("调整文件夹顺序失败："), sub);
         },
         currentDbUtf8().constData(), fidUtf8.constData(), FfiAsync::cStrOrNull(beforeUtf8));
 }
@@ -112,11 +112,11 @@ void OrganizeController::setFolderColor(const QString& folderId, const QString& 
     const QString trimmed = color.trimmed();
     dispatchOrg(
         miaopic_folder_set_color_async, QStringLiteral("setFolderColor"),
-        QStringLiteral("设置文件夹颜色失败："), false,
+        tr("设置文件夹颜色失败："), false,
         [this, trimmed](const QJsonObject&) {
             completeMutation(QStringLiteral("setFolderColor"),
-                             trimmed.isEmpty() ? QStringLiteral("已恢复文件夹默认颜色")
-                                               : QStringLiteral("已更新文件夹图标颜色"),
+                             trimmed.isEmpty() ? tr("已恢复文件夹默认颜色")
+                                               : tr("已更新文件夹图标颜色"),
                              false);
         },
         folderId.toUtf8().constData(), FfiAsync::cStrOrNull(trimmed.toUtf8()));
@@ -129,7 +129,7 @@ void OrganizeController::deleteFolder(const QString& folderId) {
                                  : QSet<QString>{folderId};
     dispatchOrg(
         miaopic_folder_delete_async, QStringLiteral("deleteFolder"),
-        QStringLiteral("删除文件夹失败："), false,
+        tr("删除文件夹失败："), false,
         [this, deletedSubtreeIds](const QJsonObject&) {
             if (m_libraryCtrl != nullptr &&
                 m_libraryCtrl->activeSection() == QStringLiteral("folder") &&
@@ -137,7 +137,7 @@ void OrganizeController::deleteFolder(const QString& folderId) {
                 m_libraryCtrl->selectSection(QStringLiteral("all"));
             }
             completeMutation(QStringLiteral("deleteFolder"),
-                             QStringLiteral("已删除文件夹（素材已保留在全部素材中）"), true);
+                             tr("已删除文件夹（素材已保留在全部素材中）"), true);
         },
         folderId.toUtf8().constData());
 }
@@ -146,7 +146,7 @@ void OrganizeController::requestDissolveFolder(const QString& folderId) {
     if (folderId.isEmpty() || !ensureWritable(QStringLiteral("dissolveFolder"))) return;
     dispatchOrg(
         miaopic_folder_dissolve_plan_async, QStringLiteral("dissolveFolder"),
-        QStringLiteral("查询文件夹信息失败："), false,
+        tr("查询文件夹信息失败："), false,
         [this](const QJsonObject& obj) {
             emit folderDissolveConfirmRequested(QVariantMap{
                 {QStringLiteral("folderId"), obj.value(QStringLiteral("folderId")).toString()},
@@ -171,27 +171,29 @@ void OrganizeController::exportFolder(const QString& folderId, const QString& ta
     }
     const QString localDir = AppPaths::toNativeLocalPath(targetDirOrUrl);
     if (localDir.isEmpty()) {
-        showToast(QStringLiteral("请选择有效的导出目标目录"), QStringLiteral("error"));
+        showToast(tr("请选择有效的导出目标目录"), QStringLiteral("error"));
         return;
     }
-    showToast(QStringLiteral("正在按层级导出文件夹..."), QStringLiteral("info"));
+    showToast(tr("正在按层级导出文件夹..."), QStringLiteral("info"));
     dispatchOrg(
         miaopic_folder_export_async, QStringLiteral("exportFolder"),
-        QStringLiteral("导出文件夹失败："), false,
+        tr("导出文件夹失败："), false,
         [this](const QJsonObject& obj) {
             const int foldersCount = obj.value(QStringLiteral("exportedFolders")).toInt();
             const int filesCount = obj.value(QStringLiteral("exportedFiles")).toInt();
             const int missingCount = obj.value(QStringLiteral("missingFiles")).toInt();
             const int failedCount = obj.value(QStringLiteral("failedFiles")).toInt();
-            QString summary = QStringLiteral("已导出「%1」：%2 个文件夹，%3 项素材")
-                                  .arg(obj.value(QStringLiteral("folderName")).toString())
-                                  .arg(foldersCount)
-                                  .arg(filesCount);
+            QString summary = tr("已导出「%1」：%2 个文件夹，%n 项素材", nullptr, filesCount)
+                                  .arg(obj.value(QStringLiteral("folderName")).toString(),
+                                       QString::number(foldersCount));
             if (missingCount > 0 || failedCount > 0) {
                 QStringList extras;
-                if (missingCount > 0) extras.append(QStringLiteral("缺失/离线 %1").arg(missingCount));
-                if (failedCount > 0) extras.append(QStringLiteral("失败 %1").arg(failedCount));
-                summary += QStringLiteral("（%1）").arg(extras.join(QStringLiteral("，")));
+                //: 导出结果后面括号里的补充统计：因缺失或离线而没能导出的文件数
+                if (missingCount > 0) extras.append(tr("缺失/离线 %1").arg(missingCount));
+                //: 导出结果后面括号里的补充统计：导出失败的文件数
+                if (failedCount > 0) extras.append(tr("失败 %1").arg(failedCount));
+                //: 紧跟在一句提示后面的括号补充说明，%1 是用分隔符连起来的若干片段。英语在左括号前加一个空格并用半角括号
+                summary += tr("（%1）").arg(extras.join(tr("，")));
             }
             showToast(summary, failedCount > 0 ? QStringLiteral("error") : QStringLiteral("ok"));
         },
@@ -211,7 +213,8 @@ QUrl OrganizeController::suggestedPackSaveUrl(const QString& baseName) const {
             m_libraryCtrl != nullptr ? m_libraryCtrl->libraryName().trimmed() : QString();
         stem = AppPaths::sanitizeFileComponent(libName);
     }
-    if (stem.isEmpty()) stem = QStringLiteral("MiaoPic素材包");
+    //: 导出素材包时的默认文件名（不含扩展名），不要使用文件名里不允许的字符
+    if (stem.isEmpty()) stem = tr("MiaoPic素材包");
     QString baseDir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     if (baseDir.isEmpty()) baseDir = QDir::homePath();
     return QUrl::fromLocalFile(QDir(baseDir).filePath(stem + QStringLiteral(".miaopack")));
@@ -223,18 +226,18 @@ void OrganizeController::exportLibraryToFolder(const QString& targetDirOrUrl) {
         return;
     }
     if (m_exporting) {
-        showToast(QStringLiteral("当前已有导出任务在进行中，请稍候"), QStringLiteral("info"));
+        showToast(tr("当前已有导出任务在进行中，请稍候"), QStringLiteral("info"));
         return;
     }
     const QString localDir = AppPaths::toNativeLocalPath(targetDirOrUrl);
     if (localDir.isEmpty()) {
-        showToast(QStringLiteral("请选择有效的导出目标目录"), QStringLiteral("error"));
+        showToast(tr("请选择有效的导出目标目录"), QStringLiteral("error"));
         return;
     }
     const QString libName = m_libraryCtrl->libraryName().trimmed();
     const uint64_t epoch = currentEpoch();
     setExporting(true);
-    showToast(QStringLiteral("正在按文件夹层级导出整个素材库..."), QStringLiteral("info"));
+    showToast(tr("正在按文件夹层级导出整个素材库..."), QStringLiteral("info"));
     const QByteArray nameUtf8 = libName.toUtf8();
     const QByteArray dirUtf8 = localDir.toUtf8();
     FfiAsync::dispatchOrFail(
@@ -244,7 +247,7 @@ void OrganizeController::exportLibraryToFolder(const QString& targetDirOrUrl) {
             if (!isEpochCurrent(epoch)) return;
             if (!res.isOk()) {
                 failMutation(QStringLiteral("exportLibraryToFolder"),
-                             QStringLiteral("导出素材库失败："), res);
+                             tr("导出素材库失败："), res);
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -252,15 +255,17 @@ void OrganizeController::exportLibraryToFolder(const QString& targetDirOrUrl) {
             const int filesCount = obj.value(QStringLiteral("exportedFiles")).toInt();
             const int missingCount = obj.value(QStringLiteral("missingFiles")).toInt();
             const int failedCount = obj.value(QStringLiteral("failedFiles")).toInt();
-            QString summary = QStringLiteral("已导出素材库「%1」：%2 个文件夹，%3 项素材")
-                                  .arg(obj.value(QStringLiteral("folderName")).toString())
-                                  .arg(foldersCount)
-                                  .arg(filesCount);
+            QString summary = tr("已导出素材库「%1」：%2 个文件夹，%n 项素材", nullptr, filesCount)
+                                  .arg(obj.value(QStringLiteral("folderName")).toString(),
+                                       QString::number(foldersCount));
             if (missingCount > 0 || failedCount > 0) {
                 QStringList extras;
-                if (missingCount > 0) extras.append(QStringLiteral("缺失/离线 %1").arg(missingCount));
-                if (failedCount > 0) extras.append(QStringLiteral("失败 %1").arg(failedCount));
-                summary += QStringLiteral("（%1）").arg(extras.join(QStringLiteral("，")));
+                //: 导出结果后面括号里的补充统计：因缺失或离线而没能导出的文件数
+                if (missingCount > 0) extras.append(tr("缺失/离线 %1").arg(missingCount));
+                //: 导出结果后面括号里的补充统计：导出失败的文件数
+                if (failedCount > 0) extras.append(tr("失败 %1").arg(failedCount));
+                //: 紧跟在一句提示后面的括号补充说明，%1 是用分隔符连起来的若干片段。英语在左括号前加一个空格并用半角括号
+                summary += tr("（%1）").arg(extras.join(tr("，")));
             }
             showToast(summary, failedCount > 0 ? QStringLiteral("error") : QStringLiteral("ok"));
             emit libraryExportCompleted(obj.value(QStringLiteral("exportRootPath")).toString(),
@@ -269,7 +274,7 @@ void OrganizeController::exportLibraryToFolder(const QString& targetDirOrUrl) {
         [this](const FfiCallResult& sub) {
             setExporting(false);
             failMutation(QStringLiteral("exportLibraryToFolder"),
-                         QStringLiteral("导出素材库失败："), sub);
+                         tr("导出素材库失败："), sub);
         },
         currentDbUtf8().constData(), FfiAsync::cStrOrNull(nameUtf8), dirUtf8.constData());
 }
@@ -280,12 +285,12 @@ void OrganizeController::exportLibraryToPack(const QString& targetFileOrUrl) {
         return;
     }
     if (m_exporting) {
-        showToast(QStringLiteral("当前已有导出任务在进行中，请稍候"), QStringLiteral("info"));
+        showToast(tr("当前已有导出任务在进行中，请稍候"), QStringLiteral("info"));
         return;
     }
     QString localFile = AppPaths::toNativeLocalPath(targetFileOrUrl);
     if (localFile.isEmpty()) {
-        showToast(QStringLiteral("请选择有效的素材包保存路径"), QStringLiteral("error"));
+        showToast(tr("请选择有效的素材包保存路径"), QStringLiteral("error"));
         return;
     }
     if (!localFile.endsWith(QStringLiteral(".miaopack"), Qt::CaseInsensitive)) {
@@ -294,7 +299,7 @@ void OrganizeController::exportLibraryToPack(const QString& targetFileOrUrl) {
     const QString libName = m_libraryCtrl->libraryName().trimmed();
     const uint64_t epoch = currentEpoch();
     setExporting(true);
-    showToast(QStringLiteral("正在打包导出素材库 (.miaopack)..."), QStringLiteral("info"));
+    showToast(tr("正在打包导出素材库 (.miaopack)..."), QStringLiteral("info"));
     const QByteArray nameUtf8 = libName.toUtf8();
     const QByteArray pathUtf8 = localFile.toUtf8();
     FfiAsync::dispatchOrFail(
@@ -304,7 +309,7 @@ void OrganizeController::exportLibraryToPack(const QString& targetFileOrUrl) {
             if (!isEpochCurrent(epoch)) return;
             if (!res.isOk()) {
                 failMutation(QStringLiteral("exportLibraryToPack"),
-                             QStringLiteral("导出素材包失败："), res);
+                             tr("导出素材包失败："), res);
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -313,15 +318,17 @@ void OrganizeController::exportLibraryToPack(const QString& targetFileOrUrl) {
             const int missingCount = obj.value(QStringLiteral("missingFiles")).toInt();
             const int failedCount = obj.value(QStringLiteral("failedFiles")).toInt();
             const QString packPath = obj.value(QStringLiteral("packPath")).toString();
-            QString summary = QStringLiteral("已导出素材包「%1」：%2 项素材，%3 个文件夹")
-                                  .arg(QFileInfo(packPath).fileName())
-                                  .arg(assetsCount)
-                                  .arg(foldersCount);
+            QString summary = tr("已导出素材包「%1」：%n 项素材，%2 个文件夹", nullptr, assetsCount)
+                                  .arg(QFileInfo(packPath).fileName(),
+                                       QString::number(foldersCount));
             if (missingCount > 0 || failedCount > 0) {
                 QStringList extras;
-                if (missingCount > 0) extras.append(QStringLiteral("缺失/离线 %1").arg(missingCount));
-                if (failedCount > 0) extras.append(QStringLiteral("失败 %1").arg(failedCount));
-                summary += QStringLiteral("（%1）").arg(extras.join(QStringLiteral("，")));
+                //: 导出结果后面括号里的补充统计：因缺失或离线而没能导出的文件数
+                if (missingCount > 0) extras.append(tr("缺失/离线 %1").arg(missingCount));
+                //: 导出结果后面括号里的补充统计：导出失败的文件数
+                if (failedCount > 0) extras.append(tr("失败 %1").arg(failedCount));
+                //: 紧跟在一句提示后面的括号补充说明，%1 是用分隔符连起来的若干片段。英语在左括号前加一个空格并用半角括号
+                summary += tr("（%1）").arg(extras.join(tr("，")));
             }
             showToast(summary, failedCount > 0 ? QStringLiteral("error") : QStringLiteral("ok"));
             emit libraryExportCompleted(packPath, QStringLiteral("pack"), foldersCount,
@@ -331,7 +338,7 @@ void OrganizeController::exportLibraryToPack(const QString& targetFileOrUrl) {
         [this](const FfiCallResult& sub) {
             setExporting(false);
             failMutation(QStringLiteral("exportLibraryToPack"),
-                         QStringLiteral("导出素材包失败："), sub);
+                         tr("导出素材包失败："), sub);
         },
         currentDbUtf8().constData(), static_cast<const char*>(nullptr),
         FfiAsync::cStrOrNull(nameUtf8), pathUtf8.constData());
@@ -344,12 +351,12 @@ void OrganizeController::exportFolderToPack(const QString& folderId, const QStri
         return;
     }
     if (m_exporting) {
-        showToast(QStringLiteral("当前已有导出任务在进行中，请稍候"), QStringLiteral("info"));
+        showToast(tr("当前已有导出任务在进行中，请稍候"), QStringLiteral("info"));
         return;
     }
     QString localFile = AppPaths::toNativeLocalPath(targetFileOrUrl);
     if (localFile.isEmpty()) {
-        showToast(QStringLiteral("请选择有效的素材包保存路径"), QStringLiteral("error"));
+        showToast(tr("请选择有效的素材包保存路径"), QStringLiteral("error"));
         return;
     }
     if (!localFile.endsWith(QStringLiteral(".miaopack"), Qt::CaseInsensitive)) {
@@ -357,7 +364,7 @@ void OrganizeController::exportFolderToPack(const QString& folderId, const QStri
     }
     const uint64_t epoch = currentEpoch();
     setExporting(true);
-    showToast(QStringLiteral("正在将文件夹及子文件夹打包为 .miaopack..."), QStringLiteral("info"));
+    showToast(tr("正在将文件夹及子文件夹打包为 .miaopack..."), QStringLiteral("info"));
     const QByteArray fidUtf8 = folderId.toUtf8();
     const QByteArray nameUtf8 = folderName.trimmed().toUtf8();
     const QByteArray pathUtf8 = localFile.toUtf8();
@@ -368,7 +375,7 @@ void OrganizeController::exportFolderToPack(const QString& folderId, const QStri
             if (!isEpochCurrent(epoch)) return;
             if (!res.isOk()) {
                 failMutation(QStringLiteral("exportFolderToPack"),
-                             QStringLiteral("导出素材包失败："), res);
+                             tr("导出素材包失败："), res);
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -377,15 +384,17 @@ void OrganizeController::exportFolderToPack(const QString& folderId, const QStri
             const int missingCount = obj.value(QStringLiteral("missingFiles")).toInt();
             const int failedCount = obj.value(QStringLiteral("failedFiles")).toInt();
             const QString packPath = obj.value(QStringLiteral("packPath")).toString();
-            QString summary = QStringLiteral("已导出素材包「%1」：%2 项素材，%3 个文件夹")
-                                  .arg(QFileInfo(packPath).fileName())
-                                  .arg(assetsCount)
-                                  .arg(foldersCount);
+            QString summary = tr("已导出素材包「%1」：%n 项素材，%2 个文件夹", nullptr, assetsCount)
+                                  .arg(QFileInfo(packPath).fileName(),
+                                       QString::number(foldersCount));
             if (missingCount > 0 || failedCount > 0) {
                 QStringList extras;
-                if (missingCount > 0) extras.append(QStringLiteral("缺失/离线 %1").arg(missingCount));
-                if (failedCount > 0) extras.append(QStringLiteral("失败 %1").arg(failedCount));
-                summary += QStringLiteral("（%1）").arg(extras.join(QStringLiteral("，")));
+                //: 导出结果后面括号里的补充统计：因缺失或离线而没能导出的文件数
+                if (missingCount > 0) extras.append(tr("缺失/离线 %1").arg(missingCount));
+                //: 导出结果后面括号里的补充统计：导出失败的文件数
+                if (failedCount > 0) extras.append(tr("失败 %1").arg(failedCount));
+                //: 紧跟在一句提示后面的括号补充说明，%1 是用分隔符连起来的若干片段。英语在左括号前加一个空格并用半角括号
+                summary += tr("（%1）").arg(extras.join(tr("，")));
             }
             showToast(summary, failedCount > 0 ? QStringLiteral("error") : QStringLiteral("ok"));
             emit packExportCompleted(packPath, foldersCount, assetsCount);
@@ -393,7 +402,7 @@ void OrganizeController::exportFolderToPack(const QString& folderId, const QStri
         [this](const FfiCallResult& sub) {
             setExporting(false);
             failMutation(QStringLiteral("exportFolderToPack"),
-                         QStringLiteral("导出素材包失败："), sub);
+                         tr("导出素材包失败："), sub);
         },
         currentDbUtf8().constData(), fidUtf8.constData(), FfiAsync::cStrOrNull(nameUtf8),
         pathUtf8.constData());
@@ -403,7 +412,7 @@ void OrganizeController::dissolveFolder(const QString& folderId) {
     if (folderId.isEmpty() || !ensureWritable(QStringLiteral("dissolveFolder"))) return;
     dispatchOrg(
         miaopic_folder_dissolve_async, QStringLiteral("dissolveFolder"),
-        QStringLiteral("解散文件夹失败："), false,
+        tr("解散文件夹失败："), false,
         [this, folderId](const QJsonObject& obj) {
             const QString parentId = obj.value(QStringLiteral("parentId")).toString();
             const int uncategorized = obj.value(QStringLiteral("uncategorizedAssets")).toInt();
@@ -415,14 +424,14 @@ void OrganizeController::dissolveFolder(const QString& folderId) {
             }
             QString toast =
                 !parentId.isEmpty()
-                    ? QStringLiteral("已解散文件夹：上移 %1 个子文件夹、%2 项素材至上一级")
+                    ? tr("已解散文件夹：上移 %1 个子文件夹、%n 项素材至上一级", nullptr,
+                         obj.value(QStringLiteral("movedAssets")).toInt())
                           .arg(obj.value(QStringLiteral("movedChildren")).toInt())
-                          .arg(obj.value(QStringLiteral("movedAssets")).toInt())
                     : (uncategorized > 0
-                           ? QStringLiteral("已解散文件夹：%1 项素材已移至「未分类」").arg(uncategorized)
-                           : QStringLiteral("已解散文件夹"));
+                           ? tr("已解散文件夹：%n 项素材已移至「未分类」", nullptr, uncategorized)
+                           : tr("已解散文件夹"));
             if (preservedUnmanaged > 0) {
-                toast += QStringLiteral("（原目录保留 %1 个非受管文件）").arg(preservedUnmanaged);
+                toast += tr("（原目录保留 %n 个非受管文件）", nullptr, preservedUnmanaged);
             }
             completeMutation(QStringLiteral("dissolveFolder"), toast, true);
         },
@@ -451,7 +460,7 @@ void OrganizeController::requestDeleteFolderChoice(const QString& folderId) {
     if (folderId.isEmpty() || !ensureWritable(QStringLiteral("deleteFolder"))) return;
     dispatchOrg(
         miaopic_folder_delete_plan_async, QStringLiteral("deleteFolder"),
-        QStringLiteral("查询文件夹素材失败："), false,
+        tr("查询文件夹素材失败："), false,
         [this](const QJsonObject& obj) {
             emit folderDeleteChoiceRequested(buildFolderDeletePlanMap(obj));
         },
@@ -462,7 +471,7 @@ void OrganizeController::requestDeleteFolderWithAssets(const QString& folderId) 
     if (folderId.isEmpty() || !ensureWritable(QStringLiteral("deleteFolderWithAssets"))) return;
     dispatchOrg(
         miaopic_folder_delete_plan_async, QStringLiteral("deleteFolderWithAssets"),
-        QStringLiteral("查询文件夹素材失败："), false,
+        tr("查询文件夹素材失败："), false,
         [this](const QJsonObject& obj) {
             emit folderDeleteAssetsConfirmRequested(buildFolderDeletePlanMap(obj));
         },
@@ -483,7 +492,7 @@ void OrganizeController::confirmDeleteFolderWithAssets(const QString& folderId) 
             if (!res.isOk()) {
                 if (isEpochCurrent(epoch)) {
                     failMutation(QStringLiteral("deleteFolderWithAssets"),
-                                 QStringLiteral("删除文件夹失败："), res);
+                                 tr("删除文件夹失败："), res);
                 }
                 return;
             }
@@ -516,31 +525,32 @@ void OrganizeController::confirmDeleteFolderWithAssets(const QString& folderId) 
                     (m_libraryCtrl != nullptr &&
                      m_libraryCtrl->libraryKind() == QStringLiteral("nas_shared"));
                 const QString trashTarget =
-                    isNas ? QStringLiteral("NAS 回收隔离区") : QStringLiteral("系统回收站");
+                    //: 删除去向的名称，会填进「…独占素材移入%1」这类句子里
+                    isNas ? tr("NAS 回收隔离区")
+                          //: 删除去向的名称，会填进「…独占素材移入%1」这类句子里
+                          : tr("系统回收站");
                 const int shown = trashedFiles > 0 ? trashedFiles : deletedExcl;
                 QString msg =
                     (deletedExcl > 0 && preservedShared > 0)
-                        ? QStringLiteral("已删除文件夹：%1 项独占素材移入%2，%3 项多分组素材已保留")
-                              .arg(shown)
-                              .arg(trashTarget)
-                              .arg(preservedShared)
+                        //: %1 是删除去向（「系统回收站」或「NAS 回收隔离区」），%2 是被保留的素材数量
+                        ? tr("已删除文件夹：%n 项独占素材移入%1，%2 项多分组素材已保留", nullptr, shown)
+                              .arg(trashTarget, QString::number(preservedShared))
                     : (deletedExcl > 0)
-                        ? QStringLiteral("已删除文件夹并将 %1 项独占素材移入%2")
-                              .arg(shown)
+                        //: %1 是删除去向（「系统回收站」或「NAS 回收隔离区」）
+                        ? tr("已删除文件夹并将 %n 项独占素材移入%1", nullptr, shown)
                               .arg(trashTarget)
                     : (preservedShared > 0)
-                        ? QStringLiteral("已删除文件夹，%1 项同时属于其他文件夹的素材已保留")
-                              .arg(preservedShared)
-                        : QStringLiteral("已删除文件夹");
+                        ? tr("已删除文件夹，%n 项同时属于其他文件夹的素材已保留", nullptr,
+                             preservedShared)
+                        : tr("已删除文件夹");
                 if (relocatedShared > 0) {
-                    msg += QStringLiteral("（已迁移 %1 项共享原图至其他引用目录）")
-                               .arg(relocatedShared);
+                    msg += tr("（已迁移 %n 项共享原图至其他引用目录）", nullptr, relocatedShared);
                 }
                 if (preservedUnmanaged > 0) {
-                    msg += QStringLiteral("（原目录保留 %1 个非受管文件）").arg(preservedUnmanaged);
+                    msg += tr("（原目录保留 %n 个非受管文件）", nullptr, preservedUnmanaged);
                 }
                 if (trashErrors > 0) {
-                    msg += QStringLiteral("（%1 个原文件移入回收站失败）").arg(trashErrors);
+                    msg += tr("（%n 个原文件移入回收站失败）", nullptr, trashErrors);
                 }
                 completeMutation(QStringLiteral("deleteFolderWithAssets"), msg, true, deletedExcl + 1,
                                  trashErrors == 0 ? QStringLiteral("ok") : QStringLiteral("error"));
@@ -593,13 +603,13 @@ void OrganizeController::executeAssignFoldersDirect(const QStringList& assetIds,
     };
     dispatchOrg(
         miaopic_assets_assign_folders_async, QStringLiteral("assignFolders"),
-        QStringLiteral("分组操作失败："), false,
+        tr("分组操作失败："), false,
         [this, mode](const QJsonObject& obj) {
             const QString label = (mode == QStringLiteral("remove"))
-                                      ? QStringLiteral("已移出分组")
+                                      ? tr("已移出分组")
                                       : (mode == QStringLiteral("replace")
-                                             ? QStringLiteral("已移动到文件夹")
-                                             : QStringLiteral("已加入分组"));
+                                             ? tr("已移动到文件夹")
+                                             : tr("已加入分组"));
             completeMutation(QStringLiteral("assignFolders"), label, true,
                              obj.value(QStringLiteral("affected")).toInt());
         },
@@ -662,7 +672,7 @@ void OrganizeController::assignFolders(const QStringList& assetIds, const QStrin
         };
         dispatchOrg(
             miaopic_indexed_assign_plan_async, QStringLiteral("assignFolders"),
-            QStringLiteral("检查索引分组冲突失败，已取消操作："), true,
+            tr("检查索引分组冲突失败，已取消操作："), true,
             [this, assetIds, folderIds, normMode](const QJsonObject& obj) {
                 if (!obj.value(QStringLiteral("needsConfirm")).toBool(false)) {
                     executeAssignFoldersDirect(assetIds, folderIds, normMode);
@@ -694,7 +704,7 @@ void OrganizeController::assignFolders(const QStringList& assetIds, const QStrin
                      obj.value(QStringLiteral("multiFolderCount")).toInt()},
                     {QStringLiteral("sampleFileName"),
                      obj.value(QStringLiteral("sampleFileName")).toString()},
-                    {QStringLiteral("targetFolderName"), targetNames.join(QStringLiteral("、"))},
+                    {QStringLiteral("targetFolderName"), /*: 并列名称之间的分隔符（多个文件夹名）。英语填逗号加一个空格 */ targetNames.join(tr("、"))},
                 });
             },
             JsonUtil::toCompact(req).constData());
@@ -709,26 +719,24 @@ void OrganizeController::assignFolders(const QStringList& assetIds, const QStrin
         const int totalRequested = static_cast<int>(assetIds.size());
         dispatchOrg(
             miaopic_indexed_relocate_and_detach_async, QStringLiteral("assignFolders"),
-            QStringLiteral("移动素材到目标文件夹失败："), false,
+            tr("移动素材到目标文件夹失败："), false,
             [this, totalRequested](const QJsonObject& obj) {
                 const int moved = obj.value(QStringLiteral("moved")).toInt();
                 const int skipped = std::max(0, totalRequested - moved);
                 if (moved == 0 && skipped > 0) {
                     completeMutation(
                         QStringLiteral("assignFolders"),
-                        QStringLiteral("所选 %1 项素材离线或原文件不可访问，未移动目录")
-                            .arg(skipped),
+                        tr("所选 %n 项素材离线或原文件不可访问，未移动目录", nullptr, skipped),
                         true, 0, QStringLiteral("warn"));
                 } else if (skipped > 0) {
                     completeMutation(
                         QStringLiteral("assignFolders"),
-                        QStringLiteral("已移动 %1 项素材至目标文件夹（%2 项离线或缺失未移动）")
-                            .arg(moved)
+                        tr("已移动 %n 项素材至目标文件夹（%1 项离线或缺失未移动）", nullptr, moved)
                             .arg(skipped),
                         true, moved, QStringLiteral("info"));
                 } else {
                     completeMutation(QStringLiteral("assignFolders"),
-                                     QStringLiteral("已更新文件夹归属"), true, moved);
+                                     tr("已更新文件夹归属"), true, moved);
                 }
             },
             JsonUtil::toCompact(req).constData());
@@ -738,7 +746,7 @@ void OrganizeController::assignFolders(const QStringList& assetIds, const QStrin
     if (isIndexed && normMode == QStringLiteral("remove") && !folderIds.isEmpty()) {
         runIndexedDeletePlan(
             QStringLiteral("assignFolders"),
-            QStringLiteral("检查索引移出安全性失败，已取消操作："), assetIds,
+            tr("检查索引移出安全性失败，已取消操作："), assetIds,
             folderIds.size() == 1 ? folderIds.first() : QString(),
             QStringLiteral("remove_from_folder"), folderIds, [this, assetIds, folderIds]() {
                 executeAssignFoldersDirect(assetIds, folderIds, QStringLiteral("remove"));
@@ -762,11 +770,11 @@ void OrganizeController::confirmIndexedAssign(const QStringList& assetIds,
         };
         dispatchOrg(
             miaopic_indexed_relocate_and_detach_async, QStringLiteral("indexedMove"),
-            QStringLiteral("移动到目标文件夹失败："), false,
+            tr("移动到目标文件夹失败："), false,
             [this](const QJsonObject& obj) {
                 const int moved = obj.value(QStringLiteral("moved")).toInt();
                 completeMutation(QStringLiteral("indexedMove"),
-                                 QStringLiteral("已将 %1 项素材移动至目标文件夹").arg(moved), true,
+                                 tr("已将 %n 项素材移动至目标文件夹", nullptr, moved), true,
                                  moved);
             },
             JsonUtil::toCompact(req).constData());
@@ -782,11 +790,11 @@ void OrganizeController::confirmIndexedAssign(const QStringList& assetIds,
     };
     dispatchOrg(
         miaopic_indexed_copy_to_folders_async, QStringLiteral("indexedCopy"),
-        QStringLiteral("复制到目标文件夹失败："), false,
+        tr("复制到目标文件夹失败："), false,
         [this](const QJsonObject& obj) {
             const int created = obj.value(QStringLiteral("created")).toInt();
             completeMutation(QStringLiteral("indexedCopy"),
-                             QStringLiteral("已为目标文件夹保存 %1 份独立副本").arg(created), true,
+                             tr("已为目标文件夹保存 %n 份独立副本", nullptr, created), true,
                              created);
         },
         JsonUtil::toCompact(req).constData());
@@ -806,11 +814,11 @@ void OrganizeController::confirmIndexedRelocateAndDetach(const QStringList& asse
     if (!detachFolderId.isEmpty()) req.insert(QStringLiteral("detachFolderId"), detachFolderId);
     dispatchOrg(
         miaopic_indexed_relocate_and_detach_async, QStringLiteral("indexedRelocate"),
-        QStringLiteral("迁移原图失败："), false,
+        tr("迁移原图失败："), false,
         [this](const QJsonObject& obj) {
             const int moved = obj.value(QStringLiteral("moved")).toInt();
             completeMutation(QStringLiteral("indexedRelocate"),
-                             QStringLiteral("已将 %1 项原图移至目标引用文件夹并移除当前项").arg(moved),
+                             tr("已将 %n 项原图移至目标引用文件夹并移除当前项", nullptr, moved),
                              true, moved);
         },
         JsonUtil::toCompact(req).constData());
@@ -840,7 +848,7 @@ void OrganizeController::requestRemoveAssets(const QStringList& assetIds, const 
                    ? m_libraryCtrl->activeFolderId()
                    : QString());
     runIndexedDeletePlan(QStringLiteral("removeAssets"),
-                         QStringLiteral("检查索引删除安全性失败，已取消操作："), assetIds,
+                         tr("检查索引删除安全性失败，已取消操作："), assetIds,
                          effectiveCtx, normMode, {}, std::move(proceedDirectly));
 }
 
@@ -852,7 +860,7 @@ void OrganizeController::removeAssets(const QStringList& assetIds, const QString
         {QStringLiteral("mode"), normMode},
     };
     dispatchOrg(
-        miaopic_assets_remove_async, QStringLiteral("removeAssets"), QStringLiteral("操作失败："),
+        miaopic_assets_remove_async, QStringLiteral("removeAssets"), tr("操作失败："),
         false,
         [this, normMode, assetIds](const QJsonObject& obj) {
             const int affected = obj.value(QStringLiteral("affected")).toInt();
@@ -865,16 +873,16 @@ void OrganizeController::removeAssets(const QStringList& assetIds, const QString
             }
             const bool isTrash = (normMode == QStringLiteral("trash"));
             QString msg =
-                isTrash ? QStringLiteral("已移入回收站（%1 项，原文件保留）").arg(affected)
+                isTrash ? tr("已移入回收站（%n 项，原文件保留）", nullptr, affected)
                 : (normMode == QStringLiteral("restore"))
-                    ? QStringLiteral("已从回收站恢复 %1 项").arg(affected)
+                    ? tr("已从回收站恢复 %n 项", nullptr, affected)
                 : (normMode == QStringLiteral("index_only"))
-                    ? QStringLiteral("已从索引永久移除 %1 项（原文件保留）").arg(affected)
+                    ? tr("已从索引永久移除 %n 项（原文件保留）", nullptr, affected)
                 : isNas
-                    ? QStringLiteral("已将 %1 项原文件移入 NAS 回收隔离区").arg(affected)
-                    : QStringLiteral("已彻底删除 %1 项素材及原文件").arg(affected);
+                    ? tr("已将 %n 项原文件移入 NAS 回收隔离区", nullptr, affected)
+                    : tr("已彻底删除 %n 项素材及原文件", nullptr, affected);
             if (fileErrs > 0) {
-                msg += QStringLiteral("（%1 个文件删除失败，已保留原记录）").arg(fileErrs);
+                msg += tr("（%n 个文件删除失败，已保留原记录）", nullptr, fileErrs);
             }
             if (affected > 0) {
                 emit assetsRemoved(assetIds, normMode);
@@ -893,11 +901,11 @@ void OrganizeController::renameTag(const QString& tagId, const QString& newName)
     const QString trimmed = newName.trimmed();
     if (tagId.isEmpty() || trimmed.isEmpty() || !ensureWritable(QStringLiteral("renameTag"))) return;
     dispatchOrg(
-        miaopic_tag_rename_async, QStringLiteral("renameTag"), QStringLiteral("重命名标签失败："),
+        miaopic_tag_rename_async, QStringLiteral("renameTag"), tr("重命名标签失败："),
         false,
         [this](const QJsonObject&) {
             completeMutation(QStringLiteral("renameTag"),
-                             QStringLiteral("已重命名标签"), true);
+                             tr("已重命名标签"), true);
         },
         tagId.toUtf8().constData(), trimmed.toUtf8().constData());
 }
@@ -905,7 +913,7 @@ void OrganizeController::renameTag(const QString& tagId, const QString& newName)
 void OrganizeController::deleteTag(const QString& tagId) {
     if (tagId.isEmpty() || !ensureWritable(QStringLiteral("deleteTag"))) return;
     dispatchOrg(
-        miaopic_tag_delete_async, QStringLiteral("deleteTag"), QStringLiteral("删除标签失败："),
+        miaopic_tag_delete_async, QStringLiteral("deleteTag"), tr("删除标签失败："),
         false,
         [this, tagId](const QJsonObject& obj) {
             const int detached = obj.value(QStringLiteral("detached")).toInt();
@@ -913,7 +921,7 @@ void OrganizeController::deleteTag(const QString& tagId) {
                 m_libraryCtrl->toggleTagFilter(tagId);
             }
             completeMutation(QStringLiteral("deleteTag"),
-                             QStringLiteral("已删除标签（从 %1 项素材解除关联）").arg(detached),
+                             tr("已删除标签（从 %n 项素材解除关联）", nullptr, detached),
                              true, detached);
         },
         tagId.toUtf8().constData());

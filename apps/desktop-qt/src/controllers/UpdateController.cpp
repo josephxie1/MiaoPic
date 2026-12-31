@@ -109,23 +109,23 @@ PackageVerifyResult verifyLocalPackageIntegrity(const QString& filePath, qint64 
                                                 bool isExecutableInstaller) {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        return {false, false, false, QStringLiteral("无法读取已下载的更新文件，请重新下载")};
+        return {false, false, false, QCoreApplication::translate("MiaoPic", "无法读取已下载的更新文件，请重新下载")};
     }
 
     const qint64 actualSize = file.size();
     if (actualSize <= 0 || (expectedSize > 0 && actualSize != expectedSize)) {
-        return {false, false, true, QStringLiteral("更新包文件大小与发布元数据不一致，已拒绝安装")};
+        return {false, false, true, QCoreApplication::translate("MiaoPic", "更新包文件大小与发布元数据不一致，已拒绝安装")};
     }
 
     const QString normExpectedSha = expectedSha256.trimmed().toLower();
     if (!normExpectedSha.isEmpty()) {
         QCryptographicHash hasher(QCryptographicHash::Sha256);
         if (!hasher.addData(&file)) {
-            return {false, false, false, QStringLiteral("计算更新包 SHA-256 校验和失败")};
+            return {false, false, false, QCoreApplication::translate("MiaoPic", "计算更新包 SHA-256 校验和失败")};
         }
         const QString actualSha = QString::fromLatin1(hasher.result().toHex()).toLower();
         if (actualSha != normExpectedSha) {
-            return {false, false, true, QStringLiteral("更新包 SHA-256 校验失败，文件可能已损坏或被篡改")};
+            return {false, false, true, QCoreApplication::translate("MiaoPic", "更新包 SHA-256 校验失败，文件可能已损坏或被篡改")};
         }
     }
     file.close();
@@ -133,12 +133,12 @@ PackageVerifyResult verifyLocalPackageIntegrity(const QString& filePath, qint64 
     if (isExecutableInstaller) {
         const AuthenticodeStatus auth = verifyFileAuthenticode(filePath);
         if (auth == AuthenticodeStatus::InvalidOrTampered) {
-            return {false, false, true, QStringLiteral("更新包数字签名无效或已被篡改，已阻止安装")};
+            return {false, false, true, QCoreApplication::translate("MiaoPic", "更新包数字签名无效或已被篡改，已阻止安装")};
         }
         if (auth == AuthenticodeStatus::Unsigned && normExpectedSha.isEmpty() &&
             usedSource != QStringLiteral("official")) {
             return {false, true, false,
-                    QStringLiteral("非官方镜像源未提供 SHA-256 校验摘要，已打开官方发布页下载")};
+                    QCoreApplication::translate("MiaoPic", "非官方镜像源未提供 SHA-256 校验摘要，已打开官方发布页下载")};
         }
     }
     return {true, false, false, {}};
@@ -270,10 +270,11 @@ QString UpdateController::platformSummary() const {
 }
 
 QString UpdateController::lastCheckedLabel() const {
-    if (m_lastCheckMs <= 0) return QStringLiteral("尚未检查");
+    if (m_lastCheckMs <= 0) return tr("尚未检查");
     const qint64 diffSec = (QDateTime::currentMSecsSinceEpoch() - m_lastCheckMs) / 1000;
-    if (diffSec < 60) return QStringLiteral("刚刚");
-    if (diffSec < 3600) return QStringLiteral("%1 分钟前").arg(diffSec / 60);
+    //: 「上次检查更新」的时间：不到一分钟前
+    if (diffSec < 60) return tr("刚刚");
+    if (diffSec < 3600) return tr("%n 分钟前", nullptr, static_cast<int>(diffSec / 60));
     return QDateTime::fromMSecsSinceEpoch(m_lastCheckMs)
         .toLocalTime()
         .toString(QStringLiteral("yyyy-MM-dd HH:mm"));
@@ -302,7 +303,7 @@ QString UpdateController::downloadProgressText() const {
                  AppPaths::formatBytes(m_downloadTotalBytes))
             .arg(pct);
     }
-    return QStringLiteral("已下载 %1").arg(AppPaths::formatBytes(m_downloadedBytes));
+    return tr("已下载 %1").arg(AppPaths::formatBytes(m_downloadedBytes));
 }
 
 void UpdateController::checkForUpdates(bool manual) {
@@ -310,7 +311,7 @@ void UpdateController::checkForUpdates(bool manual) {
     if (m_engine == nullptr || !m_engine->engineHandle().isValid()) {
         if (manual) {
             m_status = QStringLiteral("error");
-            m_errorMessage = QStringLiteral("引擎尚未就绪，请稍后重试");
+            m_errorMessage = tr("引擎尚未就绪，请稍后重试");
             emit stateChanged();
             showToast(m_errorMessage, QStringLiteral("warn"));
         }
@@ -387,16 +388,16 @@ void UpdateController::checkForUpdates(bool manual) {
 
             if (m_updateAvailable) {
                 if (manual) {
-                    showToast(QStringLiteral("发现新版本 v%1").arg(m_latestVersion),
+                    showToast(tr("发现新版本 v%1").arg(m_latestVersion),
                               QStringLiteral("ok"));
                 } else {
                     showToast(
-                        QStringLiteral("发现新版本 v%1，可在「设置 → 关于」中更新")
+                        tr("发现新版本 v%1，可在「设置 → 关于」中更新")
                             .arg(m_latestVersion),
                         QStringLiteral("info"));
                 }
             } else if (manual) {
-                showToast(QStringLiteral("当前已是最新版本 v%1").arg(appVersion()),
+                showToast(tr("当前已是最新版本 v%1").arg(appVersion()),
                           QStringLiteral("ok"));
             }
         },
@@ -404,7 +405,7 @@ void UpdateController::checkForUpdates(bool manual) {
             m_checking = false;
             if (manual) {
                 m_status = QStringLiteral("error");
-                m_errorMessage = res.message.isEmpty() ? QStringLiteral("检查更新失败") : res.message;
+                m_errorMessage = res.message.isEmpty() ? tr("检查更新失败") : res.message;
                 emit stateChanged();
                 showToast(m_errorMessage, QStringLiteral("warn"));
             } else {
@@ -419,7 +420,7 @@ void UpdateController::downloadUpdate() {
     if (m_shuttingDown || m_downloading || !m_updateAvailable) return;
     if (m_assetDownloadUrl.isEmpty()) {
         openReleasePage();
-        showToast(QStringLiteral("该版本未附带安装包，已打开 GitHub 发布页"), QStringLiteral("info"));
+        showToast(tr("该版本未附带安装包，已打开 GitHub 发布页"), QStringLiteral("info"));
         return;
     }
     if (!m_downloadedFilePath.isEmpty() && QFileInfo::exists(m_downloadedFilePath)) {
@@ -437,7 +438,7 @@ void UpdateController::downloadUpdate() {
         m_downloadedFilePath.clear();
     }
     if (m_engine == nullptr || !m_engine->engineHandle().isValid()) {
-        showToast(QStringLiteral("引擎尚未就绪，请稍后重试"), QStringLiteral("warn"));
+        showToast(tr("引擎尚未就绪，请稍后重试"), QStringLiteral("warn"));
         return;
     }
 
@@ -481,7 +482,7 @@ void UpdateController::downloadUpdate() {
                 if (!savedPath.isEmpty()) QFile::remove(savedPath);
                 m_downloadedFilePath.clear();
                 m_status = QStringLiteral("error");
-                m_errorMessage = QStringLiteral("下载的更新包大小或 SHA-256 校验和不匹配，已中止更新");
+                m_errorMessage = tr("下载的更新包大小或 SHA-256 校验和不匹配，已中止更新");
                 emit stateChanged();
                 emit progressChanged();
                 showToast(m_errorMessage, QStringLiteral("error"));
@@ -494,7 +495,7 @@ void UpdateController::downloadUpdate() {
             m_status = QStringLiteral("downloaded");
             emit stateChanged();
             emit progressChanged();
-            showToast(QStringLiteral("更新包下载并校验完成，点击「立即安装」开始更新"),
+            showToast(tr("更新包下载并校验完成，点击「立即安装」开始更新"),
                       QStringLiteral("ok"));
         },
         [this](const FfiCallResult& res) {
@@ -507,13 +508,13 @@ void UpdateController::downloadUpdate() {
                 m_errorMessage.clear();
                 emit stateChanged();
                 emit progressChanged();
-                showToast(QStringLiteral("已取消更新包下载"), QStringLiteral("info"));
+                showToast(tr("已取消更新包下载"), QStringLiteral("info"));
             } else {
                 m_status = QStringLiteral("error");
-                m_errorMessage = res.message.isEmpty() ? QStringLiteral("下载更新包失败") : res.message;
+                m_errorMessage = res.message.isEmpty() ? tr("下载更新包失败") : res.message;
                 emit stateChanged();
                 emit progressChanged();
-                showToast(QStringLiteral("下载失败：") + m_errorMessage, QStringLiteral("error"));
+                showToast(tr("下载失败：") + m_errorMessage, QStringLiteral("error"));
             }
         },
         urlUtf8.constData(), sourceUtf8.constData(), destUtf8.constData(), expectedSize,
@@ -531,7 +532,7 @@ void UpdateController::installDownloadedUpdate() {
         m_downloadedFilePath.clear();
         m_status = m_updateAvailable ? QStringLiteral("available") : QStringLiteral("idle");
         emit stateChanged();
-        showToast(QStringLiteral("未找到已下载的更新文件，请重新下载"), QStringLiteral("warn"));
+        showToast(tr("未找到已下载的更新文件，请重新下载"), QStringLiteral("warn"));
         return;
     }
 
@@ -560,7 +561,7 @@ void UpdateController::installDownloadedUpdate() {
     if (readLock.handle == INVALID_HANDLE_VALUE) {
         m_downloadedFilePath.clear();
         m_status = QStringLiteral("error");
-        m_errorMessage = QStringLiteral("无法锁定更新包进行安全校验，请关闭占用程序后重新下载");
+        m_errorMessage = tr("无法锁定更新包进行安全校验，请关闭占用程序后重新下载");
         emit stateChanged();
         showToast(m_errorMessage, QStringLiteral("error"));
         return;
@@ -606,13 +607,13 @@ void UpdateController::installDownloadedUpdate() {
         readLock.closeNow();
 #endif
         if (started) {
-            showToast(QStringLiteral("正在启动安装程序并退出 MiaoPic…"), QStringLiteral("info"));
+            showToast(tr("正在启动安装程序并退出 MiaoPic…"), QStringLiteral("info"));
             if (m_shell != nullptr) {
                 QTimer::singleShot(180, m_shell, &AppShellController::quitApplication);
             }
         } else {
             QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(targetPath).absolutePath()));
-            showToast(QStringLiteral("无法直接启动安装程序，已打开所在目录"), QStringLiteral("warn"));
+            showToast(tr("无法直接启动安装程序，已打开所在目录"), QStringLiteral("warn"));
         }
         return;
     }
@@ -621,7 +622,7 @@ void UpdateController::installDownloadedUpdate() {
     readLock.closeNow();
 #endif
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(targetPath).absolutePath()));
-    showToast(QStringLiteral("已打开更新包所在目录，请解压替换"), QStringLiteral("info"));
+    showToast(tr("已打开更新包所在目录，请解压替换"), QStringLiteral("info"));
 }
 
 void UpdateController::openReleasePage() const {
@@ -663,10 +664,11 @@ void UpdateController::openThirdPartyNotices() const {
 void UpdateController::copyDiagnostics() const {
     if (m_shell == nullptr) return;
     const QString summary =
-        QStringLiteral("MiaoPic v%1\nFFI 引擎: v%2\n运行环境: %3\n系统版本: %4\n开源协议: %5\n仓库地址: %6")
+        //: 「关于」页「复制诊断信息」写入剪贴板的多行文本，用户通常会把它粘贴到问题反馈里
+        tr("MiaoPic v%1\nFFI 引擎: v%2\n运行环境: %3\n系统版本: %4\n开源协议: %5\n仓库地址: %6")
             .arg(appVersion(), ffiVersion(), platformSummary(), QSysInfo::prettyProductName(),
                  licenseName(), repoUrl());
-    m_shell->copyText(summary, QStringLiteral("已复制软件版本与环境信息"));
+    m_shell->copyText(summary, tr("已复制软件版本与环境信息"));
 }
 
 void UpdateController::onFfiEvent(const char* eventType, const char* payloadJson,

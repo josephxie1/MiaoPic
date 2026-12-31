@@ -261,12 +261,12 @@ bool SyncLanNotifier::notifyChange(int pushedOps) {
 
 QString SyncLanNotifier::statusSummary() const {
     if (!m_active) {
-        return QStringLiteral("定时保底模式（局域网 UDP 实时通知未启用）");
+        return tr("定时保底模式（局域网 UDP 实时通知未启用）");
     }
     if (m_multicastJoined) {
-        return QStringLiteral("局域网 UDP 组播 + 广播实时通道已就绪（端口 %1）").arg(m_port);
+        return tr("局域网 UDP 组播 + 广播实时通道已就绪（端口 %1）").arg(m_port);
     }
-    return QStringLiteral("局域网 UDP 广播实时通道已就绪（端口 %1）").arg(m_port);
+    return tr("局域网 UDP 广播实时通道已就绪（端口 %1）").arg(m_port);
 }
 
 void SyncLanNotifier::setActive(bool active, bool multicastJoined) {

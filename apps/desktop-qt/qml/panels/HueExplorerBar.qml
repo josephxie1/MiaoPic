@@ -88,7 +88,7 @@ Item {
             }
         }
 
-        MButton { visible: LibraryController.searchActive; text: "重置"; compact: true; pill: true; variant: "ghost"; onClicked: hueBar.clearRequested() }
-        MIconButton { iconName: "close"; iconSize: 12; tooltipText: "收起"; buttonSize: 24; circular: true; onClicked: AppShellController.hueExplorerOpen = false }
+        MButton { visible: LibraryController.searchActive; /*: 色相筛选条上的按钮，清除当前的搜索与筛选条件 */ text: qsTr("重置"); compact: true; pill: true; variant: "ghost"; onClicked: hueBar.clearRequested() }
+        MIconButton { iconName: "close"; iconSize: 12; /*: 色相筛选条右端关闭按钮的提示，指把这条筛选条收起来 */ tooltipText: qsTr("收起"); buttonSize: 24; circular: true; onClicked: AppShellController.hueExplorerOpen = false }
     }
 }

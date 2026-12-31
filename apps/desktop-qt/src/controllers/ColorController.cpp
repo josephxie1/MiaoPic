@@ -137,7 +137,7 @@ std::shared_ptr<const Lut3DBuffer> ColorController::bakeCanvasLut3DSync(const Ca
     }
     if (outError) {
         *outError = res.status.message ? QString::fromUtf8(res.status.message)
-                                       : QStringLiteral("构建 3D LUT 失败");
+                                       : tr("构建 3D LUT 失败");
     }
     miaopic_ffi_lut3d_result_free(res);
     return nullptr;
@@ -247,24 +247,27 @@ std::shared_ptr<const Lut3DBuffer> ColorController::buildCanvasLut3D(bool output
 
 QString ColorController::displayStatusSummary() const {
     if (m_displayHdrActive) {
-        return QStringLiteral("HDR 显示模式已启用");
+        return tr("HDR 显示模式已启用");
     }
     if (m_displayOsManaged) {
-        return QStringLiteral("已由 Windows 自动色彩管理接管");
+        return tr("已由 Windows 自动色彩管理接管");
     }
     if (!m_displayIccValid || m_displayIccPath.isEmpty()) {
-        return QStringLiteral("未检测到自定义 ICC，按标准 sRGB 输出");
+        return tr("未检测到自定义 ICC，按标准 sRGB 输出");
     }
     if (m_displayIccIsSrgb) {
-        return QStringLiteral("标准 sRGB 显示器（%1）").arg(m_displayIccName);
+        //: %1 是显示器 ICC 配置文件的名称
+        return tr("标准 sRGB 显示器（%1）").arg(m_displayIccName);
     }
-    const QString gamutLabel = m_displayIsWideGamut ? QStringLiteral("广色域显示器")
-                                                    : QStringLiteral("已校色显示器");
+    const QString gamutLabel = m_displayIsWideGamut ? tr("广色域显示器")
+                                                    : tr("已校色显示器");
     if (m_gridLutUserEnabled) {
-        return QStringLiteral("%1（%2）· 已开启自动防过饱和")
+        //: %1 是「广色域显示器」或「已校色显示器」，%2 是显示器 ICC 配置文件的名称
+        return tr("%1（%2）· 已开启自动防过饱和")
             .arg(gamutLabel, m_displayIccName);
     }
-    return QStringLiteral("%1（%2）· 校准已关闭").arg(gamutLabel, m_displayIccName);
+    //: %1 是「广色域显示器」或「已校色显示器」，%2 是显示器 ICC 配置文件的名称
+    return tr("%1（%2）· 校准已关闭").arg(gamutLabel, m_displayIccName);
 }
 
 void ColorController::setGridLutUserEnabled(bool enabled) {
@@ -481,7 +484,7 @@ void ColorController::selectCmykProfile(const QString& id, const QString& path,
             const auto& [ok, payload, errMsg] = out;
             if (!ok) {
                 if (m_shell != nullptr) {
-                    m_shell->showToast(QStringLiteral("切换 CMYK 色彩配置失败：") + errMsg,
+                    m_shell->showToast(tr("切换 CMYK 色彩配置失败：") + errMsg,
                                        QStringLiteral("error"));
                 }
                 return;
@@ -494,7 +497,7 @@ void ColorController::selectCmykProfile(const QString& id, const QString& path,
             invalidateThumbsAfterCmykChange();
             if (m_shell != nullptr) {
                 m_shell->showToast(
-                    QStringLiteral("已切换默认 CMYK 配置为「%1」，正在刷新画廊缩略图")
+                    tr("已切换默认 CMYK 配置为「%1」，正在刷新画廊缩略图")
                         .arg(m_activeCmykName),
                     QStringLiteral("ok"));
             }
@@ -523,7 +526,7 @@ void ColorController::importCmykIcc(const QString& fileUrl) {
             const auto& [ok, obj, errMsg] = out;
             if (!ok) {
                 if (m_shell != nullptr) {
-                    m_shell->showToast(QStringLiteral("导入 CMYK ICC 失败：") + errMsg,
+                    m_shell->showToast(tr("导入 CMYK ICC 失败：") + errMsg,
                                        QStringLiteral("error"));
                 }
                 return;
@@ -537,7 +540,7 @@ void ColorController::importCmykIcc(const QString& fileUrl) {
             invalidateThumbsAfterCmykChange();
             if (m_shell != nullptr) {
                 m_shell->showToast(
-                    QStringLiteral("已导入并启用 CMYK ICC：「%1」").arg(m_activeCmykName),
+                    tr("已导入并启用 CMYK ICC：「%1」").arg(m_activeCmykName),
                     QStringLiteral("ok"));
             }
         });
@@ -594,7 +597,7 @@ void ColorController::setSoftProofEnabled(bool enabled) {
     if (enabled && m_softProofProfilePath.isEmpty()) {
         if (m_shell != nullptr) {
             m_shell->showToast(
-                QStringLiteral("无双向 CMYK 软打样配置：请在「偏好设置 → 色彩管理」导入本地印刷 .icc/.icm"),
+                tr("无双向 CMYK 软打样配置：请在「偏好设置 → 色彩管理」导入本地印刷 .icc/.icm"),
                 QStringLiteral("warn"));
         }
         return;

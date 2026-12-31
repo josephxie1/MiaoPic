@@ -27,7 +27,8 @@ Item {
     activeFocusOnTab: switchRoot.enabled
 
     Accessible.role: Accessible.CheckBox
-    Accessible.name: switchRoot.label.length > 0 ? switchRoot.label : "开关"
+    //: 没有文字标签的开关控件给读屏器用的名称（名词，指「开关」这种控件）
+    Accessible.name: switchRoot.label.length > 0 ? switchRoot.label : qsTr("开关")
     Accessible.checked: switchRoot.checked
 
     Keys.onSpacePressed: (ev) => {

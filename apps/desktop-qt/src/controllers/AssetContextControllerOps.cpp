@@ -63,8 +63,8 @@ void AssetContextController::dispatchRename(const QJsonObject& req, const QStrin
             const QJsonArray errs = obj.value(QStringLiteral("errors")).toArray();
             const QString errMsg = errs.isEmpty() ? QString() : errs.first().toString();
             if (renamed > 0) {
-                showToast(isBatch ? QStringLiteral("已批量重命名 %1 项素材").arg(renamed)
-                                  : QStringLiteral("已重命名素材"),
+                showToast(isBatch ? tr("已批量重命名 %n 项素材", nullptr, renamed)
+                                  : tr("已重命名素材"),
                           QStringLiteral("ok"));
                 const QJsonArray items = obj.value(QStringLiteral("items")).toArray();
                 if (m_library != nullptr && !m_library->patchAssetsRenamed(items)) {
@@ -99,7 +99,7 @@ void AssetContextController::renameSingle(const QString& assetId, const QString&
         newName.trimmed().isEmpty()) {
         return;
     }
-    if (const QString msg = QStringLiteral("当前素材库处于只读模式，禁止重命名");
+    if (const QString msg = tr("当前素材库处于只读模式，禁止重命名");
         rejectIfReadOnly(msg)) {
         emit renameCompleted(0, msg);
         return;
@@ -113,7 +113,7 @@ void AssetContextController::renameSingle(const QString& assetId, const QString&
 void AssetContextController::renameBatch(const QStringList& assetIds, const QString& pattern,
                                          int startIndex) {
     if (m_engine == nullptr || !m_engine->ready() || assetIds.isEmpty()) return;
-    if (const QString msg = QStringLiteral("当前素材库处于只读模式，禁止批量重命名");
+    if (const QString msg = tr("当前素材库处于只读模式，禁止批量重命名");
         rejectIfReadOnly(msg)) {
         emit renameCompleted(0, msg);
         return;
@@ -127,7 +127,7 @@ void AssetContextController::renameBatch(const QStringList& assetIds, const QStr
 
 void AssetContextController::refreshThumbnails(const QStringList& assetIds) {
     if (m_engine == nullptr || !m_engine->ready() || assetIds.isEmpty() ||
-        rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止刷新缩略图与元数据"))) {
+        rejectIfReadOnly(tr("当前素材库处于只读模式，禁止刷新缩略图与元数据"))) {
         return;
     }
     const QString dbPath = currentDbPath();
@@ -152,7 +152,7 @@ void AssetContextController::refreshThumbnails(const QStringList& assetIds) {
                 JsonUtil::parseObject(res.payloadJsonUtf8).value(QStringLiteral("refreshed")).toInt();
             invalidatePreviews(targets);
             if (m_library != nullptr) m_library->bumpMediaRevisionAndRefresh();
-            showToast(QStringLiteral("已强制刷新 %1 项缩略图与元数据").arg(refreshed),
+            showToast(tr("已强制刷新 %n 项缩略图与元数据", nullptr, refreshed),
                       QStringLiteral("ok"));
             emit refreshCompleted(refreshed);
         },
@@ -190,7 +190,7 @@ void AssetContextController::findSimilarImages(const QString& assetId, int maxDi
             const QStringList ids =
                 JsonUtil::toStringList(obj.value(QStringLiteral("assetIds")).toArray());
             if (ids.isEmpty()) {
-                showToast(QStringLiteral("未找到相似构图素材"), QStringLiteral("info"));
+                showToast(tr("未找到相似构图素材"), QStringLiteral("info"));
             } else {
                 if (m_shell != nullptr) m_shell->setActivePage(QStringLiteral("gallery"));
                 if (mode == QStringLiteral("visual")) {
@@ -199,19 +199,19 @@ void AssetContextController::findSimilarImages(const QString& assetId, int maxDi
                                                     QStringLiteral("visual-similar"));
                     }
                     if (ids.size() > LibraryController::kSimilarInitialPageSize) {
-                        showToast(QStringLiteral("找到 %1 张视觉相似图（先显示前 200 张，可点击「加载更多」每次追加 500 张）")
-                                      .arg(ids.size()),
+                        showToast(tr("找到 %n 张视觉相似图（先显示前 200 张，可点击「加载更多」每次追加 500 张）",
+                                     nullptr, static_cast<int>(ids.size())),
                                   QStringLiteral("ok"));
                     } else {
-                        showToast(QStringLiteral("找到 %1 张视觉相似图").arg(ids.size()),
+                        showToast(tr("找到 %n 张视觉相似图", nullptr, static_cast<int>(ids.size())),
                                   QStringLiteral("ok"));
                     }
                 } else {
                     if (m_library != nullptr) {
                         m_library->setSimilarFilter(ids, targetName, QStringLiteral("similar"));
                     }
-                    showToast(QStringLiteral("找到 %1 张相似构图（未建视觉索引，已使用快速哈希）")
-                                  .arg(ids.size()),
+                    showToast(tr("找到 %n 张相似构图（未建视觉索引，已使用快速哈希）", nullptr,
+                                 static_cast<int>(ids.size())),
                               QStringLiteral("ok"));
                 }
             }
@@ -227,7 +227,7 @@ void AssetContextController::searchOnPinterest(const QString& assetId) {
     const QString dbPath = currentDbPath();
     const QString cacheRoot = currentCacheRoot();
     if (dbPath.isEmpty() || cacheRoot.isEmpty()) {
-        showToast(QStringLiteral("当前未打开有效素材库"), QStringLiteral("error"));
+        showToast(tr("当前未打开有效素材库"), QStringLiteral("error"));
         return;
     }
 
@@ -247,18 +247,18 @@ void AssetContextController::searchOnPinterest(const QString& assetId) {
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const QString url = obj.value(QStringLiteral("url")).toString().trimmed();
             if (!url.startsWith(QStringLiteral("http://127.0.0.1:"))) {
-                showToast(QStringLiteral("生成 Pinterest 搜索页面地址失败"), QStringLiteral("error"));
+                showToast(tr("生成 Pinterest 搜索页面地址失败"), QStringLiteral("error"));
                 return;
             }
             const bool opened = qEnvironmentVariableIsSet("MIAOPIC_TEST_SKIP_BROWSER_OPEN")
                                     ? true
                                     : QDesktopServices::openUrl(QUrl(url));
             if (opened) {
-                showToast(QStringLiteral("已在浏览器打开 Pinterest 相似图搜索"),
+                showToast(tr("已在浏览器打开 Pinterest 相似图搜索"),
                           QStringLiteral("ok"));
                 emit pinterestSearchOpened(assetId, url);
             } else {
-                showToast(QStringLiteral("无法启动系统默认浏览器，请检查浏览器关联设置"),
+                showToast(tr("无法启动系统默认浏览器，请检查浏览器关联设置"),
                           QStringLiteral("error"));
             }
         },
@@ -306,13 +306,13 @@ void AssetContextController::searchSimilarColor(const QString& assetId, const QS
     auto runSearch = [self](const QString& hex) {
         if (!self || self->m_library == nullptr) return;
         if (hex.isEmpty()) {
-            self->showToast(QStringLiteral("该素材尚无主色调数据，可先执行“刷新缩略图”提取"),
+            self->showToast(tr("该素材尚无主色调数据，可先执行“刷新缩略图”提取"),
                             QStringLiteral("info"));
             return;
         }
         if (self->m_shell != nullptr) self->m_shell->setActivePage(QStringLiteral("gallery"));
         self->m_library->setSearchQuery(QStringLiteral("A/C=") + hex);
-        self->showToast(QStringLiteral("已按主色调 %1 搜索相近色").arg(hex),
+        self->showToast(tr("已按主色调 %1 搜索相近色").arg(hex),
                         QStringLiteral("ok"));
     };
     if (!knownHex.trimmed().isEmpty()) {
@@ -328,10 +328,11 @@ void AssetContextController::copyPrimaryColorHex(const QString& assetId, const Q
     auto runCopy = [self](const QString& hex) {
         if (!self || self->m_organize == nullptr) return;
         if (hex.isEmpty()) {
-            self->showToast(QStringLiteral("该素材尚无主色调数据"), QStringLiteral("info"));
+            self->showToast(tr("该素材尚无主色调数据"), QStringLiteral("info"));
             return;
         }
-        self->m_organize->copyTextToClipboard(hex, QStringLiteral("主色调 Hex"));
+        //: 被复制内容的名称，会拼进提示「已复制 主色调 Hex：#RRGGBB」
+        self->m_organize->copyTextToClipboard(hex, tr("主色调 Hex"));
     };
     if (!knownHex.trimmed().isEmpty()) {
         runCopy(knownHex.trimmed());
@@ -342,7 +343,7 @@ void AssetContextController::copyPrimaryColorHex(const QString& assetId, const Q
 
 void AssetContextController::sendAssetsToBoard(const QString& boardId, const QStringList& assetIds) {
     if (m_engine == nullptr || !m_engine->ready() || boardId.isEmpty() || assetIds.isEmpty() ||
-        rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止修改白板"))) {
+        rejectIfReadOnly(tr("当前素材库处于只读模式，禁止修改白板"))) {
         return;
     }
     const QString dbPath = currentDbPath();
@@ -359,8 +360,8 @@ void AssetContextController::sendAssetsToBoard(const QString& boardId, const QSt
             if (m_board != nullptr && m_board->boardOpen() && m_board->boardId() == boardId) {
                 m_board->openBoard(boardId);
             }
-            showToast(added > 0 ? QStringLiteral("已发送 %1 项到白板「%2」").arg(added).arg(name)
-                                : QStringLiteral("所选素材均已在白板「%1」中").arg(name),
+            showToast(added > 0 ? tr("已发送 %n 项到白板「%1」", nullptr, added).arg(name)
+                                : tr("所选素材均已在白板「%1」中").arg(name),
                       QStringLiteral("ok"));
             emit boardSentCompleted(boardId, name, added);
         },
@@ -372,11 +373,12 @@ void AssetContextController::sendAssetsToBoard(const QString& boardId, const QSt
 void AssetContextController::createBoardAndSendAssets(const QString& boardName,
                                                       const QStringList& assetIds) {
     if (m_board == nullptr || assetIds.isEmpty() ||
-        rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止创建白板"))) {
+        rejectIfReadOnly(tr("当前素材库处于只读模式，禁止创建白板"))) {
         return;
     }
+    //: 从素材右键菜单新建白板时，没填名称就用这个默认名
     const QString clean =
-        boardName.trimmed().isEmpty() ? QStringLiteral("灵感白板") : boardName.trimmed();
+        boardName.trimmed().isEmpty() ? tr("灵感白板") : boardName.trimmed();
     const uint64_t epoch = m_library != nullptr ? m_library->libraryEpoch() : 0;
     disconnectPendingBoardSend();
     m_pendingBoardSendConn = QObject::connect(
@@ -440,7 +442,7 @@ bool isPathRootOnline(const QString& absPath) {
 
 void AssetContextController::moveAssetsToSystemTrash(const QStringList& assetIds) {
     if (m_library == nullptr || m_organize == nullptr || assetIds.isEmpty() ||
-        rejectIfReadOnly(QStringLiteral("只读模式禁止删除操作"))) {
+        rejectIfReadOnly(tr("只读模式禁止删除操作"))) {
         return;
     }
     const uint64_t epoch = m_library->libraryEpoch();
@@ -536,16 +538,15 @@ void AssetContextController::moveAssetsToSystemTrash(const QStringList& assetIds
                 }
                 QString msg;
                 if (r.errs == 0 && r.missingRemoved == 0) {
-                    msg = QStringLiteral("已将 %1 个原文件移入系统回收站并清除索引").arg(r.trashed);
+                    msg = tr("已将 %n 个原文件移入系统回收站并清除索引", nullptr, r.trashed);
                 } else if (r.errs == 0 && r.trashed == 0) {
-                    msg = QStringLiteral("原文件已不存在，已清理 %1 项失效索引").arg(r.missingRemoved);
+                    msg = tr("原文件已不存在，已清理 %n 项失效索引", nullptr, r.missingRemoved);
                 } else if (r.errs == 0) {
-                    msg = QStringLiteral("已移入系统回收站 %1 项，清理 %2 项失效索引")
-                              .arg(r.trashed)
+                    msg = tr("已移入系统回收站 %n 项，清理 %1 项失效索引", nullptr, r.trashed)
                               .arg(r.missingRemoved);
                 } else {
-                    msg = QStringLiteral("移入系统回收站 %1 项，失败或离线跳过 %2 项（失败/离线项已保留索引）")
-                              .arg(r.trashed)
+                    msg = tr("移入系统回收站 %n 项，失败或离线跳过 %1 项（失败/离线项已保留索引）",
+                             nullptr, r.trashed)
                               .arg(r.errs);
                 }
                 showToast(msg, r.errs == 0 ? QStringLiteral("ok") : QStringLiteral("error"));
@@ -790,7 +791,7 @@ void AssetContextController::convertAssetsFormat(const QStringList& assetIds,
     const QString dbPath = currentDbPath();
     const QString cacheRoot = currentCacheRoot();
     if (dbPath.isEmpty() || cacheRoot.isEmpty()) {
-        showToast(QStringLiteral("当前未打开有效素材库"), QStringLiteral("error"));
+        showToast(tr("当前未打开有效素材库"), QStringLiteral("error"));
         return;
     }
 
@@ -801,7 +802,7 @@ void AssetContextController::convertAssetsFormat(const QStringList& assetIds,
             QStringLiteral("overwrite"), Qt::CaseInsensitive) == 0 ||
         cleanOpts.value(QStringLiteral("saveMode")).toString().trimmed().compare(
             QStringLiteral("overwrite"), Qt::CaseInsensitive) == 0;
-    if (const QString msg = QStringLiteral("当前素材库处于只读模式，禁止覆盖原图转换");
+    if (const QString msg = tr("当前素材库处于只读模式，禁止覆盖原图转换");
         wantsOverwrite && rejectIfReadOnly(msg)) {
         emit formatConvertCompleted(0, static_cast<int>(assetIds.size()), msg);
         return;
@@ -846,7 +847,7 @@ void AssetContextController::convertAssetsFormat(const QStringList& assetIds,
             } else if (converted > 0) {
                 showToast(summary, QStringLiteral("warning"));
             } else {
-                showToast(summary.isEmpty() ? QStringLiteral("格式转换失败") : summary,
+                showToast(summary.isEmpty() ? tr("格式转换失败") : summary,
                           QStringLiteral("error"));
             }
             emit formatConvertCompleted(converted, failed, summary);

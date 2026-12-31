@@ -8,7 +8,7 @@ import MiaoPic
 Item {
     id: swatchRoot
 
-    property string label: "便签底色"
+    property string label: qsTr("便签底色")
     property string leadingIconName: "palette"
     property int leadingIconSize: 14
     property bool reserveLeadingIconSpace: true
@@ -19,19 +19,19 @@ Item {
 
     // 6 个明暗双态自适应低饱和色点（暗室护眼深调 / 明室柔纸浅调，确保文字对比度 ≥ 7:1）
     readonly property var presets: Theme.isDark ? [
-        { name: "中性灰", hex: "#2A2A2A", border: "#484848" },
-        { name: "暖黄",   hex: "#4A4226", border: "#786B3E" },
-        { name: "灰蓝",   hex: "#25364A", border: "#3E5A7A" },
-        { name: "灰绿",   hex: "#243D32", border: "#3B6653" },
-        { name: "暗紫",   hex: "#392947", border: "#5E4575" },
-        { name: "暗红",   hex: "#4A2628", border: "#783E42" }
+        { name: qsTr("中性灰"), hex: "#2A2A2A", border: "#484848" },
+        { name: qsTr("暖黄"),   hex: "#4A4226", border: "#786B3E" },
+        { name: qsTr("灰蓝"),   hex: "#25364A", border: "#3E5A7A" },
+        { name: qsTr("灰绿"),   hex: "#243D32", border: "#3B6653" },
+        { name: qsTr("暗紫"),   hex: "#392947", border: "#5E4575" },
+        { name: qsTr("暗红"),   hex: "#4A2628", border: "#783E42" }
     ] : [
-        { name: "柔纸灰", hex: "#ECECEF", border: "#C8C8D2" },
-        { name: "暖米黄", hex: "#F6EED9", border: "#D6C59A" },
-        { name: "晴雾蓝", hex: "#E4EEF8", border: "#B0C8E2" },
-        { name: "薄荷绿", hex: "#E2F1EA", border: "#A8D0BD" },
-        { name: "淡烟紫", hex: "#EFE8F7", border: "#C9B6E0" },
-        { name: "浅绯红", hex: "#F8E6E7", border: "#DFB2B5" }
+        { name: qsTr("柔纸灰"), hex: "#ECECEF", border: "#C8C8D2" },
+        { name: qsTr("暖米黄"), hex: "#F6EED9", border: "#D6C59A" },
+        { name: qsTr("晴雾蓝"), hex: "#E4EEF8", border: "#B0C8E2" },
+        { name: qsTr("薄荷绿"), hex: "#E2F1EA", border: "#A8D0BD" },
+        { name: qsTr("淡烟紫"), hex: "#EFE8F7", border: "#C9B6E0" },
+        { name: qsTr("浅绯红"), hex: "#F8E6E7", border: "#DFB2B5" }
     ]
 
     signal swatchChosen(string hex, string borderHex)
@@ -100,7 +100,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: swatchRoot.swatchChosen("", "")
                 }
-                MTooltip { visible: resetMouse.containsMouse; text: "默认中性灰" }
+                MTooltip { visible: resetMouse.containsMouse; text: qsTr("默认中性灰") }
             }
 
             Repeater {

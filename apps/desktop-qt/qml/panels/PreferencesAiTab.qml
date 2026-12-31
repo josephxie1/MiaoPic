@@ -33,36 +33,38 @@ ColumnLayout {
     readonly property var slotDefinitions: [
         {
             key: "vlm",
-            title: "看图",
-            hint: "打标、描述、带图提问",
+            //: AI 功能槽位的名称：视觉理解模型（看图打标、描述、带图提问）
+            title: qsTr("看图"),
+            hint: qsTr("打标、描述、带图提问"),
             comfyOnly: false,
             modelPlaceholder: "gemini-helium / gpt-5.6-luna"
         },
         {
             key: "llm",
-            title: "对话",
-            hint: "侧边栏对话与整理指令",
+            //: AI 功能槽位的名称：聊天对话模型
+            title: qsTr("对话"),
+            hint: qsTr("侧边栏对话与整理指令"),
             comfyOnly: false,
             modelPlaceholder: "gpt-5.6-luna / gemini-helium"
         },
         {
             key: "embedding",
-            title: "云端搜图",
-            hint: "需向量模型（如 text-embedding-3-small）",
+            title: qsTr("云端搜图"),
+            hint: qsTr("需向量模型（如 text-embedding-3-small）"),
             comfyOnly: false,
             modelPlaceholder: "text-embedding-3-small / gemini-embedding-001"
         },
         {
             key: "imageGen",
-            title: "云端生图",
-            hint: "文生图与参考图重绘",
+            title: qsTr("云端生图"),
+            hint: qsTr("文生图与参考图重绘"),
             comfyOnly: false,
             modelPlaceholder: "gemini-3.1-flash-image"
         },
         {
             key: "comfyui",
             title: "ComfyUI",
-            hint: "本机工作流生图与修图",
+            hint: qsTr("本机工作流生图与修图"),
             comfyOnly: true,
             modelPlaceholder: ""
         }
@@ -92,7 +94,7 @@ ColumnLayout {
     function protocolLabel(proto: string): string {
         if (proto === "gemini") return "Gemini"
         if (proto === "comfyui") return "ComfyUI"
-        return "OpenAI 兼容"
+        return qsTr("OpenAI 兼容")
     }
 
     function urlPlaceholderForCurrent(): string {
@@ -157,7 +159,7 @@ ColumnLayout {
 
     function slotDisplayText(slotKey: string): string {
         const b = aiTab.slotBinding(slotKey)
-        if (!b) return "未配置"
+        if (!b) return qsTr("未配置")
         const pname = aiTab.providerNameById(String(b.providerId))
         const mdl = String(b.model || "").trim()
         return mdl.length > 0 ? (pname + " · " + mdl) : pname
@@ -177,8 +179,8 @@ ColumnLayout {
         aiTab.editingSlotKey = ""
         AppShellController.showToast(
             mdl.length > 0
-                ? ("已将「" + pname + " · " + mdl + "」设为" + slotTitle)
-                : ("已将「" + pname + "」设为" + slotTitle),
+                ? qsTr("已将「%1 · %2」设为%3").arg(String(pname)).arg(String(mdl)).arg(String(slotTitle))
+                : qsTr("已将「%1」设为%2").arg(String(pname)).arg(String(slotTitle)),
             "ok"
         )
     }
@@ -223,13 +225,13 @@ ColumnLayout {
 
         MOptionChipsRow {
             model: [
-                { id: "models", label: "大模型 API" },
-                { id: "local",  label: "本地离线 AI" },
+                { id: "models", label: qsTr("大模型 API") },
+                { id: "local",  label: qsTr("本地离线 AI") },
                 {
                     id: "tools",
                     label: AiMcpController.suggestedTagCount > 0
-                        ? ("整理与安全 (" + AiMcpController.suggestedTagCount + ")")
-                        : "整理与安全"
+                        ? qsTr("整理与安全 (%1)").arg(String(AiMcpController.suggestedTagCount))
+                        : qsTr("整理与安全")
                 }
             ]
             currentValue: aiTab.activeSection
@@ -247,18 +249,19 @@ ColumnLayout {
 
         // 1. 服务商选择与详情编辑
         MSettingsRow {
-            title: "模型服务商"
-            description: "密钥本机加密保存 · 绿点表示已存密钥"
+            title: qsTr("模型服务商")
+            description: qsTr("密钥本机加密保存 · 绿点表示已存密钥")
 
             MButton {
-                text: "+ 添加"
+                text: qsTr("+ 添加")
                 variant: "ghost"
                 compact: true
                 pill: true
                 onClicked: {
                     aiTab._prevProviderCount = AiMcpController.providers.length
                     aiTab._selectAddedProvider = true
-                    AiMcpController.addProvider("自定义服务", "openai-compatible", "https://api.openai.com/v1", "gpt-5.6-luna")
+                    //: 新增 AI 模型服务商时的默认名称
+                    AiMcpController.addProvider(qsTr("自定义服务"), "openai-compatible", "https://api.openai.com/v1", "gpt-5.6-luna")
                 }
             }
 
@@ -349,7 +352,7 @@ ColumnLayout {
                             spacing: 6
 
                             MPill {
-                                label: aiTab.isBuiltinProvider ? "内置" : "自定义"
+                                label: aiTab.isBuiltinProvider ? qsTr("内置") : qsTr("自定义")
                                 active: false
                             }
                             MPill {
@@ -358,13 +361,13 @@ ColumnLayout {
                             }
                             MPill {
                                 visible: Boolean(aiTab.currentProvider() && aiTab.currentProvider().hasApiKey)
-                                label: "已存密钥"
+                                label: qsTr("已存密钥")
                                 dotColor: Theme.statusOk
                                 active: false
                             }
                             MPill {
                                 visible: aiTab.isOllamaProvider || aiTab.isComfyProvider
-                                label: "免密钥"
+                                label: qsTr("免密钥")
                                 active: false
                             }
                             Item { Layout.fillWidth: true }
@@ -373,7 +376,7 @@ ColumnLayout {
                         MText {
                             visible: aiTab.isComfyProvider
                             Layout.fillWidth: true
-                            text: "通过下方工作流运行，无需填写模型与 API Key"
+                            text: qsTr("通过下方工作流运行，无需填写模型与 API Key")
                             color: Theme.textMuted
                             fontSize: Theme.fontSizeXs
                             wrap: true
@@ -383,7 +386,7 @@ ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 8
                             MText {
-                                text: "名称"
+                                text: qsTr("名称")
                                 Layout.preferredWidth: 56
                                 color: Theme.textMuted
                                 fontSize: Theme.fontSizeXs
@@ -400,14 +403,14 @@ ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 8
                             MText {
-                                text: "协议"
+                                text: qsTr("协议")
                                 Layout.preferredWidth: 56
                                 color: Theme.textMuted
                                 fontSize: Theme.fontSizeXs
                             }
                             MOptionChipsRow {
                                 model: [
-                                    { id: "openai-compatible", label: "OpenAI 兼容" },
+                                    { id: "openai-compatible", label: qsTr("OpenAI 兼容") },
                                     { id: "gemini", label: "Gemini" },
                                     { id: "comfyui", label: "ComfyUI" }
                                 ]
@@ -421,7 +424,8 @@ ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 8
                             MText {
-                                text: "地址"
+                                //: 表单标签：服务商接口的 Base URL
+                                text: qsTr("地址")
                                 Layout.preferredWidth: 56
                                 color: Theme.textMuted
                                 fontSize: Theme.fontSizeXs
@@ -439,7 +443,7 @@ ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 8
                             MText {
-                                text: "模型"
+                                text: qsTr("模型")
                                 Layout.preferredWidth: 56
                                 color: Theme.textMuted
                                 fontSize: Theme.fontSizeXs
@@ -467,12 +471,13 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 secret: true
                                 placeholder: (aiTab.currentProvider() && aiTab.currentProvider().hasApiKey)
-                                    ? "已保存（留空不变）"
-                                    : (aiTab.isOllamaProvider ? "本地可留空" : "输入 API Key")
+                                    ? qsTr("已保存（留空不变）")
+                                    : (aiTab.isOllamaProvider ? qsTr("本地可留空") : qsTr("输入 API Key"))
                             }
                             MButton {
                                 visible: Boolean(aiTab.currentProvider() && aiTab.currentProvider().hasApiKey)
-                                text: "清除"
+                                //: 按钮：清除已保存的 API Key
+                                text: qsTr("清除")
                                 variant: "ghost"
                                 compact: true
                                 onClicked: AiMcpController.clearProviderApiKey(aiTab.selectedProviderId)
@@ -485,7 +490,7 @@ ColumnLayout {
                             spacing: 8
 
                             MButton {
-                                text: AiMcpController.testingProvider ? "测试中..." : "测试连接"
+                                text: AiMcpController.testingProvider ? qsTr("测试中...") : qsTr("测试连接")
                                 compact: true
                                 enabled: !AiMcpController.testingProvider && aiTab.selectedProviderId.length > 0
                                 onClicked: {
@@ -500,7 +505,7 @@ ColumnLayout {
                                 }
                             }
                             MButton {
-                                text: "保存"
+                                text: qsTr("保存")
                                 variant: "primary"
                                 compact: true
                                 enabled: aiTab.selectedProviderId.length > 0
@@ -516,7 +521,7 @@ ColumnLayout {
                             Item { Layout.fillWidth: true }
                             MButton {
                                 visible: aiTab.selectedProviderId.indexOf("custom-") === 0
-                                text: "删除"
+                                text: qsTr("删除")
                                 variant: "danger"
                                 compact: true
                                 onClicked: AiMcpController.removeProvider(aiTab.selectedProviderId)
@@ -556,7 +561,7 @@ ColumnLayout {
 
         // 2. 功能模型分配（结构化 5 行槽位对照表 + 支持单独改模型与清空）
         MSettingsRow {
-            title: "功能分配"
+            title: qsTr("功能分配")
 
             footer: [
                 Rectangle {
@@ -656,7 +661,7 @@ ColumnLayout {
 
                                         MButton {
                                             visible: slotRow.isBound && !slotRow.comfyOnly
-                                            text: slotRow.editingModel ? "收起" : "改模型"
+                                            text: slotRow.editingModel ? qsTr("收起") : qsTr("改模型")
                                             variant: "ghost"
                                             compact: true
                                             onClicked: {
@@ -670,7 +675,8 @@ ColumnLayout {
                                         }
 
                                         MButton {
-                                            text: "设为当前"
+                                            //: 按钮：把上方当前选中的服务商（及其模型）指定给这一项功能
+                                            text: qsTr("设为当前")
                                             variant: "default"
                                             compact: true
                                             pill: true
@@ -680,13 +686,14 @@ ColumnLayout {
 
                                         MButton {
                                             visible: slotRow.isBound
-                                            text: "清空"
+                                            //: 按钮：清空这一项功能的服务商与模型分配
+                                            text: qsTr("清空")
                                             variant: "ghost"
                                             compact: true
                                             onClicked: {
                                                 aiTab.editingSlotKey = ""
                                                 AiMcpController.setSlotBinding(slotRow.sKey, "", "", 1024)
-                                                AppShellController.showToast("已清空「" + slotRow.sTitle + "」配置", "info")
+                                                AppShellController.showToast(qsTr("已清空「%1」配置").arg(String(slotRow.sTitle)), "info")
                                             }
                                         }
                                     }
@@ -702,17 +709,18 @@ ColumnLayout {
                                             Layout.fillWidth: true
                                             monospace: true
                                             fieldHeight: 28
-                                            placeholder: String(slotRow.modelData.modelPlaceholder || "输入该用途专用的模型名称")
+                                            placeholder: String(slotRow.modelData.modelPlaceholder || qsTr("输入该用途专用的模型名称"))
                                             onAccepted: {
                                                 const m = text.trim()
                                                 if (m.length === 0 || !slotRow.binding) return
                                                 AiMcpController.setSlotBinding(slotRow.sKey, String(slotRow.binding.providerId), m, 1024)
                                                 aiTab.editingSlotKey = ""
-                                                AppShellController.showToast("已更新「" + slotRow.sTitle + "」模型为 " + m, "ok")
+                                                AppShellController.showToast(qsTr("已更新「%1」模型为 %2").arg(String(slotRow.sTitle)).arg(String(m)), "ok")
                                             }
                                         }
                                         MButton {
-                                            text: "应用"
+                                            //: 按钮，动词：应用刚输入的模型名称
+                                            text: qsTr("应用")
                                             variant: "primary"
                                             compact: true
                                             enabled: slotModelField.text.trim().length > 0
@@ -721,7 +729,7 @@ ColumnLayout {
                                                 if (m.length === 0 || !slotRow.binding) return
                                                 AiMcpController.setSlotBinding(slotRow.sKey, String(slotRow.binding.providerId), m, 1024)
                                                 aiTab.editingSlotKey = ""
-                                                AppShellController.showToast("已更新「" + slotRow.sTitle + "」模型为 " + m, "ok")
+                                                AppShellController.showToast(qsTr("已更新「%1」模型为 %2").arg(String(slotRow.sTitle)).arg(String(m)), "ok")
                                             }
                                         }
                                     }
@@ -735,27 +743,28 @@ ColumnLayout {
 
         // 3. 云端语义搜图索引
         MSettingsRow {
-            title: "云端以文搜图"
+            title: qsTr("云端以文搜图")
             description: {
-                const base = "已索引 " + Number(AiMcpController.semanticStats.indexedAssets || 0)
-                    + " / " + Number(AiMcpController.semanticStats.totalAssets || 0)
-                    + " 项 · 搜索栏输入「?描述」"
+                const base = qsTr("已索引 %1 / %2 项").arg(String(Number(AiMcpController.semanticStats.indexedAssets || 0)))
+                    .arg(String(Number(AiMcpController.semanticStats.totalAssets || 0)))
+                    //: 「?」是搜索栏里触发以文搜图的前缀，必须原样保留；「描述」示意用户在这里输入画面描述
+                    + " · " + qsTr("搜索栏输入「?描述」")
                 return aiTab.slotBinding("embedding")
                     ? base
-                    : (base + "（需先配置「云端搜图」）")
+                    : qsTr("%1（需先配置「云端搜图」）").arg(String(base))
             }
 
             RowLayout {
                 spacing: 6
                 MButton {
-                    text: AiMcpController.aiTaskRunning ? "更新中..." : "更新索引"
+                    text: AiMcpController.aiTaskRunning ? qsTr("更新中...") : qsTr("更新索引")
                     variant: "primary"
                     compact: true
                     enabled: LibraryController.libraryOpen && !LibraryController.readOnly && !AiMcpController.aiTaskRunning
                     onClicked: AiMcpController.buildSemanticIndex([])
                 }
                 MButton {
-                    text: "刷新"
+                    text: qsTr("刷新")
                     variant: "ghost"
                     compact: true
                     onClicked: AiMcpController.refreshSemanticStats()
@@ -766,13 +775,14 @@ ColumnLayout {
         // 4. ComfyUI 工作流模板（可折叠收纳）
         MSettingsRow {
             showDivider: false
-            title: "ComfyUI 工作流"
-            description: "已加载 " + AiMcpController.comfyTemplates.length + " 个 · 导入 API 格式 JSON"
+            title: qsTr("ComfyUI 工作流")
+            //: 数量指已加载的 ComfyUI 工作流模板
+            description: qsTr("已加载 %n 个", "", AiMcpController.comfyTemplates.length) + " · " + qsTr("导入 API 格式 JSON")
 
             RowLayout {
                 spacing: 6
                 MButton {
-                    text: aiTab.comfyImportExpanded ? "取消" : "+ 导入"
+                    text: aiTab.comfyImportExpanded ? qsTr("取消") : qsTr("+ 导入")
                     variant: "ghost"
                     compact: true
                     onClicked: {
@@ -781,7 +791,7 @@ ColumnLayout {
                     }
                 }
                 MButton {
-                    text: aiTab.comfySectionExpanded ? "收起" : "管理"
+                    text: aiTab.comfySectionExpanded ? qsTr("收起") : qsTr("管理")
                     variant: "default"
                     compact: true
                     onClicked: aiTab.comfySectionExpanded = !aiTab.comfySectionExpanded
@@ -811,19 +821,19 @@ ColumnLayout {
                             MTextField {
                                 id: comfyTplName
                                 Layout.fillWidth: true
-                                placeholder: "工作流名称"
+                                placeholder: qsTr("工作流名称")
                             }
                             MTextField {
                                 id: comfyTplJson
                                 Layout.fillWidth: true
                                 monospace: true
-                                placeholder: "粘贴 API JSON..."
+                                placeholder: qsTr("粘贴 API JSON...")
                             }
                             RowLayout {
                                 Layout.fillWidth: true
                                 Item { Layout.fillWidth: true }
                                 MButton {
-                                    text: "保存"
+                                    text: qsTr("保存")
                                     variant: "primary"
                                     compact: true
                                     enabled: comfyTplJson.text.trim().length > 0
@@ -845,7 +855,7 @@ ColumnLayout {
 
                         MText {
                             visible: AiMcpController.comfyTemplates.length === 0
-                            text: "暂无模板"
+                            text: qsTr("暂无模板")
                             color: Theme.textMuted
                             fontSize: Theme.fontSizeXs
                         }
@@ -875,12 +885,12 @@ ColumnLayout {
                                     }
                                     MPill {
                                         visible: Boolean(tplCard.modelData.isBuiltin)
-                                        label: "内置"
+                                        label: qsTr("内置")
                                         active: false
                                     }
                                     MButton {
                                         visible: !Boolean(tplCard.modelData.isBuiltin)
-                                        text: "删除"
+                                        text: qsTr("删除")
                                         compact: true
                                         variant: "danger"
                                         onClicked: AiMcpController.deleteComfyTemplate(String(tplCard.modelData.id))
@@ -920,15 +930,15 @@ ColumnLayout {
 
         // 1. 批量修改前确认阈值
         MSettingsRow {
-            title: "批量修改前确认"
-            description: "AI 单次修改超阈值时弹窗确认"
+            title: qsTr("批量修改前确认")
+            description: qsTr("AI 单次修改超阈值时弹窗确认")
 
             MOptionChipsRow {
                 model: [
-                    { id: 10, label: "10 项" },
-                    { id: 20, label: "20 项" },
-                    { id: 50, label: "50 项" },
-                    { id: 100, label: "100 项" }
+                    { id: 10, label: qsTr("%n 项", "", 10) },
+                    { id: 20, label: qsTr("%n 项", "", 20) },
+                    { id: 50, label: qsTr("%n 项", "", 50) },
+                    { id: 100, label: qsTr("%n 项", "", 100) }
                 ]
                 currentValue: Number(AiMcpController.limitsConfig.maxBatchItemsWithoutConfirm || 20)
                 onSelected: (v) => { AiMcpController.setBatchConfirmThreshold(Number(v)) }
@@ -937,12 +947,12 @@ ColumnLayout {
 
         // 2. 受控词表（新标签审核）
         MSettingsRow {
-            title: "新标签先审核"
+            title: qsTr("新标签先审核")
             description: !LibraryController.libraryOpen
-                ? "请先打开素材库"
+                ? qsTr("请先打开素材库")
                 : (!AiMcpController.allowAiFreeTags
-                    ? "AI 新标签先入待审池，不直接入库"
-                    : "允许 AI 直接创建新标签")
+                    ? qsTr("AI 新标签先入待审池，不直接入库")
+                    : qsTr("允许 AI 直接创建新标签"))
 
             MToggleSwitch {
                 enabled: LibraryController.libraryOpen && !LibraryController.readOnly
@@ -954,8 +964,8 @@ ColumnLayout {
         // 3. 常用 AI 辅助整理工具入口
         MSettingsRow {
             showDivider: false
-            title: "AI 整理工具"
-            description: LibraryController.libraryOpen ? "也可按 Ctrl+K 快速打开" : "请先打开素材库"
+            title: qsTr("AI 整理工具")
+            description: LibraryController.libraryOpen ? qsTr("也可按 Ctrl+K 快速打开") : qsTr("请先打开素材库")
 
             footer: [
                 Rectangle {
@@ -983,27 +993,28 @@ ColumnLayout {
                                 RowLayout {
                                     spacing: 6
                                     MText {
-                                        text: "AI 建议标签"
+                                        text: qsTr("AI 建议标签")
                                         color: Theme.textPrimary
                                         fontSize: Theme.fontSizeXs
                                         fontWeight: Theme.weightEmphasis
                                     }
                                     MPill {
                                         visible: AiMcpController.suggestedTagCount > 0
-                                        label: AiMcpController.suggestedTagCount + " 项"
+                                        label: qsTr("%n 项", "", AiMcpController.suggestedTagCount)
                                         active: true
                                     }
                                 }
                                 MText {
                                     Layout.fillWidth: true
-                                    text: "审核、合并或忽略 AI 推荐的新标签"
+                                    text: qsTr("审核、合并或忽略 AI 推荐的新标签")
                                     color: Theme.textMuted
                                     fontSize: Theme.fontSizeXs
                                     wrap: true
                                 }
                             }
                             MButton {
-                                text: "打开"
+                                //: 按钮，动词：打开对应的 AI 整理工具
+                                text: qsTr("打开")
                                 variant: AiMcpController.suggestedTagCount > 0 ? "primary" : "default"
                                 compact: true
                                 pill: true
@@ -1024,21 +1035,22 @@ ColumnLayout {
                                 Layout.minimumWidth: 0
                                 spacing: 2
                                 MText {
-                                    text: "近似废片选优"
+                                    text: qsTr("近似废片选优")
                                     color: Theme.textPrimary
                                     fontSize: Theme.fontSizeXs
                                     fontWeight: Theme.weightEmphasis
                                 }
                                 MText {
                                     Layout.fillWidth: true
-                                    text: "聚类相似图，对比清晰度叠放"
+                                    text: qsTr("聚类相似图，对比清晰度叠放")
                                     color: Theme.textMuted
                                     fontSize: Theme.fontSizeXs
                                     wrap: true
                                 }
                             }
                             MButton {
-                                text: "打开"
+                                //: 按钮，动词：打开对应的 AI 整理工具
+                                text: qsTr("打开")
                                 variant: "default"
                                 compact: true
                                 pill: true
@@ -1059,21 +1071,22 @@ ColumnLayout {
                                 Layout.minimumWidth: 0
                                 spacing: 2
                                 MText {
-                                    text: "多模态参考包"
+                                    text: qsTr("多模态参考包")
                                     color: Theme.textPrimary
                                     fontSize: Theme.fontSizeXs
                                     fontWeight: Theme.weightEmphasis
                                 }
                                 MText {
                                     Layout.fillWidth: true
-                                    text: "打包参考图与提示词，发往 ComfyUI"
+                                    text: qsTr("打包参考图与提示词，发往 ComfyUI")
                                     color: Theme.textMuted
                                     fontSize: Theme.fontSizeXs
                                     wrap: true
                                 }
                             }
                             MButton {
-                                text: "打开"
+                                //: 按钮，动词：打开对应的 AI 整理工具
+                                text: qsTr("打开")
                                 variant: "default"
                                 compact: true
                                 pill: true
@@ -1094,21 +1107,22 @@ ColumnLayout {
                                 Layout.minimumWidth: 0
                                 spacing: 2
                                 MText {
-                                    text: "外部目录自动入库"
+                                    text: qsTr("外部目录自动入库")
                                     color: Theme.textPrimary
                                     fontSize: Theme.fontSizeXs
                                     fontWeight: Theme.weightEmphasis
                                 }
                                 MText {
                                     Layout.fillWidth: true
-                                    text: "监听生图输出目录自动收录"
+                                    text: qsTr("监听生图输出目录自动收录")
                                     color: Theme.textMuted
                                     fontSize: Theme.fontSizeXs
                                     wrap: true
                                 }
                             }
                             MButton {
-                                text: "打开"
+                                //: 按钮，动词：打开对应的 AI 整理工具
+                                text: qsTr("打开")
                                 variant: "default"
                                 compact: true
                                 pill: true

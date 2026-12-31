@@ -73,14 +73,14 @@ void BoardController::createBoard(const QString& name, const QString& bgStyle,
         [this, epoch, trimmed, openAfterCreate](const FfiCallResult& res) {
             if (m_libraryCtrl == nullptr || m_libraryCtrl->libraryEpoch() != epoch) return;
             if (!res.isOk()) {
-                showToast(QStringLiteral("创建白板失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("创建白板失败：") + res.message, QStringLiteral("error"));
                 emit boardCreateFailed(trimmed);
                 return;
             }
             const QString id = JsonUtil::parseObject(res.payloadJsonUtf8)
                                    .value(QStringLiteral("id"))
                                    .toString();
-            showToast(QStringLiteral("已创建白板「%1」").arg(trimmed), QStringLiteral("ok"));
+            showToast(tr("已创建白板「%1」").arg(trimmed), QStringLiteral("ok"));
             m_libraryCtrl->notifyDataMutated();
             emit boardCreated(id, trimmed);
             if (openAfterCreate && !id.isEmpty()) openBoard(id);
@@ -104,11 +104,11 @@ void BoardController::renameBoard(const QString& boardId, const QString& newName
                 m_boardName = trimmed;
                 emit boardStateChanged();
             }
-            showToast(QStringLiteral("白板已重命名为「%1」").arg(trimmed), QStringLiteral("ok"));
+            showToast(tr("白板已重命名为「%1」").arg(trimmed), QStringLiteral("ok"));
             m_libraryCtrl->notifyDataMutated();
         },
         [this](const FfiCallResult& res) {
-            showToast(QStringLiteral("重命名白板失败：") + res.message, QStringLiteral("error"));
+            showToast(tr("重命名白板失败：") + res.message, QStringLiteral("error"));
         },
         m_libraryCtrl->currentDbPath().toUtf8().constData(), boardId.toUtf8().constData(),
         trimmed.toUtf8().constData());
@@ -122,11 +122,11 @@ void BoardController::deleteBoard(const QString& boardId) {
         [this, epoch]() { return m_libraryCtrl != nullptr && m_libraryCtrl->libraryEpoch() == epoch; },
         [this, boardId](const QJsonObject&) {
             if (m_boardId == boardId) closeBoard();
-            showToast(QStringLiteral("已删除白板"), QStringLiteral("info"));
+            showToast(tr("已删除白板"), QStringLiteral("info"));
             m_libraryCtrl->notifyDataMutated();
         },
         [this](const FfiCallResult& res) {
-            showToast(QStringLiteral("删除白板失败：") + res.message, QStringLiteral("error"));
+            showToast(tr("删除白板失败：") + res.message, QStringLiteral("error"));
         },
         m_libraryCtrl->currentDbPath().toUtf8().constData(), boardId.toUtf8().constData());
 }
@@ -221,7 +221,7 @@ void BoardController::openBoard(const QString& boardId) {
                 m_patchInFlight = false;
                 closeBoard();
             }
-            showToast(QStringLiteral("加载白板失败：") + res.message, QStringLiteral("error"));
+            showToast(tr("加载白板失败：") + res.message, QStringLiteral("error"));
         },
         targetDbPath.toUtf8().constData(), boardId.toUtf8().constData());
 }
@@ -497,7 +497,7 @@ bool BoardController::ensureWritable(const QString& action) {
         return false;
     }
     if (m_libraryCtrl->readOnly()) {
-        showToast(QStringLiteral("当前素材库处于只读模式，禁止修改白板"), QStringLiteral("error"));
+        showToast(tr("当前素材库处于只读模式，禁止修改白板"), QStringLiteral("error"));
         return false;
     }
     return true;

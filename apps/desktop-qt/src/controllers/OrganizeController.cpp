@@ -117,11 +117,11 @@ void OrganizeController::setRating(const QStringList& assetIds, int rating) {
     };
     dispatchOrg(
         miaopic_asset_update_meta_async, QStringLiteral("setRating"),
-        QStringLiteral("设置星标失败："), false,
+        tr("设置星标失败："), false,
         [this, assetIds, clamped](const QJsonObject& obj) {
             const int updated = obj.value(QStringLiteral("updated")).toInt();
-            showToast(clamped == 0 ? QStringLiteral("已清除 %1 项星标").arg(updated)
-                                   : QStringLiteral("已将 %1 项设为 %2 星").arg(updated).arg(clamped),
+            showToast(clamped == 0 ? tr("已清除 %n 项星标", nullptr, updated)
+                                   : tr("已将 %n 项设为 %1 星", nullptr, updated).arg(clamped),
                       QStringLiteral("ok"));
             if (m_libraryCtrl != nullptr && m_libraryCtrl->patchAssetsRating(assetIds, clamped)) {
                 if (!m_activeDetailAssetId.isEmpty() && assetIds.contains(m_activeDetailAssetId)) {
@@ -146,7 +146,8 @@ void OrganizeController::updateNote(const QString& assetId, const QString& note)
     m_pendingNoteAssetId = assetId;
     m_pendingNoteText = note;
     m_noteSaving = true;
-    m_noteSaveState = QStringLiteral("保存中...");
+    //: 备注编辑框旁的保存状态
+    m_noteSaveState = tr("保存中...");
     emit noteStateChanged();
 
     const QJsonObject req{
@@ -167,16 +168,18 @@ void OrganizeController::updateNote(const QString& assetId, const QString& note)
             m_pendingNoteText.clear();
             m_noteSaving = false;
             if (!res.isOk()) {
-                m_noteSaveState = QStringLiteral("保存失败");
+                //: 备注编辑框旁的保存状态
+                m_noteSaveState = tr("保存失败");
                 emit noteStateChanged();
-                failMutation(QStringLiteral("updateNote"), QStringLiteral("保存备注失败："), res);
+                failMutation(QStringLiteral("updateNote"), tr("保存备注失败："), res);
                 return;
             }
             if (m_activeDetailAssetId == assetId) {
                 m_activeDetail.insert(QStringLiteral("note"), note);
                 emit detailChanged();
             }
-            m_noteSaveState = QStringLiteral("已保存");
+            //: 备注编辑框旁的保存状态
+            m_noteSaveState = tr("已保存");
             emit noteStateChanged();
             if (m_libraryCtrl != nullptr && !m_libraryCtrl->patchAssetNote(assetId, note)) {
                 m_libraryCtrl->notifyDataMutated();
@@ -227,7 +230,7 @@ void OrganizeController::flushNoteSync() {
             m_libraryCtrl->currentDbPath() == m_pendingNoteDbPath) {
             (void)m_libraryCtrl->patchAssetNote(m_pendingNoteAssetId, m_pendingNoteText);
         }
-        m_noteSaveState = QStringLiteral("已保存");
+        m_noteSaveState = tr("已保存");
         emit noteStateChanged();
     }
     m_pendingNoteDbPath.clear();
@@ -244,14 +247,14 @@ void OrganizeController::updateSourceUrl(const QString& assetId, const QString& 
     };
     dispatchOrg(
         miaopic_asset_update_meta_async, QStringLiteral("updateSourceUrl"),
-        QStringLiteral("保存来源链接失败："), false,
+        tr("保存来源链接失败："), false,
         [this, assetId, trimmed](const QJsonObject&) {
             if (m_activeDetailAssetId == assetId) {
                 m_activeDetail.insert(QStringLiteral("sourceUrl"), trimmed);
                 emit detailChanged();
             }
-            showToast(trimmed.isEmpty() ? QStringLiteral("已清空来源链接")
-                                        : QStringLiteral("已更新来源链接"),
+            showToast(trimmed.isEmpty() ? tr("已清空来源链接")
+                                        : tr("已更新来源链接"),
                       QStringLiteral("ok"));
             if (m_libraryCtrl == nullptr || !m_libraryCtrl->patchAssetSourceUrl(assetId, trimmed)) {
                 refreshAfterMutation(false);
@@ -271,7 +274,7 @@ void OrganizeController::dispatchTagMutation(const QStringList& assetIds,
     };
     dispatchOrg(
         miaopic_asset_update_meta_async, action,
-        add ? QStringLiteral("添加标签失败：") : QStringLiteral("移除标签失败："), false,
+        add ? tr("添加标签失败：") : tr("移除标签失败："), false,
         [this, action](const QJsonObject& obj) {
             completeMutation(action, {}, true, obj.value(QStringLiteral("updated")).toInt());
         },
@@ -282,8 +285,9 @@ void OrganizeController::copyTextToClipboard(const QString& text, const QString&
     if (text.isEmpty()) return;
     if (QClipboard* cb = QGuiApplication::clipboard(); cb != nullptr) {
         cb->setText(text);
-        showToast(label.isEmpty() ? QStringLiteral("已复制：%1").arg(text)
-                                  : QStringLiteral("已复制 %1：%2").arg(label, text),
+        showToast(label.isEmpty() ? tr("已复制：%1").arg(text)
+                                  //: %1 是被复制内容的名称（如「正向提示词」），%2 是内容本身
+                                  : tr("已复制 %1：%2").arg(label, text),
                   QStringLiteral("ok"));
     }
 }
@@ -314,7 +318,7 @@ bool OrganizeController::ensureWritable(const QString&) {
         return false;
     }
     if (m_libraryCtrl->readOnly()) {
-        showToast(QStringLiteral("当前素材库处于只读模式，禁止修改"), QStringLiteral("error"));
+        showToast(tr("当前素材库处于只读模式，禁止修改"), QStringLiteral("error"));
         return false;
     }
     return true;

@@ -9,7 +9,7 @@ Item {
     id: card
 
     property string folderId: ""
-    property string folderName: "文件夹"
+    property string folderName: qsTr("文件夹")
     property string folderColor: ""
     property int assetCount: 0
     property int totalCount: 0
@@ -242,12 +242,15 @@ Item {
     readonly property string countSummary: {
         if (card.totalCount > 0) {
             if (card.childFolderCount > 0 && card.stageW >= 172) {
-                return card.childFolderCount + " 目录 · " + card.totalCount + " 项"
+                //: 文件夹卡片下方的计数摘要：子文件夹个数
+                return qsTr("%n 目录", "", card.childFolderCount) + " · " + qsTr("%n 项", "", card.totalCount)
             }
-            return card.totalCount + " 项"
+            return qsTr("%n 项", "", card.totalCount)
         }
-        if (card.childFolderCount > 0) return card.childFolderCount + " 目录"
-        return card.stageW < 150 ? "空" : "空文件夹"
+        //: 文件夹卡片下方的计数摘要：子文件夹个数
+        if (card.childFolderCount > 0) return qsTr("%n 目录", "", card.childFolderCount)
+        //: 文件夹卡片较窄时的计数摘要，是「空文件夹」的缩写
+        return card.stageW < 150 ? qsTr("空") : qsTr("空文件夹")
     }
 
     // Layer 0: 轻盈克制的解析接触底影 + 环境柔影（充裕 pad 与收敛扩散半径确保静止及悬停均零裁切）

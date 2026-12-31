@@ -24,13 +24,13 @@ void AiMcpController::openStackDrawer(const QString& stackId) {
         [this, seq](const FfiCallResult& res) {
             if (seq != m_stackDrawerSeq) return;
             if (!res.isOk()) {
-                showToast(QStringLiteral("读取素材叠失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("读取素材叠失败：") + res.message, QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const QJsonValue detailVal = obj.value(QStringLiteral("stackDetail"));
             if (!detailVal.isObject()) {
-                showToast(QStringLiteral("该素材叠已解散或不存在"), QStringLiteral("info"));
+                showToast(tr("该素材叠已解散或不存在"), QStringLiteral("info"));
                 m_stackDrawerOpen = false;
                 m_activeStackDetail.clear();
                 emit stackDrawerChanged();
@@ -52,14 +52,14 @@ void AiMcpController::closeStackDrawer() {
 
 void AiMcpController::createStack(const QStringList& assetIds, const QString& title) {
     if (assetIds.size() < 2) {
-        showToast(QStringLiteral("请至少选择 2 张素材以创建素材叠"), QStringLiteral("info"));
+        showToast(tr("请至少选择 2 张素材以创建素材叠"), QStringLiteral("info"));
         return;
     }
     if (!m_engine || !m_engine->engineHandle().isValid() || !m_library || !m_library->libraryOpen()) {
         return;
     }
     if (m_library->readOnly()) {
-        showToast(QStringLiteral("只读素材库禁止创建素材叠"), QStringLiteral("error"));
+        showToast(tr("只读素材库禁止创建素材叠"), QStringLiteral("error"));
         return;
     }
     const QJsonObject payload{
@@ -74,10 +74,11 @@ void AiMcpController::createStack(const QStringList& assetIds, const QString& ti
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_stack_mutate_async,
         [this, count = assetIds.size()](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("创建素材叠失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("创建素材叠失败：") + res.message, QStringLiteral("error"));
                 return;
             }
-            showToast(QStringLiteral("已将 %1 项素材合成为素材叠").arg(count), QStringLiteral("ok"));
+            showToast(tr("已将 %n 项素材合成为素材叠", nullptr, static_cast<int>(count)),
+                      QStringLiteral("ok"));
             if (m_library) m_library->notifyDataMutated();
         },
         dbUtf8.constData(), m_library->readOnly(), body.constData());
@@ -98,13 +99,13 @@ void AiMcpController::dissolveStack(const QString& stackId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_stack_mutate_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("解散素材叠失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("解散素材叠失败：") + res.message, QStringLiteral("error"));
                 return;
             }
             m_stackDrawerOpen = false;
             m_activeStackDetail.clear();
             emit stackDrawerChanged();
-            showToast(QStringLiteral("已解散素材叠（原素材全部保留）"), QStringLiteral("ok"));
+            showToast(tr("已解散素材叠（原素材全部保留）"), QStringLiteral("ok"));
             if (m_library) m_library->notifyDataMutated();
         },
         dbUtf8.constData(), m_library->readOnly(), body.constData());
@@ -126,10 +127,10 @@ void AiMcpController::setStackCover(const QString& stackId, const QString& cover
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_stack_mutate_async,
         [this, sid = stackId.trimmed()](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("切换叠封面失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("切换叠封面失败：") + res.message, QStringLiteral("error"));
                 return;
             }
-            showToast(QStringLiteral("已更新素材叠封面"), QStringLiteral("ok"));
+            showToast(tr("已更新素材叠封面"), QStringLiteral("ok"));
             if (m_library) m_library->notifyDataMutated();
             if (m_stackDrawerOpen) openStackDrawer(sid);
         },
@@ -155,10 +156,10 @@ void AiMcpController::removeAssetsFromStacks(const QStringList& assetIds) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_stack_mutate_async,
         [this, curStackId](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("移出素材叠失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("移出素材叠失败：") + res.message, QStringLiteral("error"));
                 return;
             }
-            showToast(QStringLiteral("已移出素材叠"), QStringLiteral("ok"));
+            showToast(tr("已移出素材叠"), QStringLiteral("ok"));
             if (m_library) m_library->notifyDataMutated();
             if (m_stackDrawerOpen && !curStackId.isEmpty()) openStackDrawer(curStackId);
         },
@@ -171,7 +172,7 @@ void AiMcpController::setAssetProvenance(const QString& assetId, const QString& 
         return;
     }
     if (m_library->readOnly()) {
-        showToast(QStringLiteral("只读素材库禁止修改版权来源"), QStringLiteral("error"));
+        showToast(tr("只读素材库禁止修改版权来源"), QStringLiteral("error"));
         return;
     }
     const QByteArray dbUtf8 = m_library->currentDbPath().toUtf8();
@@ -181,10 +182,10 @@ void AiMcpController::setAssetProvenance(const QString& assetId, const QString& 
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_ai_set_provenance_async,
         [this, aid = assetId.trimmed()](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("设置版权来源失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("设置版权来源失败：") + res.message, QStringLiteral("error"));
                 return;
             }
-            showToast(QStringLiteral("已更新版权/来源标识"), QStringLiteral("ok"));
+            showToast(tr("已更新版权/来源标识"), QStringLiteral("ok"));
             if (m_organize) m_organize->loadAssetDetail(aid);
             if (m_library) m_library->notifyDataMutated();
         },
@@ -196,7 +197,7 @@ void AiMcpController::rescanAiMetadata(const QStringList& assetIds) {
         return;
     }
     if (m_library->readOnly()) {
-        showToast(QStringLiteral("只读素材库禁止补扫写入 AI 元数据"), QStringLiteral("error"));
+        showToast(tr("只读素材库禁止补扫写入 AI 元数据"), QStringLiteral("error"));
         return;
     }
     if (m_aiMetaRescanning) return;
@@ -214,7 +215,7 @@ void AiMcpController::rescanAiMetadata(const QStringList& assetIds) {
             m_aiMetaRescanning = false;
             emit aiMetaRescanChanged();
             if (!res.isOk()) {
-                showToast(QStringLiteral("EXIF / AI 参数解析失败：") + res.message,
+                showToast(tr("EXIF / AI 参数解析失败：") + res.message,
                           QStringLiteral("error"));
                 return;
             }
@@ -223,8 +224,8 @@ void AiMcpController::rescanAiMetadata(const QStringList& assetIds) {
             const int withExif = obj.value(QStringLiteral("withExifData")).toInt();
             const int withAi = obj.value(QStringLiteral("withAiData")).toInt();
             const int withC2pa = obj.value(QStringLiteral("withC2pa")).toInt();
-            showToast(QStringLiteral("扫描 %1 项：识别 %2 项 EXIF / %3 项 AI 参数 / %4 项 C2PA 凭证")
-                          .arg(scanned)
+            showToast(tr("扫描 %n 项：识别 %1 项 EXIF / %2 项 AI 参数 / %3 项 C2PA 凭证", nullptr,
+                         scanned)
                           .arg(withExif)
                           .arg(withAi)
                           .arg(withC2pa),

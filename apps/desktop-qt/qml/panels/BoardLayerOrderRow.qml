@@ -12,14 +12,16 @@ BoardMenuIconBar {
     readonly property string downKeyHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerDown)
     readonly property string upKeyHint: ShortcutRegistry.formatDisplay(ShortcutRegistry.seqBoardLayerUp)
 
-    label: "排列层级"
+    label: qsTr("排列层级")
     leadingIconName: "layers"
     shortcutHint: layerRow.downKeyHint + " / " + layerRow.upKeyHint
     buttons: [
-        { op: "front", icon: "layer-top",    tip: "置顶" },
-        { op: "up",    icon: "layer-up",     tip: "上移一层 (" + layerRow.upKeyHint + ")" },
-        { op: "down",  icon: "layer-down",   tip: "下移一层 (" + layerRow.downKeyHint + ")" },
-        { op: "back",  icon: "layer-bottom", tip: "置底" }
+        //: 白板节点的层级操作：移到最上层（不是「固定在顶部」）
+        { op: "front", icon: "layer-top",    tip: qsTr("置顶") },
+        { op: "up",    icon: "layer-up",     tip: qsTr("上移一层 (%1)").arg(String(layerRow.upKeyHint)) },
+        { op: "down",  icon: "layer-down",   tip: qsTr("下移一层 (%1)").arg(String(layerRow.downKeyHint)) },
+        //: 白板节点的层级操作：移到最底层
+        { op: "back",  icon: "layer-bottom", tip: qsTr("置底") }
     ]
 
     onActionTriggered: (op) => {

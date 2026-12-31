@@ -21,7 +21,7 @@ void PluginController::inspectPluginSource(const QString& pathOrUrl) {
     if (m_engine == nullptr || !m_engine->ready()) return;
     const QString localPath = AppPaths::toCleanLocalPath(pathOrUrl);
     if (localPath.isEmpty()) {
-        emit pluginInspectCompleted(false, {}, QStringLiteral("请选择有效的插件包或插件目录"));
+        emit pluginInspectCompleted(false, {}, tr("请选择有效的插件包或插件目录"));
         return;
     }
 
@@ -48,11 +48,11 @@ void PluginController::importPlugin(const QString& pathOrUrl, bool overwrite) {
     if (m_engine == nullptr || !m_engine->ready()) return;
     const QString localPath = AppPaths::toCleanLocalPath(pathOrUrl);
     if (localPath.isEmpty()) {
-        emit pluginImportCompleted(false, {}, QStringLiteral("请选择有效的插件包或插件目录"));
+        emit pluginImportCompleted(false, {}, tr("请选择有效的插件包或插件目录"));
         return;
     }
     if (m_userPluginsDir.isEmpty()) {
-        emit pluginImportCompleted(false, {}, QStringLiteral("无法确定用户插件安装目录"));
+        emit pluginImportCompleted(false, {}, tr("无法确定用户插件安装目录"));
         return;
     }
 
@@ -84,16 +84,17 @@ void PluginController::importPlugin(const QString& pathOrUrl, bool overwrite) {
 
             QString toast;
             if (replaced && !prevVer.isEmpty()) {
-                toast = QStringLiteral("已更新插件：%1（v%2 → v%3）").arg(name, prevVer, ver);
+                toast = tr("已更新插件：%1（v%2 → v%3）").arg(name, prevVer, ver);
             } else if (replaced) {
-                toast = QStringLiteral("已覆盖导入插件：%1（v%2）").arg(name, ver);
+                toast = tr("已覆盖导入插件：%1（v%2）").arg(name, ver);
             } else {
-                toast = QStringLiteral("已导入插件：%1（v%2）").arg(name, ver);
+                toast = tr("已导入插件：%1（v%2）").arg(name, ver);
             }
             if (!resolved) {
                 if (const QString warn = report.value(QStringLiteral("entryError")).toString();
                     !warn.isEmpty()) {
-                    toast += QStringLiteral(" · 注意：%1").arg(warn);
+                    //: 接在「已导入插件：…」这类提示后面，%1 是插件入口文件的问题说明
+                    toast += tr(" · 注意：%1").arg(warn);
                 }
             }
             showToast(toast, resolved ? QStringLiteral("success") : QStringLiteral("warning"));
@@ -113,7 +114,7 @@ void PluginController::uninstallPlugin(const QString& pluginId, bool cleanupData
         return;
     }
     if (cleanupData && m_library != nullptr && m_library->readOnly()) {
-        const QString msg = QStringLiteral("当前素材库处于只读模式，禁止卸载并清理库内插件数据");
+        const QString msg = tr("当前素材库处于只读模式，禁止卸载并清理库内插件数据");
         showToast(msg, QStringLiteral("error"));
         emit pluginUninstallCompleted(pluginId, false, msg);
         return;
@@ -136,7 +137,7 @@ void PluginController::uninstallPlugin(const QString& pluginId, bool cleanupData
                 return;
             }
             if (m_disabledIds.remove(pluginId)) saveDisabledIds();
-            const QString msg = QStringLiteral("已卸载插件：%1").arg(pluginId);
+            const QString msg = tr("已卸载插件：%1").arg(pluginId);
             showToast(msg, QStringLiteral("success"));
             refreshPluginsInternal(false);
             if ((m_library == nullptr || m_library->libraryEpoch() == epoch) &&
@@ -155,13 +156,13 @@ void PluginController::uninstallPlugin(const QString& pluginId, bool cleanupData
 void PluginController::savePluginSettings(const QString& pluginId, const QVariantMap& settings) {
     if (m_engine == nullptr || !m_engine->ready() || pluginId.isEmpty()) return;
     if (m_library != nullptr && m_library->readOnly()) {
-        showToast(QStringLiteral("当前素材库处于只读模式，禁止保存插件设置"),
+        showToast(tr("当前素材库处于只读模式，禁止保存插件设置"),
                   QStringLiteral("error"));
         return;
     }
     const QString dbPath = currentDbPath();
     if (dbPath.isEmpty()) {
-        showToast(QStringLiteral("请先打开素材库再保存插件设置"), QStringLiteral("warning"));
+        showToast(tr("请先打开素材库再保存插件设置"), QStringLiteral("warning"));
         return;
     }
 
@@ -178,7 +179,7 @@ void PluginController::savePluginSettings(const QString& pluginId, const QVarian
                 showToast(res.message, QStringLiteral("error"));
                 return;
             }
-            showToast(QStringLiteral("已保存插件设置：%1").arg(pluginId),
+            showToast(tr("已保存插件设置：%1").arg(pluginId),
                       QStringLiteral("success"));
             refreshPluginsInternal(false);
         },

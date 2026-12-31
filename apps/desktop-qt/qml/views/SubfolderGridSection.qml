@@ -129,7 +129,7 @@ Item {
 
                     MText {
                         Layout.alignment: Qt.AlignVCenter
-                        text: "子文件夹"
+                        text: qsTr("子文件夹")
                         color: Theme.textEmphasis
                         fontSize: Theme.fontSizeSm
                         fontWeight: Theme.weightEmphasis
@@ -177,7 +177,7 @@ Item {
 
                     MText {
                         Layout.alignment: Qt.AlignVCenter
-                        text: AppShellController.showSubfolderContents ? "含子目录" : "仅本层"
+                        text: AppShellController.showSubfolderContents ? qsTr("含子目录") : qsTr("仅本层")
                         color: AppShellController.showSubfolderContents ? Theme.accentText : Theme.textSecondary
                         fontSize: Theme.fontSizeXs
                         fontWeight: AppShellController.showSubfolderContents ? Theme.weightEmphasis : Theme.weightRegular
@@ -195,8 +195,8 @@ Item {
                 MTooltip {
                     visible: modePillMouse.containsMouse
                     text: AppShellController.showSubfolderContents
-                        ? "当前包含子文件夹内容，点击仅看当前层"
-                        : "当前仅看本层，点击包含子文件夹"
+                        ? qsTr("当前包含子文件夹内容，点击仅看当前层")
+                        : qsTr("当前仅看本层，点击包含子文件夹")
                 }
             }
         }
@@ -239,7 +239,7 @@ Item {
                     scrolling: sectionRoot.scrolling || sectionRoot.transitionFrozen
                     galleryActive: sectionRoot.galleryActive
                     folderId: (itemData && itemData.id) ? String(itemData.id) : ""
-                    folderName: (itemData && itemData.name) ? String(itemData.name) : "文件夹"
+                    folderName: (itemData && itemData.name) ? String(itemData.name) : qsTr("文件夹")
                     folderColor: (itemData && itemData.color) ? String(itemData.color) : ""
                     assetCount: (itemData && itemData.assetCount !== undefined) ? Number(itemData.assetCount) : 0
                     totalCount: (itemData && itemData.totalCount !== undefined) ? Number(itemData.totalCount) : 0
@@ -262,8 +262,11 @@ Item {
             spacing: 8
 
             MText {
-                text: (AppShellController.showSubfolderContents ? "全部素材" : "当前层素材")
-                    + " (" + sectionRoot.assetCount + ")"
+                text: AppShellController.showSubfolderContents
+                    //: 子文件夹区下方素材分区的小标题（包含子文件夹里的素材），括号里是素材个数
+                    ? qsTr("全部素材 (%n)", "", sectionRoot.assetCount)
+                    //: 子文件夹区下方素材分区的小标题（只算当前这一层的素材），括号里是素材个数
+                    : qsTr("当前层素材 (%n)", "", sectionRoot.assetCount)
                 color: Theme.textSecondary
                 fontSize: Theme.fontSizeXs
                 fontWeight: Theme.weightEmphasis

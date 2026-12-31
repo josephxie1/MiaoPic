@@ -14,10 +14,10 @@ MModal {
     property var bullets: []
     property color cardColor: Theme.dangerSoft
     property color cardBorderColor: Theme.dangerRing
-    property string cancelText: "取消"
+    property string cancelText: qsTr("取消")
     property string secondaryText: ""
     property string secondaryVariant: "default"
-    property string confirmText: "确认"
+    property string confirmText: qsTr("确认")
     property string confirmVariant: "danger"
     property bool confirmEnabled: true
     property string footnoteText: ""

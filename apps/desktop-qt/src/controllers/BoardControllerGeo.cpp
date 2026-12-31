@@ -201,7 +201,7 @@ void BoardController::flushDirtyPatch() {
                         m_dirtyFlushTimer.start(350 * m_patchRetryCount);
                     }
                 }
-                showToast(QStringLiteral("保存白板变更失败：") + res.message, QStringLiteral("error"));
+                showToast(tr("保存白板变更失败：") + res.message, QStringLiteral("error"));
                 emit patchCommitted(bid, false);
                 return;
             }
@@ -225,7 +225,7 @@ void BoardController::flushDirtyPatch() {
             if (m_boardOpen && m_boardId == bid) m_dirty.mergeOlder(sent);
             qWarning("BoardController::flushDirtyPatch submit failed for board %s: %s",
                      qPrintable(bid), qPrintable(sub.message));
-            showToast(QStringLiteral("保存白板变更失败：") + sub.message, QStringLiteral("error"));
+            showToast(tr("保存白板变更失败：") + sub.message, QStringLiteral("error"));
             emit patchCommitted(bid, false);
         },
         targetDb.toUtf8().constData(), bid.toUtf8().constData(),
@@ -282,7 +282,7 @@ void BoardController::flushDirtyPatchSync() {
         // 同步落盘失败时保留 m_dirty 不清空，避免静默丢弃白板变更
         qWarning("BoardController::flushDirtyPatchSync failed for board %s: %s",
                  qPrintable(m_boardId), qPrintable(res.message));
-        showToast(QStringLiteral("保存白板变更失败：") + res.message, QStringLiteral("error"));
+        showToast(tr("保存白板变更失败：") + res.message, QStringLiteral("error"));
         emit patchCommitted(m_boardId, false);
     }
 }
@@ -367,12 +367,12 @@ void BoardController::alignSelected(const QString& mode) {
     const QStringList unlockedIds = filterUnlockedSelected(&lockedCount);
     if (unlockedIds.size() < 2) {
         if (lockedCount > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法对齐"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法对齐"), QStringLiteral("info"));
         }
         return;
     }
     applyGeoOp(buildGeoNodesPayload(QStringLiteral("align"), mode, unlockedIds),
-               QStringLiteral("对齐失败："), [](BoardNodeItemData& n, const QJsonObject& o) {
+               tr("对齐失败："), [](BoardNodeItemData& n, const QJsonObject& o) {
                    n.x = o.value(QStringLiteral("x")).toDouble(n.x);
                    n.y = o.value(QStringLiteral("y")).toDouble(n.y);
                });
@@ -386,13 +386,13 @@ void BoardController::normalizeSelected(const QString& mode, double targetValue)
     const QStringList unlockedIds = filterUnlockedSelected(&lockedCount);
     if (unlockedIds.isEmpty()) {
         if (lockedCount > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法规格化"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法规格化"), QStringLiteral("info"));
         }
         return;
     }
     QJsonObject req = buildGeoNodesPayload(QStringLiteral("normalize"), mode, unlockedIds);
     if (targetValue > 0.0) req.insert(QStringLiteral("targetValue"), targetValue);
-    applyGeoOp(req, QStringLiteral("规格化失败："), [](BoardNodeItemData& n, const QJsonObject& o) {
+    applyGeoOp(req, tr("规格化失败："), [](BoardNodeItemData& n, const QJsonObject& o) {
         n.width = std::max(24.0, o.value(QStringLiteral("width")).toDouble(n.width));
         n.height = std::max(24.0, o.value(QStringLiteral("height")).toDouble(n.height));
     });
@@ -409,7 +409,7 @@ bool BoardController::reparentNodeInternal(const QString& nodeId, const QString&
     if (isNodeEffectivelyLocked(nodeId) ||
         (!newParentId.isEmpty() && isNodeEffectivelyLocked(newParentId))) {
         if (notifyLocked) {
-            showToast(QStringLiteral("节点或目标小画板已锁定，无法更改父级"), QStringLiteral("info"));
+            showToast(tr("节点或目标小画板已锁定，无法更改父级"), QStringLiteral("info"));
         }
         return false;
     }
@@ -465,13 +465,13 @@ void BoardController::autoArrangeSelected(const QString& mode, double gap) {
     const QStringList unlockedIds = filterUnlockedSelected(&lockedCount);
     if (unlockedIds.size() < 2) {
         if (lockedCount > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法自动排列"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法自动排列"), QStringLiteral("info"));
         }
         return;
     }
     QJsonObject req = buildGeoNodesPayload(QStringLiteral("arrange"), mode, unlockedIds);
     if (gap >= 0.0) req.insert(QStringLiteral("targetValue"), gap);
-    applyGeoOp(req, QStringLiteral("自动排列失败："),
+    applyGeoOp(req, tr("自动排列失败："),
                [](BoardNodeItemData& n, const QJsonObject& o) {
                    n.x = o.value(QStringLiteral("x")).toDouble(n.x);
                    n.y = o.value(QStringLiteral("y")).toDouble(n.y);
@@ -525,7 +525,7 @@ void BoardController::reorderSelectedLayer(const QString& mode) {
     }
     if (frameSel.isEmpty() && contentSel.isEmpty()) {
         if (lockedSkipped > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法调整层级"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法调整层级"), QStringLiteral("info"));
         }
         return;
     }
@@ -778,15 +778,15 @@ void BoardController::exportMboard(const QString& outputPathOrUrl, bool includeO
         m_engineCtrl->engineHandle(), m_engineCtrl->dispatcher(), this,
         miaopic_board_export_mboard_async, []() { return true; },
         [this, localPath](const QJsonObject& o) {
-            const QString msg = QStringLiteral("已导出 .mboard（%1 节点，打包 %2 张原图）")
-                                    .arg(o.value(QStringLiteral("nodeCount")).toInt())
+            const QString msg = tr("已导出 .mboard（%n 节点，打包 %1 张原图）", nullptr,
+                                   o.value(QStringLiteral("nodeCount")).toInt())
                                     .arg(o.value(QStringLiteral("bundledAssets")).toInt());
             showToast(msg, QStringLiteral("ok"));
             emit exportCompleted(true, o.value(QStringLiteral("outputPath")).toString(localPath),
                                  msg);
         },
         [this, localPath](const FfiCallResult& res) {
-            showToast(QStringLiteral("导出 .mboard 失败：") + res.message, QStringLiteral("error"));
+            showToast(tr("导出 .mboard 失败：") + res.message, QStringLiteral("error"));
             emit exportCompleted(false, localPath, res.message);
         },
         targetDb.toUtf8().constData(), m_boardId.toUtf8().constData(),

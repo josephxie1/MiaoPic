@@ -9,7 +9,7 @@ import MiaoPic
 
 MModal {
     id: root
-    title: "外部目录自动入库（Watch Inbox）"
+    title: qsTr("外部目录自动入库（Watch Inbox）")
     dialogWidth: 740
     open: AiMcpController.watchInboxModalOpen
     onClosed: AiMcpController.setWatchInboxModalOpen(false)
@@ -17,7 +17,8 @@ MModal {
     property string newName: ""
     property string newPath: ""
     property string newMode: "copy"
-    property string newTags: "ComfyUI, 自动入库"
+    //: 新建监听规则时预填的默认标签；这是逗号分隔的标签列表，逗号必须保留
+    property string newTags: qsTr("ComfyUI, 自动入库")
     property bool newAutoParse: true
     property bool newAutoStack: true
 
@@ -30,9 +31,9 @@ MModal {
     }
 
     function modeLabel(mode: string): string {
-        if (mode === "move") return "移动入库"
-        if (mode === "index_in_place") return "就地索引"
-        return "拷贝入库"
+        if (mode === "move") return qsTr("移动入库")
+        if (mode === "index_in_place") return qsTr("就地索引")
+        return qsTr("拷贝入库")
     }
 
     readonly property bool allowIndexInPlace: LibraryController.libraryKind === "indexed"
@@ -48,7 +49,7 @@ MModal {
 
     FolderDialog {
         id: watchDirDialog
-        title: "选择要监听的外部输出目录（如 ComfyUI/output）"
+        title: qsTr("选择要监听的外部输出目录（如 ComfyUI/output）")
         onAccepted: {
             const p = LibraryController.urlToLocalPath(selectedFolder)
             if (p.length > 0) root.newPath = p
@@ -61,7 +62,7 @@ MModal {
 
         MText {
             Layout.fillWidth: true
-            text: "挂载 ComfyUI / A1111 / Blender 等外部输出目录：落盘后自动进行 300ms 体积稳定检测再安全入库、解析 Prompt/LoRA/C2PA，并可自动批次成叠。"
+            text: qsTr("挂载 ComfyUI / A1111 / Blender 等外部输出目录：落盘后自动进行 300ms 体积稳定检测再安全入库、解析 Prompt/LoRA/C2PA，并可自动批次成叠。")
             fontSize: Theme.fontSizeXs
             color: Theme.textMuted
             wrap: true
@@ -85,18 +86,18 @@ MModal {
                     spacing: 6
                     MTextField {
                         Layout.preferredWidth: 180
-                        placeholder: "规则名称（如 ComfyUI）"
+                        placeholder: qsTr("规则名称（如 ComfyUI）")
                         onEdited: (t) => root.newName = t
                         Binding on text { value: root.newName; restoreMode: Binding.RestoreNone }
                     }
                     MTextField {
                         Layout.fillWidth: true
-                        placeholder: "外部输出目录路径..."
+                        placeholder: qsTr("外部输出目录路径...")
                         onEdited: (t) => root.newPath = t
                         Binding on text { value: root.newPath; restoreMode: Binding.RestoreNone }
                     }
                     MButton {
-                        text: "浏览..."
+                        text: qsTr("浏览...")
                         compact: true
                         onClicked: watchDirDialog.open()
                     }
@@ -108,20 +109,20 @@ MModal {
                     MOptionChipsRow {
                         model: root.allowIndexInPlace
                             ? [
-                                { id: "copy", label: "拷贝入库" },
-                                { id: "move", label: "移动入库" },
-                                { id: "index_in_place", label: "就地索引" }
+                                { id: "copy", label: qsTr("拷贝入库") },
+                                { id: "move", label: qsTr("移动入库") },
+                                { id: "index_in_place", label: qsTr("就地索引") }
                               ]
                             : [
-                                { id: "copy", label: "拷贝入库" },
-                                { id: "move", label: "移动入库" }
+                                { id: "copy", label: qsTr("拷贝入库") },
+                                { id: "move", label: qsTr("移动入库") }
                               ]
                         currentValue: root.newMode
                         onSelected: (v) => root.newMode = String(v)
                     }
                     MTextField {
                         Layout.fillWidth: true
-                        placeholder: "默认标签（逗号分隔）"
+                        placeholder: qsTr("默认标签（逗号分隔）")
                         onEdited: (t) => root.newTags = t
                         Binding on text { value: root.newTags; restoreMode: Binding.RestoreNone }
                     }
@@ -132,19 +133,19 @@ MModal {
                     spacing: 8
                     MToggleSwitch {
                         compact: true
-                        label: "自动解析 AI/C2PA 参数"
+                        label: qsTr("自动解析 AI/C2PA 参数")
                         checked: root.newAutoParse
                         onToggled: (next) => root.newAutoParse = next
                     }
                     MToggleSwitch {
                         compact: true
-                        label: "同批产图自动成叠"
+                        label: qsTr("同批产图自动成叠")
                         checked: root.newAutoStack
                         onToggled: (next) => root.newAutoStack = next
                     }
                     Item { Layout.fillWidth: true }
                     MButton {
-                        text: "+ 添加并启用监听"
+                        text: qsTr("+ 添加并启用监听")
                         variant: "primary"
                         compact: true
                         enabled: !LibraryController.readOnly && root.newName.trim().length > 0 && root.newPath.trim().length > 0
@@ -169,7 +170,7 @@ MModal {
             MText {
                 anchors.centerIn: parent
                 visible: AiMcpController.watchInboxes.length === 0
-                text: "尚未配置 Watch Inbox 外部目录规则"
+                text: qsTr("尚未配置 Watch Inbox 外部目录规则")
                 fontSize: Theme.fontSizeXs
                 color: Theme.textMuted
             }
@@ -204,14 +205,14 @@ MModal {
                             RowLayout {
                                 spacing: 6
                                 MText {
-                                    text: String(ruleRow.modelData.name || "未命名规则")
+                                    text: String(ruleRow.modelData.name || qsTr("未命名规则"))
                                     fontSize: Theme.fontSizeSm
                                     fontWeight: Theme.weightEmphasis
                                     color: Theme.textEmphasis
                                 }
                                 MPill {
-                                    label: ruleRow.errText.length > 0 ? "目录不可达"
-                                        : (ruleRow.isActive ? "监听中" : (ruleRow.modelData.enabled ? "待重载" : "已暂停"))
+                                    label: ruleRow.errText.length > 0 ? qsTr("目录不可达")
+                                        : (ruleRow.isActive ? qsTr("监听中") : (ruleRow.modelData.enabled ? qsTr("待重载") : qsTr("已暂停")))
                                     active: ruleRow.isActive
                                 }
                                 MPill { label: root.modeLabel(String(ruleRow.modelData.importMode || "copy")) }
@@ -226,10 +227,10 @@ MModal {
                             }
                             MText {
                                 Layout.fillWidth: true
-                                text: (ruleRow.modelData.autoParseAi ? "自动 AI 解析" : "不解析 AI")
-                                    + " · " + (ruleRow.modelData.autoStackBatch ? "批次成叠" : "平铺入库")
+                                text: (ruleRow.modelData.autoParseAi ? qsTr("自动 AI 解析") : qsTr("不解析 AI"))
+                                    + " · " + (ruleRow.modelData.autoStackBatch ? qsTr("批次成叠") : qsTr("平铺入库"))
                                     + ((ruleRow.modelData.autoTags && ruleRow.modelData.autoTags.length > 0)
-                                        ? (" · 标签: " + ruleRow.modelData.autoTags.join(", ")) : "")
+                                        ? (" · " + qsTr("标签: %1").arg(String(ruleRow.modelData.autoTags.join(", ")))) : "")
                                 fontSize: Theme.fontSizeXs
                                 color: Theme.textMuted
                                 elideRight: true
@@ -237,13 +238,13 @@ MModal {
                         }
 
                         MButton {
-                            text: "立即扫描"
+                            text: qsTr("立即扫描")
                             compact: true
                             enabled: !LibraryController.readOnly
                             onClicked: AiMcpController.scanWatchInboxNow(String(ruleRow.modelData.id))
                         }
                         MButton {
-                            text: ruleRow.modelData.enabled ? "暂停" : "启用"
+                            text: ruleRow.modelData.enabled ? qsTr("暂停") : qsTr("启用")
                             compact: true
                             enabled: !LibraryController.readOnly
                             onClicked: {
@@ -262,7 +263,7 @@ MModal {
                             }
                         }
                         MButton {
-                            text: "删除"
+                            text: qsTr("删除")
                             variant: "danger"
                             compact: true
                             enabled: !LibraryController.readOnly
@@ -276,13 +277,13 @@ MModal {
         RowLayout {
             Layout.fillWidth: true
             MButton {
-                text: "重载监听器"
+                text: qsTr("重载监听器")
                 compact: true
                 onClicked: AiMcpController.reloadWatchInboxes()
             }
             Item { Layout.fillWidth: true }
             MButton {
-                text: "关闭"
+                text: qsTr("关闭")
                 compact: true
                 onClicked: AiMcpController.setWatchInboxModalOpen(false)
             }

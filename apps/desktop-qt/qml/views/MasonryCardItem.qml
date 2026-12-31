@@ -213,7 +213,7 @@ Item {
                 sourceComponent: Component {
                     Column {
                         spacing: 3
-                        MText { anchors.horizontalCenter: parent.horizontalCenter; text: "无法解码"; color: Theme.textMuted; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis }
+                        MText { anchors.horizontalCenter: parent.horizontalCenter; /*: 画廊卡片上的占位提示：这张图片的缩略图解码失败 */ text: qsTr("无法解码"); color: Theme.textMuted; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis }
                         MText { anchors.horizontalCenter: parent.horizontalCenter; visible: card.cardExt.length > 0; text: card.cardExt.toUpperCase(); color: Theme.textMuted; fontSize: Theme.fontSizeXs; fontFamily: Theme.fontMono }
                     }
                 }
@@ -226,7 +226,7 @@ Item {
                     Column {
                         spacing: 4
                         MIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "info"; size: 16; color: Theme.statusBusy }
-                        MText { anchors.horizontalCenter: parent.horizontalCenter; text: "离线卷"; color: Theme.statusBusy; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis }
+                        MText { anchors.horizontalCenter: parent.horizontalCenter; /*: 画廊卡片上的占位提示：素材所在的磁盘卷当前未连接 */ text: qsTr("离线卷"); color: Theme.statusBusy; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis }
                     }
                 }
             }

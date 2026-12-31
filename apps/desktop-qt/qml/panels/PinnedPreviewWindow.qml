@@ -21,7 +21,7 @@ Window {
         if (pinWin.cachedMeta && String(pinWin.cachedMeta.id || "") === id) return pinWin.cachedMeta
         return {
             id: id,
-            fileName: "置顶参考",
+            fileName: qsTr("置顶参考"),
             previewUrl: "image://miaopic-preview/asset/" + id
         }
     }
@@ -67,7 +67,7 @@ Window {
     opacity: pinWin.winOpacity
     color: Theme.bgCanvas
     flags: Qt.Window | Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint
-    title: "置顶参考图"
+    title: qsTr("置顶参考图")
 
     Shortcut {
         sequences: [StandardKey.Cancel]
@@ -105,7 +105,7 @@ Window {
                     }
                     MText {
                         Layout.fillWidth: true
-                        text: pinWin.meta && pinWin.meta.fileName ? String(pinWin.meta.fileName) : "置顶参考"
+                        text: pinWin.meta && pinWin.meta.fileName ? String(pinWin.meta.fileName) : qsTr("置顶参考")
                         color: Theme.textPrimary; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis; elideRight: true
                     }
                     MButton {
@@ -113,9 +113,9 @@ Window {
                         text: Math.round(pinWin.winOpacity * 100) + "%"
                         compact: true; pill: true; variant: "ghost"
                         onClicked: pinWin.winOpacity = pinWin.winOpacity > 0.9 ? 0.72 : (pinWin.winOpacity > 0.6 ? 0.45 : 1.0)
-                        MTooltip { visible: opacityToggleBtn.hovered; text: "循环切换窗口透明度 (100% / 72% / 45%)" }
+                        MTooltip { visible: opacityToggleBtn.hovered; text: qsTr("循环切换窗口透明度 (100% / 72% / 45%)") }
                     }
-                    MIconButton { iconName: "close"; iconSize: 12; circular: true; tooltipText: "关闭置顶窗口 (Esc)"; buttonSize: 24; onClicked: pinWin.close() }
+                    MIconButton { iconName: "close"; iconSize: 12; circular: true; tooltipText: qsTr("关闭置顶窗口 (Esc)"); buttonSize: 24; onClicked: pinWin.close() }
                 }
             }
 

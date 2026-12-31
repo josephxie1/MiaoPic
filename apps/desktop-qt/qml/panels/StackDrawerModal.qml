@@ -22,9 +22,12 @@ MModal {
     readonly property string coverId: stackMeta.coverAssetId ? String(stackMeta.coverAssetId) : ""
     readonly property string kindLabel: {
         const k = stackMeta.kind ? String(stackMeta.kind) : "manual"
-        if (k === "lineage") return "衍生血缘叠"
-        if (k === "batch") return "抽卡批次叠"
-        return "手动素材叠"
+        //: 素材叠的类型：按 AI 衍生关系（生图 / 重绘 / 超分产生的父子血缘）自动归成的一叠
+        if (k === "lineage") return qsTr("衍生血缘叠")
+        //: 素材叠的类型：同一批 AI 生图（俗称「抽卡」）的结果归成的一叠
+        if (k === "batch") return qsTr("抽卡批次叠")
+        //: 素材叠的类型：用户手动把几张素材叠放在一起
+        return qsTr("手动素材叠")
     }
 
     function fileNameForId(aid: string): string {
@@ -44,8 +47,9 @@ MModal {
 
     open: AiMcpController.stackDrawerOpen
     dialogWidth: 760
-    title: drawerModal.kindLabel + " · " + (drawerModal.stackMeta.title && String(drawerModal.stackMeta.title).length > 0
-        ? String(drawerModal.stackMeta.title) : "素材叠详情") + " (" + drawerModal.stackItems.length + " 项)"
+    //: 素材叠详情弹窗标题的后半段（前面会拼上素材叠类型）：%1 是素材叠名称，%n 是成员数量
+    title: drawerModal.kindLabel + " · " + qsTr("%1 (%n 项)", "", drawerModal.stackItems.length).arg(String(drawerModal.stackMeta.title && String(drawerModal.stackMeta.title).length > 0
+        ? String(drawerModal.stackMeta.title) : qsTr("素材叠详情")))
     onClosed: AiMcpController.closeStackDrawer()
 
     ColumnLayout {
@@ -60,8 +64,10 @@ MModal {
 
             MOptionChipsRow {
                 model: [
-                    { id: "timeline", label: "成员变体" },
-                    { id: "dag", label: "衍生 DAG (" + drawerModal.lineageEdges.length + ")" }
+                    //: 素材叠详情里的视图切换项：以卡片网格列出这一叠里的全部成员图片
+                    { id: "timeline", label: qsTr("成员变体") },
+                    //: 素材叠详情里的视图切换项：衍生关系图（DAG），%1 是衍生关系的条数
+                    { id: "dag", label: qsTr("衍生 DAG (%1)").arg(String(drawerModal.lineageEdges.length)) }
                 ]
                 currentValue: drawerModal.activeTab
                 onSelected: (v) => drawerModal.activeTab = String(v)
@@ -69,7 +75,7 @@ MModal {
             Item { Layout.fillWidth: true }
             MButton {
                 visible: drawerModal.stackItems.length >= 2
-                text: "并排对比"; compact: true
+                text: qsTr("并排对比"); compact: true
                 onClicked: {
                     const ids = drawerModal.compareTopIds()
                     drawerModal.requestCompare(ids)
@@ -79,7 +85,7 @@ MModal {
             MButton {
                 id: dissolveBtn
                 property bool armed: false
-                text: armed ? "确认解散叠放" : "解散叠放…"
+                text: armed ? qsTr("确认解散叠放") : qsTr("解散叠放…")
                 compact: true; pill: true; variant: "danger"
                 enabled: !LibraryController.readOnly && drawerModal.stackId.length > 0
                 Timer {
@@ -145,7 +151,7 @@ MModal {
                                 anchors { top: parent.top; left: parent.left; margins: 6 }
                                 width: covLbl.implicitWidth + 10; height: 20; radius: Theme.radiusXs
                                 color: Theme.accent; border.width: 1; border.color: Theme.accentRing
-                                MText { id: covLbl; anchors.centerIn: parent; text: "封面"; color: Theme.textOnAccent; fontSize: Theme.fontSize2xs; fontWeight: Theme.weightEmphasis }
+                                MText { id: covLbl; anchors.centerIn: parent; /*: 素材叠成员卡片上的角标：这张图是该素材叠的封面 */ text: qsTr("封面"); color: Theme.textOnAccent; fontSize: Theme.fontSize2xs; fontWeight: Theme.weightEmphasis }
                             }
                         }
 
@@ -159,11 +165,12 @@ MModal {
                             Layout.fillWidth: true; spacing: 4
                             MButton {
                                 visible: !mWrap.isCover
-                                text: "设封面"; compact: true; enabled: !LibraryController.readOnly
+                                text: qsTr("设封面"); compact: true; enabled: !LibraryController.readOnly
                                 onClicked: AiMcpController.setStackCover(drawerModal.stackId, mWrap.itemId)
                             }
                             MButton {
-                                text: "定位"; compact: true; variant: "ghost"
+                                //: 素材叠成员卡片上的按钮：关闭弹窗并在素材网格里跳转、选中这张图
+                                text: qsTr("定位"); compact: true; variant: "ghost"
                                 onClicked: {
                                     const targetId = mWrap.itemId
                                     drawerModal.requestLocateAsset(targetId)
@@ -172,7 +179,8 @@ MModal {
                             }
                             Item { Layout.fillWidth: true }
                             MButton {
-                                text: "移出"; compact: true; variant: "ghost"
+                                //: 素材叠成员卡片上的按钮：把这张图移出当前素材叠（不删除文件）
+                                text: qsTr("移出"); compact: true; variant: "ghost"
                                 enabled: !LibraryController.readOnly
                                 onClicked: AiMcpController.removeAssetsFromStacks([mWrap.itemId])
                             }
@@ -195,7 +203,7 @@ MModal {
             MText {
                 anchors.centerIn: parent
                 visible: drawerModal.lineageEdges.length === 0
-                text: "当前素材叠暂无父子衍生血缘记录（由 AI 生图/重绘/超分产生的衍生图将自动记录血缘 DAG）"
+                text: qsTr("当前素材叠暂无父子衍生血缘记录（由 AI 生图/重绘/超分产生的衍生图将自动记录血缘 DAG）")
                 color: Theme.textMuted; fontSize: Theme.fontSizeSm; wrap: true
                 width: Math.min(implicitWidth, parent.width - 40); horizontalAlignment: Qt.AlignHCenter
             }

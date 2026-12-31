@@ -65,20 +65,20 @@ Row {
     WinCaptionBtn {
         id: minBtn
         iconName: "win-min"
-        accessibleName: "最小化窗口"
+        accessibleName: qsTr("最小化窗口")
         onTriggered: capRow.minimizeRequested()
     }
     WinCaptionBtn {
         id: maxBtn
         iconName: capRow.maximized ? "win-restore" : "win-max"
-        accessibleName: capRow.maximized ? "还原窗口" : "最大化窗口"
+        accessibleName: capRow.maximized ? qsTr("还原窗口") : qsTr("最大化窗口")
         externalHover: capRow.maxHovered
         onTriggered: capRow.toggleMaximizeRequested()
     }
     WinCaptionBtn {
         id: closeBtn
         iconName: "close"
-        accessibleName: "关闭窗口"
+        accessibleName: qsTr("关闭窗口")
         danger: true
         onTriggered: capRow.closeRequested()
     }

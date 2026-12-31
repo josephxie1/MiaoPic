@@ -119,12 +119,12 @@ Rectangle {
             spacing: 6
             MText {
                 Layout.fillWidth: true
-                text: formRoot.readOnly ? "只读模式不可保存" : "设置仅保存到当前素材库"
+                text: formRoot.readOnly ? qsTr("只读模式不可保存") : qsTr("设置仅保存到当前素材库")
                 color: Theme.textMuted
                 fontSize: Theme.fontSizeXs
             }
             MButton {
-                text: "保存设置"
+                text: qsTr("保存设置")
                 compact: true
                 variant: "primary"
                 enabled: !formRoot.readOnly

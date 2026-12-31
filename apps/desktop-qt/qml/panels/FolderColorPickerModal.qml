@@ -13,12 +13,13 @@ MModal {
     property bool syncingHexText: false
 
     readonly property var quickHues: [
-        { name: "珊瑚红", hex: "#E55B5B" }, { name: "赤橘橙", hex: "#E8703A" },
-        { name: "琥珀橙", hex: "#E89B38" }, { name: "暖金黄", hex: "#DCA82B" },
-        { name: "嫩芽绿", hex: "#76B947" }, { name: "翡翠绿", hex: "#34A86C" },
-        { name: "青碧蓝", hex: "#26A6A6" }, { name: "天青蓝", hex: "#2D9CDB" },
-        { name: "晴空蓝", hex: "#3B82F6" }, { name: "深钴蓝", hex: "#4F5BD5" },
-        { name: "靛罗紫", hex: "#7C5CE6" }, { name: "樱花粉", hex: "#D9569B" }
+        //: 文件夹图标颜色快选色块的名称（鼠标悬停时显示）；这一组 12 个都是颜色名
+        { name: qsTr("珊瑚红"), hex: "#E55B5B" }, { name: qsTr("赤橘橙"), hex: "#E8703A" },
+        { name: qsTr("琥珀橙"), hex: "#E89B38" }, { name: qsTr("暖金黄"), hex: "#DCA82B" },
+        { name: qsTr("嫩芽绿"), hex: "#76B947" }, { name: qsTr("翡翠绿"), hex: "#34A86C" },
+        { name: qsTr("青碧蓝"), hex: "#26A6A6" }, { name: qsTr("天青蓝"), hex: "#2D9CDB" },
+        { name: qsTr("晴空蓝"), hex: "#3B82F6" }, { name: qsTr("深钴蓝"), hex: "#4F5BD5" },
+        { name: qsTr("靛罗紫"), hex: "#7C5CE6" }, { name: qsTr("樱花粉"), hex: "#D9569B" }
     ]
 
     function syncHex(): void {
@@ -41,7 +42,8 @@ MModal {
         pickerModal.closed()
     }
 
-    title: pickerModal.targetFolderName.length > 0 ? ("图标颜色 · " + pickerModal.targetFolderName) : "自定义文件夹图标颜色"
+    //: 文件夹图标颜色选择弹窗的标题，%1 是文件夹名称
+    title: pickerModal.targetFolderName.length > 0 ? qsTr("图标颜色 · %1").arg(String(pickerModal.targetFolderName)) : qsTr("自定义文件夹图标颜色")
     dialogWidth: 368
 
     ColumnLayout {
@@ -78,7 +80,7 @@ MModal {
                     MIcon { Layout.alignment: Qt.AlignVCenter; name: "folder-open"; size: 16; solidTint: hsvPicker.pickedHex; color: hsvPicker.pickedColor }
                     MText {
                         Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter
-                        text: pickerModal.targetFolderName.length > 0 ? pickerModal.targetFolderName : "文件夹预览"
+                        text: pickerModal.targetFolderName.length > 0 ? pickerModal.targetFolderName : qsTr("文件夹预览")
                         color: Theme.textPrimary; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis; elideRight: true
                     }
                     Rectangle {
@@ -145,10 +147,10 @@ MModal {
             Layout.topMargin: 2
             spacing: 8
 
-            MButton { text: "恢复默认"; compact: true; variant: "ghost"; onClicked: pickerModal.commitAndClose("") }
+            MButton { text: qsTr("恢复默认"); compact: true; variant: "ghost"; onClicked: pickerModal.commitAndClose("") }
             Item { Layout.fillWidth: true }
-            MButton { text: "取消"; compact: true; variant: "ghost"; onClicked: { pickerModal.open = false; pickerModal.closed() } }
-            MButton { text: "应用颜色"; compact: true; variant: "primary"; onClicked: pickerModal.commitAndClose(hsvPicker.pickedHex) }
+            MButton { text: qsTr("取消"); compact: true; variant: "ghost"; onClicked: { pickerModal.open = false; pickerModal.closed() } }
+            MButton { text: qsTr("应用颜色"); compact: true; variant: "primary"; onClicked: pickerModal.commitAndClose(hsvPicker.pickedHex) }
         }
     }
 }

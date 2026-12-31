@@ -48,12 +48,12 @@ Item {
                 text: {
                     if (ImportController.importing) {
                         return ImportController.totalCount > 0
-                            ? ("导入中 " + ImportController.doneCount + " / " + ImportController.totalCount)
-                            : "正在准备导入…"
+                            ? qsTr("导入中 %1 / %2").arg(String(ImportController.doneCount)).arg(String(ImportController.totalCount))
+                            : qsTr("正在准备导入…")
                     }
-                    if (ImportController.importStatus === "cancelled") return "已取消（已导入项已保留）"
-                    if (ImportController.importStatus === "failed") return "导入失败"
-                    return "导入完成"
+                    if (ImportController.importStatus === "cancelled") return qsTr("已取消（已导入项已保留）")
+                    if (ImportController.importStatus === "failed") return qsTr("导入失败")
+                    return qsTr("导入完成")
                 }
                 color: Theme.textEmphasis
                 fontSize: Theme.fontSizeSm
@@ -64,7 +64,7 @@ Item {
 
             MButton {
                 visible: ImportController.importing
-                text: "取消"
+                text: qsTr("取消")
                 compact: true
                 pill: true
                 variant: "danger"
@@ -76,7 +76,7 @@ Item {
                 iconName: "close"
                 iconSize: 12
                 circular: true
-                tooltipText: "关闭进度条"
+                tooltipText: qsTr("关闭进度条")
                 buttonSize: 24
                 onClicked: ImportController.dismissBar()
             }
@@ -114,7 +114,7 @@ Item {
         MText {
             Layout.fillWidth: true
             text: ImportController.importing
-                ? (ImportController.currentFile.length > 0 ? ImportController.currentFile : "处理中…")
+                ? (ImportController.currentFile.length > 0 ? ImportController.currentFile : qsTr("处理中…"))
                 : ImportController.lastSummary
             color: Theme.textSecondary
             fontSize: Theme.fontSizeXs
@@ -124,7 +124,7 @@ Item {
         MText {
             visible: ImportController.duplicateCount > 0 || ImportController.failedCount > 0
             Layout.fillWidth: true
-            text: "重复跳过：" + ImportController.duplicateCount + " · 跳过/失败：" + ImportController.failedCount
+            text: qsTr("重复跳过：%1").arg(String(ImportController.duplicateCount)) + " · " + qsTr("跳过/失败：%1").arg(String(ImportController.failedCount))
             color: Theme.textMuted
             fontSize: Theme.fontSizeXs
             tabularNums: true

@@ -21,7 +21,7 @@ MModal {
     property bool confirmStep: false
     property string validationError: ""
     property string activePickerKey: ""
-    property string activePickerTitle: "选择目标文件夹"
+    property string activePickerTitle: qsTr("选择目标文件夹")
 
     readonly property var inputDefs: (actionMeta && actionMeta.inputs) ? actionMeta.inputs : []
     readonly property var confirmRule: (actionMeta && actionMeta.confirmWhen) ? actionMeta.confirmWhen : null
@@ -31,7 +31,7 @@ MModal {
 
     title: dlgRoot.confirmStep && dlgRoot.confirmRule && dlgRoot.confirmRule.title
         ? String(dlgRoot.confirmRule.title)
-        : (actionMeta && actionMeta.title ? String(actionMeta.title) : "插件参数设置")
+        : (actionMeta && actionMeta.title ? String(actionMeta.title) : qsTr("插件参数设置"))
     dialogWidth: 580
 
     function openForRequest(pid: string, aid: string, meta: var, ids: var, pl: string, settings: var): void {
@@ -107,7 +107,7 @@ MModal {
                 lines.push("• " + String(m.fileName) + (targetFmt.length > 0 ? ("  (" + ext + " → " + targetFmt + ")") : ""))
             }
         }
-        if (dlgRoot.assetCount > limit) lines.push("• … 以及其余 " + (dlgRoot.assetCount - limit) + " 张图片")
+        if (dlgRoot.assetCount > limit) lines.push(qsTr("• … 以及其余 %n 张图片", "", dlgRoot.assetCount - limit))
         return lines
     }
 
@@ -117,7 +117,7 @@ MModal {
             if (!isFieldVisible(d, dlgRoot.formVersion) || !d.required) continue
             const v = dlgRoot.formValues[String(d.key)]
             if (v === undefined || v === null || String(v).trim().length === 0) {
-                dlgRoot.validationError = "请先填写或选择「" + String(d.title) + "」"
+                dlgRoot.validationError = qsTr("请先填写或选择「%1」").arg(String(d.title))
                 return
             }
         }
@@ -144,9 +144,12 @@ MModal {
 
     FileDialog {
         id: saveFilePicker
-        title: "另存为目标图片文件"
+        title: qsTr("另存为目标图片文件")
         fileMode: FileDialog.SaveFile
-        nameFilters: ["常见图片 (*.webp *.jpg *.jpeg *.png *.bmp *.tiff *.gif *.avif *.ico)", "所有文件 (*)"]
+        //: 保存对话框的文件类型过滤器。括号里的 (*.webp *.jpg …) 是程序解析的匹配规则，必须原样保留，只翻译括号前的名称
+        nameFilters: [qsTr("常见图片 (*.webp *.jpg *.jpeg *.png *.bmp *.tiff *.gif *.avif *.ico)"),
+            //: 保存对话框的文件类型过滤器。括号里的 (*) 是程序解析的匹配规则，必须原样保留，只翻译括号前的名称
+            qsTr("所有文件 (*)")]
         onAccepted: {
             const p = PluginController.urlToLocalPath(selectedFile)
             if (p.length > 0 && dlgRoot.activePickerKey.length > 0) dlgRoot.setFieldValue(dlgRoot.activePickerKey, p)
@@ -162,8 +165,8 @@ MModal {
             Layout.fillWidth: true; spacing: 8
             MPill {
                 label: dlgRoot.isStandaloneAction
-                    ? (dlgRoot.actionId === "convert-library" ? "素材库转换" : "全局工具")
-                    : ("已选 " + dlgRoot.assetCount + " 张图片")
+                    ? (dlgRoot.actionId === "convert-library" ? qsTr("素材库转换") : qsTr("全局工具"))
+                    : qsTr("已选 %n 张图片", "", dlgRoot.assetCount)
                 active: true
             }
             MText {
@@ -266,7 +269,8 @@ MModal {
                                     required property var modelData
                                     readonly property real pVal: Number(modelData)
                                     compact: true; pill: true; active: Math.abs(Number(fieldItem.curVal || 0) - pVal) < 0.001
-                                    text: (fieldItem.fKey === "maxEdge" && pVal === 0) ? "原尺寸" : (fieldItem.fKey === "exposureEv" && pVal > 0 ? ("+" + pVal) : String(pVal))
+                                    //: 「最长边」数值预设里的一项，表示不缩放、保持图片原始尺寸
+                                    text: (fieldItem.fKey === "maxEdge" && pVal === 0) ? qsTr("原尺寸") : (fieldItem.fKey === "exposureEv" && pVal > 0 ? ("+" + pVal) : String(pVal))
                                     onClicked: dlgRoot.setFieldValue(fieldItem.fKey, pVal)
                                 }
                             }
@@ -291,21 +295,21 @@ MModal {
                                 fontSize: Theme.fontSizeXs
                                 monospace: true
                                 placeholder: (dlgRoot.assetCount === 1 && fieldItem.fType === "saveFile")
-                                    ? "选择或输入保存路径..."
-                                    : ("请选择「" + String(fieldItem.modelData.title) + "」...")
+                                    ? qsTr("选择或输入保存路径...")
+                                    : qsTr("请选择「%1」...").arg(String(fieldItem.modelData.title))
                                 text: fieldItem.curVal !== undefined ? String(fieldItem.curVal) : ""
                                 onEdited: (txt) => dlgRoot.setFieldValue(fieldItem.fKey, txt)
                             }
                             MButton {
                                 visible: fieldItem.fType === "saveFile" && dlgRoot.assetCount === 1
-                                compact: true; text: "选文件…"
+                                compact: true; text: qsTr("选文件…")
                                 onClicked: { dlgRoot.activePickerKey = fieldItem.fKey; saveFilePicker.open() }
                             }
                             MButton {
-                                compact: true; text: "选目录…"
+                                compact: true; text: qsTr("选目录…")
                                 onClicked: {
                                     dlgRoot.activePickerKey = fieldItem.fKey
-                                    dlgRoot.activePickerTitle = String(fieldItem.modelData.title || "选择文件夹")
+                                    dlgRoot.activePickerTitle = String(fieldItem.modelData.title || qsTr("选择文件夹"))
                                     folderPicker.open()
                                 }
                             }
@@ -317,7 +321,7 @@ MModal {
 
         MWarningCard {
             visible: dlgRoot.needsConfirm; cardPadding: 7
-            bullets: [{ text: "已选择「覆盖原图」，下一步需要再次确认。", danger: true }]
+            bullets: [{ text: qsTr("已选择「覆盖原图」，下一步需要再次确认。"), danger: true }]
         }
 
         MText { visible: dlgRoot.validationError.length > 0; Layout.fillWidth: true; text: dlgRoot.validationError; color: Theme.statusError; fontSize: Theme.fontSizeXs; wrap: true }
@@ -325,9 +329,9 @@ MModal {
         RowLayout {
             Layout.fillWidth: true; spacing: 8
             Item { Layout.fillWidth: true }
-            MButton { text: "取消"; variant: "ghost"; onClicked: dlgRoot.open = false }
+            MButton { text: qsTr("取消"); variant: "ghost"; onClicked: dlgRoot.open = false }
             MButton {
-                text: dlgRoot.needsConfirm ? "下一步" : (dlgRoot.actionId === "convert-library" ? "开始转换" : "开始执行")
+                text: dlgRoot.needsConfirm ? qsTr("下一步") : (dlgRoot.actionId === "convert-library" ? qsTr("开始转换") : qsTr("开始执行"))
                 variant: dlgRoot.needsConfirm ? "danger" : "primary"
                 onClicked: dlgRoot.handlePrimaryClick()
             }
@@ -340,18 +344,18 @@ MModal {
         Layout.fillWidth: true; spacing: 12
 
         MWarningCard {
-            heading: dlgRoot.confirmRule && dlgRoot.confirmRule.title ? String(dlgRoot.confirmRule.title) : "确认执行"
-            bodyText: dlgRoot.confirmRule && dlgRoot.confirmRule.message ? String(dlgRoot.confirmRule.message) : "此操作将直接修改磁盘原文件且无法撤销。"
-            previewHeader: "将影响（共 " + dlgRoot.assetCount + " 张）："
+            heading: dlgRoot.confirmRule && dlgRoot.confirmRule.title ? String(dlgRoot.confirmRule.title) : qsTr("确认执行")
+            bodyText: dlgRoot.confirmRule && dlgRoot.confirmRule.message ? String(dlgRoot.confirmRule.message) : qsTr("此操作将直接修改磁盘原文件且无法撤销。")
+            previewHeader: qsTr("将影响（共 %n 张）：", "", dlgRoot.assetCount)
             previewLines: dlgRoot.confirmStep ? dlgRoot.affectedPreviewLines() : []
         }
 
         RowLayout {
             Layout.fillWidth: true; spacing: 8
             Item { Layout.fillWidth: true }
-            MButton { text: "返回"; variant: "ghost"; onClicked: dlgRoot.confirmStep = false }
+            MButton { text: qsTr("返回"); variant: "ghost"; onClicked: dlgRoot.confirmStep = false }
             MButton {
-                text: dlgRoot.confirmRule && dlgRoot.confirmRule.confirmButton ? String(dlgRoot.confirmRule.confirmButton) : "确认覆盖"
+                text: dlgRoot.confirmRule && dlgRoot.confirmRule.confirmButton ? String(dlgRoot.confirmRule.confirmButton) : qsTr("确认覆盖")
                 variant: "danger"
                 onClicked: dlgRoot.submitAction(true)
             }

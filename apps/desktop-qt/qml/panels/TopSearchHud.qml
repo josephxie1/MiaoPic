@@ -35,29 +35,41 @@ Item {
         || LibraryController.activeSection !== "all" || LibraryController.minRating > 0
         || LibraryController.activeTagIds.length > 0 || LibraryController.searchActive || LibraryController.similarActive
 
-    readonly property var sectionLabels: ({ smart: "智能文件夹", orphans: "未分类", untagged: "未打标", trash: "回收站" })
+    readonly property var sectionLabels: ({
+        smart: qsTr("智能文件夹"),
+        //: 顶栏的当前视图标题：还没放进任何文件夹的素材
+        orphans: qsTr("未分类"),
+        //: 顶栏的当前视图标题：还没打任何标签的素材
+        untagged: qsTr("未打标"),
+        trash: qsTr("回收站")
+    })
     readonly property string breadcrumbText: {
         if (AppShellController.activePage === "board") {
-            const bn = BoardController.boardName === "新建情绪板" ? "新建白板" : BoardController.boardName
-            return bn.length > 0 ? bn : "自由白板"
+            const bn = BoardController.boardName === "新建情绪板" ? qsTr("新建白板") : BoardController.boardName
+            return bn.length > 0 ? bn : qsTr("自由白板")
         }
         if (LibraryController.similarActive) {
-            if (LibraryController.similarMode === "visual-text") return "视觉搜图"
-            if (LibraryController.similarMode === "visual-image") return "以图搜图"
-            if (LibraryController.similarMode === "visual-similar") return "视觉相似"
-            return "相似图"
+            //: 顶栏的当前视图标题：用文字描述做视觉搜索得到的结果
+            if (LibraryController.similarMode === "visual-text") return qsTr("视觉搜图")
+            //: 顶栏的当前视图标题：拿一张图片去搜相似图得到的结果
+            if (LibraryController.similarMode === "visual-image") return qsTr("以图搜图")
+            //: 顶栏的当前视图标题：与库里某张素材视觉上相似的结果
+            if (LibraryController.similarMode === "visual-similar") return qsTr("视觉相似")
+            //: 顶栏的当前视图标题：相似图片结果（其它查找相似图的方式）
+            return qsTr("相似图")
         }
-        if (LibraryController.searchActive && LibraryController.activeSection !== "smart") return "检索结果"
+        if (LibraryController.searchActive && LibraryController.activeSection !== "smart") return qsTr("检索结果")
         if (hudRoot.sectionLabels[LibraryController.activeSection]) return hudRoot.sectionLabels[LibraryController.activeSection]
         if (LibraryController.activeSection === "folder") {
             const _snapDep = LibraryController.totalFolderCount
             const name = LibraryController.folderNameById(LibraryController.activeFolderId)
-            return (_snapDep >= 0 && name.length > 0) ? name : "文件夹"
+            return (_snapDep >= 0 && name.length > 0) ? name : qsTr("文件夹")
         }
-        if (LibraryController.minRating >= 5) return "五星精选"
-        if (LibraryController.minRating > 0) return LibraryController.minRating + "★ 以上"
-        if (LibraryController.activeTagIds.length > 0) return "标签筛选"
-        return "全部素材"
+        if (LibraryController.minRating >= 5) return qsTr("五星精选")
+        //: 顶栏的当前视图标题：按最低星级筛选，%1 是星数（1–4）
+        if (LibraryController.minRating > 0) return qsTr("%1★ 以上").arg(String(LibraryController.minRating))
+        if (LibraryController.activeTagIds.length > 0) return qsTr("标签筛选")
+        return qsTr("全部素材")
     }
 
     function focusOmniBar(): void { omniBar.focusInput() }
@@ -179,17 +191,17 @@ Item {
             MIconButton {
                 iconName: "sidebar"; iconSize: 16; buttonSize: 32; circular: true
                 active: !AppShellController.sidebarCollapsed
-                tooltipText: AppShellController.sidebarCollapsed ? "展开侧栏 (B)" : "收起侧栏 (B)"
+                tooltipText: AppShellController.sidebarCollapsed ? qsTr("展开侧栏 (B)") : qsTr("收起侧栏 (B)")
                 onClicked: AppShellController.toggleSidebar()
             }
             MIconButton {
                 iconName: "arrow-left"; iconSize: 15; buttonSize: 30; circular: true
-                enabled: LibraryController.canGoBack; tooltipText: "后退 (Alt+←)"
+                enabled: LibraryController.canGoBack; tooltipText: qsTr("后退 (Alt+←)")
                 onClicked: LibraryController.goBack()
             }
             MIconButton {
                 iconName: "arrow-right"; iconSize: 15; buttonSize: 30; circular: true
-                enabled: LibraryController.canGoForward; tooltipText: "前进 (Alt+→)"
+                enabled: LibraryController.canGoForward; tooltipText: qsTr("前进 (Alt+→)")
                 onClicked: LibraryController.goForward()
             }
 
@@ -242,7 +254,7 @@ Item {
                         hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: hudRoot.resetBreadcrumb()
                     }
-                    MTooltip { visible: crumbClearMouse.containsMouse; text: "返回全部素材" }
+                    MTooltip { visible: crumbClearMouse.containsMouse; text: qsTr("返回全部素材") }
                 }
             }
         }
@@ -270,13 +282,13 @@ Item {
                 iconName: "filter"
                 badgeCount: LibraryController.activeFacetCount
                 active: AppShellController.filterBarOpen || LibraryController.activeFacetCount > 0
-                tip: "筛选 (F)"
+                tip: qsTr("筛选 (F)")
                 onTriggered: AppShellController.toggleFilterBar()
             }
             HudIconChip {
                 iconName: "palette"
                 active: AppShellController.hueExplorerOpen
-                tip: "按颜色筛选"
+                tip: qsTr("按颜色筛选")
                 onTriggered: AppShellController.toggleHueExplorer()
             }
         }
@@ -292,19 +304,19 @@ Item {
 
             HudIconChip {
                 iconName: "command"
-                tip: "命令面板 (" + ShortcutRegistry.formatDisplay(ShortcutRegistry.seqCommandPalette) + ")"
+                tip: qsTr("命令面板 (%1)").arg(String(ShortcutRegistry.formatDisplay(ShortcutRegistry.seqCommandPalette)))
                 onTriggered: hudRoot.openCommandPalette()
             }
             HudIconChip {
                 iconName: "smart"
                 active: AiMcpController.chatSidebarOpen
-                tip: "AI 助手"
+                tip: qsTr("AI 助手")
                 onTriggered: AiMcpController.toggleChatSidebar()
             }
             HudIconChip {
                 iconName: "inspector"
                 active: AppShellController.inspectorOpen
-                tip: "属性检查器 (I)"
+                tip: qsTr("属性检查器 (I)")
                 onTriggered: AppShellController.toggleInspector()
             }
 
@@ -321,7 +333,7 @@ Item {
                 Behavior on scale { NumberAnimation { duration: Theme.animInstant; easing.type: Easing.OutCubic } }
 
                 Accessible.role: Accessible.Button
-                Accessible.name: Theme.isDark ? "切换浅色主题" : "切换深色主题"
+                Accessible.name: Theme.isDark ? qsTr("切换浅色主题") : qsTr("切换深色主题")
 
                 MIcon {
                     anchors.centerIn: parent
@@ -352,7 +364,7 @@ Item {
                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                     onClicked: Theme.toggleTheme()
                 }
-                MTooltip { visible: themeMouse.containsMouse; text: Theme.isDark ? "切换浅色 (T)" : "切换深色 (T)" }
+                MTooltip { visible: themeMouse.containsMouse; text: Theme.isDark ? qsTr("切换浅色 (T)") : qsTr("切换深色 (T)") }
             }
         }
 

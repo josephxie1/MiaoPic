@@ -37,7 +37,7 @@ void AiMcpController::refreshReferencePacks() {
 
 void AiMcpController::openReferencePackModal(const QString& packId) {
     if (!m_library || !m_library->libraryOpen()) {
-        showToast(QStringLiteral("请先打开一个素材库"), QStringLiteral("info"));
+        showToast(tr("请先打开一个素材库"), QStringLiteral("info"));
         return;
     }
     m_referencePackModalOpen = true;
@@ -73,7 +73,7 @@ void AiMcpController::loadReferencePackDetail(const QString& packId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_get_reference_pack_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("读取参考包失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("读取参考包失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             m_activeReferencePack = JsonUtil::parseObject(res.payloadJsonUtf8).toVariantMap();
@@ -87,7 +87,7 @@ void AiMcpController::createReferencePackFromAssets(const QStringList& assetIds,
         return;
     }
     if (assetIds.isEmpty()) {
-        showToast(QStringLiteral("请先选择至少 1 张素材"), QStringLiteral("info"));
+        showToast(tr("请先选择至少 1 张素材"), QStringLiteral("info"));
         return;
     }
     QVariantList items;
@@ -101,7 +101,7 @@ void AiMcpController::createReferencePackFromAssets(const QStringList& assetIds,
     }
     const QString packName =
         name.trimmed().isEmpty()
-            ? QStringLiteral("参考包（%1 张）").arg(items.size())
+            ? tr("参考包（%n 张）", nullptr, static_cast<int>(items.size()))
             : name.trimmed();
     m_referencePackModalOpen = true;
     emit referencePacksChanged();
@@ -144,13 +144,13 @@ void AiMcpController::saveReferencePack(const QString& packId, const QString& na
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_save_reference_pack_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("保存参考包失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("保存参考包失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             m_activeReferencePack = JsonUtil::parseObject(res.payloadJsonUtf8).toVariantMap();
             emit referencePacksChanged();
             refreshReferencePacks();
-            showToast(QStringLiteral("参考包已保存"), QStringLiteral("ok"));
+            showToast(tr("参考包已保存"), QStringLiteral("ok"));
         },
         dbUtf8.constData(), ro, body.constData());
 }
@@ -166,7 +166,7 @@ void AiMcpController::deleteReferencePack(const QString& packId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_delete_reference_pack_async,
         [this, deletedId = packId.trimmed()](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("删除参考包失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("删除参考包失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QVariantMap curPack = m_activeReferencePack.value(QStringLiteral("pack")).toMap();
@@ -175,7 +175,7 @@ void AiMcpController::deleteReferencePack(const QString& packId) {
             }
             emit referencePacksChanged();
             refreshReferencePacks();
-            showToast(QStringLiteral("参考包已删除（原素材保留）"), QStringLiteral("info"));
+            showToast(tr("参考包已删除（原素材保留）"), QStringLiteral("info"));
         },
         dbUtf8.constData(), ro, pidUtf8.constData());
 }
@@ -201,14 +201,14 @@ void AiMcpController::syncReferencePackFromBoardFrame(const QString& boardId,
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_sync_pack_from_board_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("同步参考包失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("同步参考包失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             m_activeReferencePack = JsonUtil::parseObject(res.payloadJsonUtf8).toVariantMap();
             m_referencePackModalOpen = true;
             emit referencePacksChanged();
             refreshReferencePacks();
-            showToast(QStringLiteral("已将白板分区同步为 ReferencePack"), QStringLiteral("ok"));
+            showToast(tr("已将白板分区同步为 ReferencePack"), QStringLiteral("ok"));
         },
         dbUtf8.constData(), ro, body.constData());
 }
@@ -220,7 +220,7 @@ void AiMcpController::exportReferencePack(const QString& packId, const QString& 
     }
     const QString dir = AppPaths::toCleanLocalPath(outputDir);
     if (dir.isEmpty()) {
-        showToast(QStringLiteral("请选择导出目录"), QStringLiteral("info"));
+        showToast(tr("请选择导出目录"), QStringLiteral("info"));
         return;
     }
     QJsonObject payload;
@@ -235,12 +235,12 @@ void AiMcpController::exportReferencePack(const QString& packId, const QString& 
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_export_reference_pack_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("导出参考拼图失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("导出参考拼图失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const QString collage = obj.value(QStringLiteral("collagePath")).toString();
-            showToast(QStringLiteral("已导出参考拼图与 JSON：%1").arg(collage), QStringLiteral("ok"));
+            showToast(tr("已导出参考拼图与 JSON：%1").arg(collage), QStringLiteral("ok"));
         },
         dbUtf8.constData(), body.constData());
 }
@@ -273,12 +273,12 @@ void AiMcpController::feedReferencePackToComfyUi(const QString& packId, const QS
             m_generatingImage = false;
             emit genStateChanged();
             if (!res.isOk()) {
-                showToast(QStringLiteral("投喂 ComfyUI 失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("投喂 ComfyUI 失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const int cnt = static_cast<int>(obj.value(QStringLiteral("generatedAssetIds")).toArray().size());
-            showToast(QStringLiteral("ComfyUI 已完成生图并入库 %1 张结果").arg(cnt), QStringLiteral("ok"));
+            showToast(tr("ComfyUI 已完成生图并入库 %n 张结果", nullptr, cnt), QStringLiteral("ok"));
         },
         cfgUtf8.constData(), dbUtf8.constData(), ro, body.constData());
 }
@@ -352,11 +352,11 @@ void AiMcpController::saveWatchInbox(const QString& ruleId, const QString& name,
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_save_watch_inbox_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("保存监听规则失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("保存监听规则失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             refreshWatchInboxes();
-            showToast(QStringLiteral("Watch Inbox 规则已保存并生效"), QStringLiteral("ok"));
+            showToast(tr("Watch Inbox 规则已保存并生效"), QStringLiteral("ok"));
         },
         dbUtf8.constData(), ro, body.constData());
 }
@@ -372,11 +372,11 @@ void AiMcpController::deleteWatchInbox(const QString& ruleId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_delete_watch_inbox_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("删除监听规则失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("删除监听规则失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             refreshWatchInboxes();
-            showToast(QStringLiteral("已删除 Watch Inbox 监听规则"), QStringLiteral("info"));
+            showToast(tr("已删除 Watch Inbox 监听规则"), QStringLiteral("info"));
         },
         dbUtf8.constData(), ro, ridUtf8.constData());
 }
@@ -410,15 +410,14 @@ void AiMcpController::scanWatchInboxNow(const QString& ruleId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_scan_watch_inbox_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("手动扫描目录失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("手动扫描目录失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const int imported = static_cast<int>(obj.value(QStringLiteral("importedAssetIds")).toArray().size());
             const int skipped = obj.value(QStringLiteral("skippedDuplicates")).toInt(0);
             const int parsed = obj.value(QStringLiteral("aiParsedCount")).toInt(0);
-            showToast(QStringLiteral("扫描完成：新增 %1 张（解析 AI 参数 %2 张，跳过重复 %3 张）")
-                          .arg(imported)
+            showToast(tr("扫描完成：新增 %n 张（解析 AI 参数 %1 张，跳过重复 %2 张）", nullptr, imported)
                           .arg(parsed)
                           .arg(skipped),
                       imported > 0 ? QStringLiteral("ok") : QStringLiteral("info"));
@@ -434,7 +433,7 @@ void AiMcpController::rotateIngestToken() {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_e4_rotate_ingest_token_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("重置采集令牌失败：%1").arg(res.message), QStringLiteral("error"));
+                showToast(tr("重置采集令牌失败：%1").arg(res.message), QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
@@ -442,7 +441,7 @@ void AiMcpController::rotateIngestToken() {
             const QString ep = obj.value(QStringLiteral("ingestEndpointBase")).toString();
             if (!ep.isEmpty()) m_ingestEndpointBase = ep;
             emit mcpStateChanged();
-            showToast(QStringLiteral("已生成新的浏览器采集令牌（不影响 MCP 主令牌）"), QStringLiteral("ok"));
+            showToast(tr("已生成新的浏览器采集令牌（不影响 MCP 主令牌）"), QStringLiteral("ok"));
         },
         dirUtf8.constData());
 }
@@ -450,7 +449,7 @@ void AiMcpController::rotateIngestToken() {
 void AiMcpController::copyIngestToken() {
     if (QClipboard* cb = QGuiApplication::clipboard()) {
         cb->setText(m_ingestToken);
-        showToast(QStringLiteral("已复制浏览器采集令牌（Ingest Token）"), QStringLiteral("ok"));
+        showToast(tr("已复制浏览器采集令牌（Ingest Token）"), QStringLiteral("ok"));
     }
 }
 
@@ -460,13 +459,13 @@ void AiMcpController::copyIngestEndpoint() {
                                ? QStringLiteral("http://127.0.0.1:%1").arg(m_mcpPort)
                                : m_ingestEndpointBase;
         cb->setText(ep);
-        showToast(QStringLiteral("已复制采集服务地址：%1").arg(ep), QStringLiteral("ok"));
+        showToast(tr("已复制采集服务地址：%1").arg(ep), QStringLiteral("ok"));
     }
 }
 
 void AiMcpController::copyIngestPairingCode() {
     if (m_ingestToken.trimmed().isEmpty()) {
-        showToast(QStringLiteral("采集密钥尚未生成，请稍候或点击重置密钥"), QStringLiteral("error"));
+        showToast(tr("采集密钥尚未生成，请稍候或点击重置密钥"), QStringLiteral("error"));
         return;
     }
     if (QClipboard* cb = QGuiApplication::clipboard()) {
@@ -478,7 +477,7 @@ void AiMcpController::copyIngestPairingCode() {
                 .arg(QString::fromLatin1(QUrl::toPercentEncoding(ep)),
                      QString::fromLatin1(QUrl::toPercentEncoding(m_ingestToken.trimmed())));
         cb->setText(code);
-        showToast(QStringLiteral("已复制浏览器采集配对码（在扩展中粘贴即可一键配对）"),
+        showToast(tr("已复制浏览器采集配对码（在扩展中粘贴即可一键配对）"),
                   QStringLiteral("ok"));
     }
 }

@@ -9,7 +9,7 @@ import MiaoPic
 MModal {
     id: dupModal
 
-    title: "重复与相似图清理"
+    title: qsTr("重复与相似图清理")
     dialogWidth: 780
 
     property string scanMode: "exact" // "exact" | "similar"
@@ -31,8 +31,8 @@ MModal {
         MOptionChipsRow {
             spacing: 8
             model: [
-                { id: "exact", label: "完全重复" },
-                { id: "similar", label: "视觉相似" }
+                { id: "exact", label: qsTr("完全重复") },
+                { id: "similar", label: qsTr("视觉相似") }
             ]
             currentValue: dupModal.scanMode
             onSelected: (v) => { dupModal.scanMode = String(v); dupModal.rescan() }
@@ -50,7 +50,7 @@ MModal {
         Item { Layout.fillWidth: true }
 
         MButton {
-            text: StudioController.duplicateScanning ? "扫描中…" : "重新扫描"
+            text: StudioController.duplicateScanning ? qsTr("扫描中…") : qsTr("重新扫描")
             compact: true
             pill: true
             enabled: !StudioController.duplicateScanning
@@ -79,12 +79,15 @@ MModal {
             MText {
                 Layout.fillWidth: true
                 text: StudioController.duplicateScanning
-                    ? "正在扫描重复素材…"
+                    ? qsTr("正在扫描重复素材…")
                     : (StudioController.duplicateGroupCount > 0
-                        ? ("发现 " + StudioController.duplicateGroupCount + " 组 · "
-                            + StudioController.duplicateRedundantCount + " 项重复 · 可释放 "
-                            + StudioController.duplicateReclaimableText)
-                        : "未发现重复素材")
+                        //: 重复扫描结果汇总的第一段：发现的重复分组数
+                        ? (qsTr("发现 %n 组", "", StudioController.duplicateGroupCount) + " · "
+                            //: 重复扫描结果汇总的第二段：多余的重复素材项数
+                            + qsTr("%n 项重复", "", StudioController.duplicateRedundantCount) + " · "
+                            //: %1 是可释放的磁盘空间（已带单位，如 12.3 MB）
+                            + qsTr("可释放 %1").arg(String(StudioController.duplicateReclaimableText)))
+                        : qsTr("未发现重复素材"))
                 color: StudioController.duplicateGroupCount > 0 ? Theme.textEmphasis : Theme.statusOkText
                 fontSize: Theme.fontSizeXs
                 fontWeight: Theme.weightEmphasis
@@ -96,8 +99,8 @@ MModal {
                 property bool armed: false
                 visible: StudioController.duplicateRedundantCount > 0 && !LibraryController.readOnly
                 text: armed
-                    ? ("确认清理 " + StudioController.duplicateRedundantCount + " 项")
-                    : ("清理其余 " + StudioController.duplicateRedundantCount + " 项…")
+                    ? qsTr("确认清理 %n 项", "", StudioController.duplicateRedundantCount)
+                    : qsTr("清理其余 %n 项…", "", StudioController.duplicateRedundantCount)
                 compact: true; pill: true
                 variant: armed ? "danger" : "default"
                 Timer {
@@ -117,7 +120,7 @@ MModal {
                     const ids = StudioController.recommendedRedundantIds()
                     if (ids.length > 0) {
                         OrganizeController.removeAssets(ids, dupModal.removeMode())
-                        AppShellController.showToast("已清理 " + ids.length + " 项重复素材", "ok")
+                        AppShellController.showToast(qsTr("已清理 %n 项重复素材", "", ids.length), "ok")
                         Qt.callLater(dupModal.rescan)
                     }
                 }
@@ -149,13 +152,13 @@ MModal {
             MText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: "当前素材库中未发现重复文件"
+                text: qsTr("当前素材库中未发现重复文件")
                 color: Theme.textPrimary; fontSize: Theme.fontSizeSm; fontWeight: Theme.weightEmphasis
             }
             MText {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: "已按文件哈希与视觉特征核验完毕，可随时重新扫描"
+                text: qsTr("已按文件哈希与视觉特征核验完毕，可随时重新扫描")
                 color: Theme.textMuted; fontSize: Theme.fontSizeXs; wrap: true
             }
         }
@@ -193,11 +196,14 @@ MModal {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
-                    MPill { label: "组 #" + (grpCard.index + 1); active: true; interactive: false; tabularNums: true }
+                    //: 重复素材分组的序号标签，%1 是从 1 开始的组号
+                    MPill { label: qsTr("组 #%1").arg(String(grpCard.index + 1)); active: true; interactive: false; tabularNums: true }
                     MText {
                         Layout.fillWidth: true
-                        text: (grpCard.modelData.items ? grpCard.modelData.items.length : 0)
-                            + " 张 · 可释放 " + String(grpCard.modelData.reclaimableText || "0 B")
+                        //: 一组重复素材里的图片张数
+                        text: qsTr("%n 张", "", grpCard.modelData.items ? grpCard.modelData.items.length : 0)
+                            //: %1 是这一组可释放的磁盘空间（已带单位，如 12.3 MB）
+                            + " · " + qsTr("可释放 %1").arg(String(grpCard.modelData.reclaimableText || "0 B"))
                         color: Theme.textSecondary; fontSize: Theme.fontSizeXs; tabularNums: true
                     }
                 }
@@ -242,7 +248,7 @@ MModal {
                                         width: keepLbl.implicitWidth + 10; height: 20; radius: Theme.radiusXs
                                         color: Theme.statusOk
                                         MText {
-                                            id: keepLbl; anchors.centerIn: parent; text: "推荐保留"
+                                            id: keepLbl; anchors.centerIn: parent; text: qsTr("推荐保留")
                                             color: Theme.textOnStatusOk; fontSize: Theme.fontSize2xs; fontWeight: Theme.weightEmphasis
                                         }
                                     }
@@ -264,7 +270,7 @@ MModal {
                                     }
                                     MButton {
                                         visible: !itemTile.keep && !LibraryController.readOnly
-                                        text: dupModal.removeMode() === "trash" ? "移入回收站" : "移除索引"; compact: true; variant: "danger"
+                                        text: dupModal.removeMode() === "trash" ? qsTr("移入回收站") : qsTr("移除索引"); compact: true; variant: "danger"
                                         onClicked: {
                                             OrganizeController.removeAssets([String(itemTile.modelData.id)], dupModal.removeMode())
                                             Qt.callLater(dupModal.rescan)
@@ -282,6 +288,6 @@ MModal {
     RowLayout {
         Layout.fillWidth: true
         Item { Layout.fillWidth: true }
-        MButton { text: "关闭"; compact: true; pill: true; onClicked: dupModal.closed() }
+        MButton { text: qsTr("关闭"); compact: true; pill: true; onClicked: dupModal.closed() }
     }
 }

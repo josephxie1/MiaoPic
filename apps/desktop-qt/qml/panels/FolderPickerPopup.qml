@@ -288,7 +288,7 @@ Popup {
                 focusIconColor: Theme.textSecondary
                 leadingIconName: "search"
                 clearable: true
-                placeholder: "搜索文件夹..."
+                placeholder: qsTr("搜索文件夹...")
                 onEdited: (t) => popupRoot.searchQuery = t
                 onEscapePressed: {
                     if (popupRoot.searchQuery.length > 0) {
@@ -497,7 +497,7 @@ Popup {
             MText {
                 anchors.centerIn: parent
                 visible: popupRoot.visibleRows.length === 0
-                text: popupRoot.searching ? "未找到匹配的文件夹" : "暂无文件夹"
+                text: popupRoot.searching ? qsTr("未找到匹配的文件夹") : qsTr("暂无文件夹")
                 color: Theme.textMuted
                 fontSize: Theme.fontSizeXs
             }
@@ -521,7 +521,7 @@ Popup {
                 MText {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    text: popupRoot.selectedCount > 0 ? ("已选 " + popupRoot.selectedCount + " 项") : "选择文件夹"
+                    text: popupRoot.selectedCount > 0 ? qsTr("已选 %n 项", "", popupRoot.selectedCount) : qsTr("选择文件夹")
                     color: popupRoot.selectedCount > 0 ? Theme.accentText : Theme.textMuted
                     fontSize: Theme.fontSizeXs
                     fontWeight: popupRoot.selectedCount > 0 ? Theme.weightEmphasis : Theme.weightRegular
@@ -529,7 +529,7 @@ Popup {
                 }
 
                 MButton {
-                    text: "取消"
+                    text: qsTr("取消")
                     compact: true
                     variant: "ghost"
                     onClicked: popupRoot.close()
@@ -537,7 +537,7 @@ Popup {
 
                 MButton {
                     objectName: "folderPickerConfirmBtn"
-                    text: "确定"
+                    text: qsTr("确定")
                     compact: true
                     variant: "primary"
                     enabled: popupRoot.totalFolderCount > 0

@@ -200,16 +200,19 @@ Item {
                     spacing: 8
 
                     MText {
-                        text: "图片对比（" + (cmpRoot.assetIds ? cmpRoot.assetIds.length : 0) + " 张）"
+                        text: qsTr("图片对比（%n 张）", "", cmpRoot.assetIds ? cmpRoot.assetIds.length : 0)
                         color: Theme.textPrimary; fontSize: Theme.fontSizeMd; fontWeight: Theme.weightEmphasis
                     }
 
                     MOptionChipsRow {
                         spacing: 6
                         model: [
-                            { id: "side", label: "并排" },
-                            { id: "curtain", label: "卷帘" },
-                            { id: "overlay", label: "叠图" }
+                            //: 图片对比模式：多张图并排显示、同步缩放平移
+                            { id: "side", label: qsTr("并排") },
+                            //: 图片对比模式：两张图叠在一起，拖动分割线像拉帘子一样擦除对比
+                            { id: "curtain", label: qsTr("卷帘") },
+                            //: 图片对比模式：把 B 图半透明叠在 A 图上对比
+                            { id: "overlay", label: qsTr("叠图") }
                         ]
                         currentValue: cmpRoot.compareMode
                         onSelected: (v) => cmpRoot.compareMode = String(v)
@@ -219,7 +222,7 @@ Item {
 
                     MButton {
                         visible: cmpRoot.compareMode === "side"
-                        text: cmpRoot.linkZoom ? "✓ 同步缩放" : "独立缩放"
+                        text: cmpRoot.linkZoom ? qsTr("✓ 同步缩放") : qsTr("独立缩放")
                         compact: true; active: cmpRoot.linkZoom
                         onClicked: cmpRoot.linkZoom = !cmpRoot.linkZoom
                     }
@@ -228,7 +231,7 @@ Item {
                     RowLayout {
                         visible: cmpRoot.compareMode === "overlay"
                         spacing: 6
-                        MText { text: "B图透明度"; color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
+                        MText { text: qsTr("B图透明度"); color: Theme.textSecondary; fontSize: Theme.fontSizeXs }
                         Rectangle {
                             id: alphaTrack
                             implicitWidth: 110; implicitHeight: 20; color: "transparent"
@@ -269,9 +272,9 @@ Item {
                         MText { text: Math.round(cmpRoot.overlayAlpha * 100) + "%"; color: Theme.accentText; fontSize: Theme.fontSizeXs; fontWeight: Theme.weightEmphasis }
                     }
 
-                    MButton { text: "重置视图"; compact: true; onClicked: cmpRoot.resetView() }
+                    MButton { text: qsTr("重置视图"); compact: true; onClicked: cmpRoot.resetView() }
                     Item { Layout.fillWidth: true }
-                    MButton { text: "关闭 (Esc)"; compact: true; variant: "ghost"; onClicked: cmpRoot.close() }
+                    MButton { text: qsTr("关闭 (Esc)"); compact: true; variant: "ghost"; onClicked: cmpRoot.close() }
                 }
             }
 
@@ -360,7 +363,8 @@ Item {
                                     color: Theme.textMuted; fontSize: Theme.fontSizeXs
                                 }
                                 MButton {
-                                    text: "复制"; compact: true; variant: "ghost"
+                                    //: 按钮，把这张图片复制到剪贴板
+                                    text: qsTr("复制"); compact: true; variant: "ghost"
                                     onClicked: TransferController.copyBitmapToClipboard(pane.modelData)
                                 }
                             }

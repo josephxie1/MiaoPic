@@ -219,7 +219,7 @@ bool BoardController::mutateImageNodesProps(
     }
     if (affected.isEmpty()) {
         if (lockedSkipped > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法修改"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法修改"), QStringLiteral("info"));
         }
         return false;
     }
@@ -266,7 +266,7 @@ void BoardController::setImageCrop(const QString& nodeId, double cx, double cy, 
     const int idx = findNodeIndex(nodeId);
     if (idx < 0) return;
     if (isNodeEffectivelyLocked(nodeId)) {
-        showToast(QStringLiteral("该节点已锁定，无法裁剪"), QStringLiteral("info"));
+        showToast(tr("该节点已锁定，无法裁剪"), QStringLiteral("info"));
         return;
     }
     BoardNodeItemData& n = m_nodes[static_cast<size_t>(idx)];
@@ -319,7 +319,7 @@ void BoardController::resetImageSize1to1(const QString& nodeId) {
     const int idx = findNodeIndex(nodeId);
     if (idx < 0) return;
     if (isNodeEffectivelyLocked(nodeId)) {
-        showToast(QStringLiteral("该节点已锁定，无法重置尺寸"), QStringLiteral("info"));
+        showToast(tr("该节点已锁定，无法重置尺寸"), QStringLiteral("info"));
         return;
     }
     BoardNodeItemData& n = m_nodes[static_cast<size_t>(idx)];
@@ -581,7 +581,7 @@ void BoardController::clearSelectedImagesCrop() {
     }
     if (affected.isEmpty()) {
         if (lockedSkipped > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法清除裁剪"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法清除裁剪"), QStringLiteral("info"));
         }
         return;
     }
@@ -631,7 +631,7 @@ void BoardController::resetSelectedImagesSize1to1() {
     }
     if (affected.isEmpty()) {
         if (lockedSkipped > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法重置尺寸"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法重置尺寸"), QStringLiteral("info"));
         }
         return;
     }
@@ -662,7 +662,7 @@ void BoardController::replaceImageNodeAsset(const QString& nodeId, const QString
     const int idx = findNodeIndex(nodeId);
     if (idx < 0) return;
     if (isNodeEffectivelyLocked(nodeId)) {
-        showToast(QStringLiteral("该节点已锁定，无法替换素材"), QStringLiteral("info"));
+        showToast(tr("该节点已锁定，无法替换素材"), QStringLiteral("info"));
         return;
     }
     BoardNodeItemData& n = m_nodes[static_cast<size_t>(idx)];
@@ -671,7 +671,7 @@ void BoardController::replaceImageNodeAsset(const QString& nodeId, const QString
     const QVariantMap meta =
         m_libraryCtrl != nullptr ? m_libraryCtrl->assetById(newAssetId) : QVariantMap{};
     if (meta.isEmpty()) {
-        showToast(QStringLiteral("目标素材不存在或未加载"), QStringLiteral("error"));
+        showToast(tr("目标素材不存在或未加载"), QStringLiteral("error"));
         return;
     }
     const BoardNodeItemData before = n;
@@ -703,7 +703,7 @@ void BoardController::replaceImageNodeAsset(const QString& nodeId, const QString
     registerNodeAssets();
     rebuildNodesVariant();
     flushDirtyPatch();
-    showToast(QStringLiteral("已替换为「%1」").arg(n.assetFileName), QStringLiteral("ok"));
+    showToast(tr("已替换为「%1」").arg(n.assetFileName), QStringLiteral("ok"));
 }
 
 QString BoardController::wrapSelectedInFrame(const QString& title, double padding) {
@@ -733,7 +733,7 @@ QString BoardController::wrapSelectedInFrame(const QString& title, double paddin
     }
     if (childIds.isEmpty()) {
         if (lockedSkipped > 0) {
-            showToast(QStringLiteral("所选节点已锁定，无法编组到小画板"), QStringLiteral("info"));
+            showToast(tr("所选节点已锁定，无法编组到小画板"), QStringLiteral("info"));
         }
         return {};
     }
@@ -753,7 +753,8 @@ QString BoardController::wrapSelectedInFrame(const QString& title, double paddin
     frame.width = fw;
     frame.height = fh;
     frame.zIndex = nextLocalTopZ();
-    const QString label = title.trimmed().isEmpty() ? QStringLiteral("小画板") : title.trimmed();
+    //: 白板里 Frame 分组容器的默认标题
+    const QString label = title.trimmed().isEmpty() ? tr("小画板") : title.trimmed();
     frame.propsJson = JsonUtil::toCompactString(QJsonObject{{QStringLiteral("title"), label}});
     frame.syncPropsCache();
 
@@ -819,7 +820,7 @@ void BoardController::detachSelectedFromFrame() {
     }
     if (u.afterNodes.isEmpty()) {
         if (lockedSkipped > 0) {
-            showToast(QStringLiteral("所选节点或所属小画板已锁定，无法移出"), QStringLiteral("info"));
+            showToast(tr("所选节点或所属小画板已锁定，无法移出"), QStringLiteral("info"));
         }
         return;
     }
@@ -831,13 +832,13 @@ void BoardController::detachSelectedFromFrame() {
 void BoardController::attachNodeToOverlappingFrame(const QString& nodeId) {
     if (!m_boardOpen || nodeId.isEmpty() || !ensureWritable(QStringLiteral("attachFrame"))) return;
     if (isNodeEffectivelyLocked(nodeId)) {
-        showToast(QStringLiteral("该节点已锁定，无法移入小画板"), QStringLiteral("info"));
+        showToast(tr("该节点已锁定，无法移入小画板"), QStringLiteral("info"));
         return;
     }
     const QString targetFrame = findOverlappingFrameId(nodeId);
     if (targetFrame.isEmpty()) return;
     if (isNodeEffectivelyLocked(targetFrame)) {
-        showToast(QStringLiteral("目标小画板已锁定，无法移入节点"), QStringLiteral("info"));
+        showToast(tr("目标小画板已锁定，无法移入节点"), QStringLiteral("info"));
         return;
     }
     const int idx = findNodeIndex(nodeId);
@@ -868,12 +869,12 @@ void BoardController::ungroupFrame(const QString& frameId) {
     const int fIdx = findNodeIndex(frameId);
     if (fIdx < 0 || m_nodes[static_cast<size_t>(fIdx)].nodeType != QStringLiteral("frame")) return;
     if (isNodeEffectivelyLocked(frameId)) {
-        showToast(QStringLiteral("该小画板已锁定，无法解散"), QStringLiteral("info"));
+        showToast(tr("该小画板已锁定，无法解散"), QStringLiteral("info"));
         return;
     }
     for (const BoardNodeItemData& n : m_nodes) {
         if (n.parentId == frameId && isNodeEffectivelyLocked(n.id)) {
-            showToast(QStringLiteral("小画板内包含已锁定节点，请先解锁后再解散"),
+            showToast(tr("小画板内包含已锁定节点，请先解锁后再解散"),
                       QStringLiteral("info"));
             return;
         }
@@ -918,7 +919,7 @@ void BoardController::fitFrameToContent(const QString& frameId, double padding) 
     const int fIdx = findNodeIndex(frameId);
     if (fIdx < 0 || m_nodes[static_cast<size_t>(fIdx)].nodeType != QStringLiteral("frame")) return;
     if (isNodeEffectivelyLocked(frameId)) {
-        showToast(QStringLiteral("该小画板已锁定，无法调整尺寸"), QStringLiteral("info"));
+        showToast(tr("该小画板已锁定，无法调整尺寸"), QStringLiteral("info"));
         return;
     }
 
@@ -937,7 +938,7 @@ void BoardController::fitFrameToContent(const QString& frameId, double padding) 
         directChildren.append(static_cast<int>(i));
     }
     if (directChildren.isEmpty()) {
-        showToast(QStringLiteral("当前小画板内暂无子节点"), QStringLiteral("info"));
+        showToast(tr("当前小画板内暂无子节点"), QStringLiteral("info"));
         return;
     }
 
@@ -981,13 +982,13 @@ void BoardController::deleteFrameWithChildren(const QString& frameId) {
     if (!m_boardOpen || frameId.isEmpty() || !ensureWritable(QStringLiteral("deleteFrame"))) return;
     if (findNodeIndex(frameId) < 0) return;
     if (isNodeEffectivelyLocked(frameId)) {
-        showToast(QStringLiteral("该小画板已锁定，无法删除"), QStringLiteral("info"));
+        showToast(tr("该小画板已锁定，无法删除"), QStringLiteral("info"));
         return;
     }
     const QStringList descendants = collectDescendantIds(frameId);
     for (const QString& cid : descendants) {
         if (isNodeEffectivelyLocked(cid)) {
-            showToast(QStringLiteral("小画板内包含已锁定节点，请先解锁后再删除"),
+            showToast(tr("小画板内包含已锁定节点，请先解锁后再删除"),
                       QStringLiteral("info"));
             return;
         }
@@ -1087,7 +1088,7 @@ void BoardController::toggleLockSelected() {
     }
     if (!anyMutated) {
         if (blockedByLockedAncestor) {
-            showToast(QStringLiteral("所属小画板已锁定，请先解锁小画板"), QStringLiteral("info"));
+            showToast(tr("所属小画板已锁定，请先解锁小画板"), QStringLiteral("info"));
         }
         return;
     }
@@ -1095,7 +1096,7 @@ void BoardController::toggleLockSelected() {
     patchNodesVisualPropsInPlace(visualRefreshRows);
     flushDirtyPatch();
     if (blockedByLockedAncestor) {
-        showToast(QStringLiteral("部分节点所属小画板已锁定，请先解锁小画板"),
+        showToast(tr("部分节点所属小画板已锁定，请先解锁小画板"),
                   QStringLiteral("info"));
     }
 }
@@ -1132,7 +1133,7 @@ void BoardController::setFrameColors(const QString& frameId, const QString& bgCo
     const int idx = findNodeIndex(frameId);
     if (idx < 0) return;
     if (isNodeEffectivelyLocked(frameId)) {
-        showToast(QStringLiteral("该小画板已锁定，无法修改配色"), QStringLiteral("info"));
+        showToast(tr("该小画板已锁定，无法修改配色"), QStringLiteral("info"));
         return;
     }
     BoardNodeItemData& n = m_nodes[static_cast<size_t>(idx)];

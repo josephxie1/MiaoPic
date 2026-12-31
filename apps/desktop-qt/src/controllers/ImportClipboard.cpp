@@ -21,7 +21,7 @@ void ImportController::importUrls(const QList<QUrl>& urls, const QString& mode,
         if (u.isLocalFile()) localPaths.append(QDir::toNativeSeparators(u.toLocalFile()));
     }
     if (localPaths.isEmpty()) {
-        showToast(QStringLiteral("未检测到有效的本地文件或文件夹路径"), QStringLiteral("info"));
+        showToast(tr("未检测到有效的本地文件或文件夹路径"), QStringLiteral("info"));
         return;
     }
     importPaths(localPaths, mode, targetFolderId);
@@ -45,7 +45,7 @@ void ImportController::pasteFromClipboard(const QString& targetFolderId) {
 
     const QImage img = cb->image();
     if (img.isNull()) {
-        showToast(QStringLiteral("剪贴板中没有可导入的图片或文件"), QStringLiteral("info"));
+        showToast(tr("剪贴板中没有可导入的图片或文件"), QStringLiteral("info"));
         return;
     }
 
@@ -67,7 +67,7 @@ void ImportController::pasteFromClipboard(const QString& targetFolderId) {
                 return;
             }
             if (pngBytes.isEmpty()) {
-                showToast(QStringLiteral("剪贴板位图编码 PNG 失败"), QStringLiteral("error"));
+                showToast(tr("剪贴板位图编码 PNG 失败"), QStringLiteral("error"));
                 return;
             }
             if (!ensureWritableLibrary()) {
@@ -81,7 +81,7 @@ void ImportController::pasteFromClipboard(const QString& targetFolderId) {
                         return;
                     }
                     if (!res.isOk()) {
-                        showToast(QStringLiteral("剪贴板入库失败：") + res.message,
+                        showToast(tr("剪贴板入库失败：") + res.message,
                                   QStringLiteral("error"));
                         emit importFailed(res.codeStr, res.message);
                         return;
@@ -90,8 +90,8 @@ void ImportController::pasteFromClipboard(const QString& targetFolderId) {
                     const bool dup = obj.value(QStringLiteral("duplicate")).toBool();
                     const int w = obj.value(QStringLiteral("width")).toInt();
                     const int h = obj.value(QStringLiteral("height")).toInt();
-                    showToast(dup ? QStringLiteral("剪贴板图片已存在于素材库（已去重）")
-                                  : QStringLiteral("已从剪贴板入库（%1×%2 PNG）").arg(w).arg(h),
+                    showToast(dup ? tr("剪贴板图片已存在于素材库（已去重）")
+                                  : tr("已从剪贴板入库（%1×%2 PNG）").arg(w).arg(h),
                               dup ? QStringLiteral("info") : QStringLiteral("ok"));
                     emit importCompleted(false, dup ? 0 : 1, 0, dup ? 1 : 0);
                     m_libraryCtrl->notifyDataMutated();

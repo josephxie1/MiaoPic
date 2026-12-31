@@ -115,7 +115,7 @@ Item {
                 MText {
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                     visible: batchTagInput.text.length === 0
-                    text: "输入标签，回车添加…"
+                    text: qsTr("输入标签，回车添加…")
                     color: Theme.textMuted; fontSize: Theme.fontSizeXs; elideRight: true
                 }
             }
@@ -165,13 +165,13 @@ Item {
                     MText {
                         visible: (barRoot.folderPickerOpen && LibraryController.flatFolders.length === 0)
                               || (barRoot.pluginPickerOpen && PluginController.multiSelectActions.length === 0)
-                        text: barRoot.folderPickerOpen ? "暂无文件夹" : "暂无可用动作"
+                        text: barRoot.folderPickerOpen ? qsTr("暂无文件夹") : qsTr("暂无可用动作")
                         color: Theme.textMuted; fontSize: Theme.fontSizeXs
                     }
                 }
             }
 
-            MIconButton { iconName: "close"; iconSize: 11; tooltipText: "收起"; buttonSize: 24; circular: true; onClicked: barRoot.activeSubbar = "" }
+            MIconButton { iconName: "close"; iconSize: 11; /*: 多选操作条上方辅助弹出条的关闭按钮提示，指把弹出条收起来 */ tooltipText: qsTr("收起"); buttonSize: 24; circular: true; onClicked: barRoot.activeSubbar = "" }
         }
     }
 
@@ -228,7 +228,8 @@ Item {
                 height: parent.height
                 spacing: 6
 
-                MPill { label: barRoot.count + " 项"; active: true; interactive: false; tabularNums: true }
+                //: 多选操作条最左侧的徽标，表示当前选中了多少项素材
+                MPill { label: qsTr("%n 项", "", barRoot.count); active: true; interactive: false; tabularNums: true }
 
                 RowLayout {
                     visible: !barRoot.inTrashView
@@ -240,34 +241,41 @@ Item {
                         useGlyphText: false
                         iconSize: 14
                         buttonSize: 24
-                        tooltipPrefix: "设为 "
-                        tooltipSuffix: " 星"
+                        //: 星级按钮提示的前半句，后面紧跟星数和「 星」，拼出来是「设为 3 星」
+                        tooltipPrefix: qsTr("设为 ")
+                        //: 星级按钮提示的后半句，前面是「设为 」和星数，拼出来是「设为 3 星」
+                        tooltipSuffix: qsTr(" 星")
                         onStarClicked: (stars) => OrganizeController.setRating(barRoot.selectedAssetIds, stars)
                     }
 
                 Rectangle { Layout.leftMargin: 2; Layout.rightMargin: 2; implicitWidth: 1; implicitHeight: 16; color: Theme.borderSubtle }
 
-                MButton { text: "分组"; compact: true; pill: true; variant: "ghost"; active: barRoot.folderPickerOpen; enabled: !LibraryController.readOnly; onClicked: barRoot.toggleSubbar("folder") }
-                MButton { text: "标签"; compact: true; pill: true; variant: "ghost"; active: barRoot.tagInputOpen; enabled: !LibraryController.readOnly; onClicked: barRoot.toggleSubbar("tag") }
-                MButton { text: AiMcpController.aiMetaRescanning ? "解析中…" : "解析"; compact: true; pill: true; variant: "ghost"; enabled: !LibraryController.readOnly && !AiMcpController.aiMetaRescanning; onClicked: AiMcpController.rescanAiMetadata(barRoot.selectedAssetIds) }
+                //: 多选操作条按钮：把选中的素材加入某个文件夹
+                MButton { text: qsTr("分组"); compact: true; pill: true; variant: "ghost"; active: barRoot.folderPickerOpen; enabled: !LibraryController.readOnly; onClicked: barRoot.toggleSubbar("folder") }
+                //: 多选操作条按钮：给选中的素材批量添加标签
+                MButton { text: qsTr("标签"); compact: true; pill: true; variant: "ghost"; active: barRoot.tagInputOpen; enabled: !LibraryController.readOnly; onClicked: barRoot.toggleSubbar("tag") }
+                //: 多选操作条按钮：重新解析选中素材里的 AI 生成元数据；「解析中…」是正在进行时的按钮文字
+                MButton { text: AiMcpController.aiMetaRescanning ? qsTr("解析中…") : qsTr("解析"); compact: true; pill: true; variant: "ghost"; enabled: !LibraryController.readOnly && !AiMcpController.aiMetaRescanning; onClicked: AiMcpController.rescanAiMetadata(barRoot.selectedAssetIds) }
                 MButton {
                     visible: PluginController.multiSelectActions.length > 0 || PluginController.running
-                    text: PluginController.running ? "运行中…" : "插件"; compact: true; pill: true; variant: "ghost"; active: barRoot.pluginPickerOpen
+                    //: 多选操作条按钮：展开可对选中素材执行的插件动作；「运行中…」表示插件动作正在执行
+                    text: PluginController.running ? qsTr("运行中…") : qsTr("插件"); compact: true; pill: true; variant: "ghost"; active: barRoot.pluginPickerOpen
                     enabled: !PluginController.running && PluginController.multiSelectActions.length > 0
                     onClicked: barRoot.toggleSubbar("plugin")
                 }
-                MButton { visible: barRoot.count >= 2 && barRoot.count <= 4; text: "对比"; compact: true; pill: true; variant: "ghost"; onClicked: barRoot.requestCompare(barRoot.selectedAssetIds) }
+                MButton { visible: barRoot.count >= 2 && barRoot.count <= 4; /*: 多选操作条按钮：并排对比选中的 2~4 张素材 */ text: qsTr("对比"); compact: true; pill: true; variant: "ghost"; onClicked: barRoot.requestCompare(barRoot.selectedAssetIds) }
                 MButton {
-                    visible: barRoot.count >= 2; text: "叠放"; compact: true; pill: true; variant: "ghost"; enabled: !LibraryController.readOnly
+                    visible: barRoot.count >= 2; /*: 多选操作条按钮：把选中的多张素材合并成一个叠放组（stack） */ text: qsTr("叠放"); compact: true; pill: true; variant: "ghost"; enabled: !LibraryController.readOnly
                     onClicked: { AiMcpController.createStack(barRoot.selectedAssetIds); barRoot.requestClearSelection() }
                 }
                 MButton {
-                    visible: barRoot.count >= 1; text: "参考包"; compact: true; pill: true; variant: "ghost"; enabled: !LibraryController.readOnly
+                    visible: barRoot.count >= 1; /*: 多选操作条按钮：用选中的素材创建一个参考包 */ text: qsTr("参考包"); compact: true; pill: true; variant: "ghost"; enabled: !LibraryController.readOnly
                     onClicked: { AiMcpController.createReferencePackFromAssets(barRoot.selectedAssetIds); barRoot.requestClearSelection() }
                 }
-                MButton { text: "导出"; compact: true; pill: true; variant: "ghost"; onClicked: barRoot.requestBatchExport(barRoot.selectedAssetIds) }
+                MButton { text: qsTr("导出"); compact: true; pill: true; variant: "ghost"; onClicked: barRoot.requestBatchExport(barRoot.selectedAssetIds) }
                 MButton {
-                    text: "回收站"
+                    //: 多选操作条按钮：把选中的素材移入回收站（是动作，不是位置名）
+                    text: qsTr("回收站")
                     compact: true; pill: true; variant: "danger"; enabled: !LibraryController.readOnly
                     onClicked: {
                         const ctxFid = LibraryController.activeSection === "folder" ? LibraryController.activeFolderId : ""
@@ -281,19 +289,20 @@ Item {
                 visible: barRoot.inTrashView
                 spacing: 6
                 MButton {
-                    text: "恢复"; compact: true; pill: true; variant: "primary"; enabled: !LibraryController.readOnly
+                    //: 回收站视图里的按钮：把选中的素材从回收站还原
+                    text: qsTr("恢复"); compact: true; pill: true; variant: "primary"; enabled: !LibraryController.readOnly
                     onClicked: { OrganizeController.removeAssets(barRoot.selectedAssetIds, "restore"); barRoot.requestClearSelection() }
                 }
                 MButton {
-                    text: "永久删除…"; compact: true; pill: true; variant: "danger"; enabled: !LibraryController.readOnly
+                    text: qsTr("永久删除…"); compact: true; pill: true; variant: "danger"; enabled: !LibraryController.readOnly
                     onClicked: barRoot.requestOpenTrashConfirm(barRoot.selectedAssetIds)
                 }
             }
 
             Rectangle { Layout.leftMargin: 2; Layout.rightMargin: 2; implicitWidth: 1; implicitHeight: 16; color: Theme.borderSubtle }
 
-            MButton { text: "全选"; compact: true; pill: true; variant: "ghost"; onClicked: barRoot.requestSelectAll() }
-            MIconButton { iconName: "close"; iconSize: 12; tooltipText: "取消选择 (Esc)"; buttonSize: 24; circular: true; onClicked: barRoot.requestClearSelection() }
+            MButton { text: qsTr("全选"); compact: true; pill: true; variant: "ghost"; onClicked: barRoot.requestSelectAll() }
+            MIconButton { iconName: "close"; iconSize: 12; tooltipText: qsTr("取消选择 (Esc)"); buttonSize: 24; circular: true; onClicked: barRoot.requestClearSelection() }
         }
         }
     }

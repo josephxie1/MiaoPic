@@ -15,11 +15,16 @@ ColumnLayout {
     property string hoveredKeycapTip: ""
 
     readonly property var scopeFilters: [
-        { id: "all",      label: "全部" },
-        { id: "global",   label: "全局" },
-        { id: "gallery",  label: "画廊" },
-        { id: "lightbox", label: "灯箱" },
-        { id: "board",    label: "白板" }
+        //: 快捷键列表的生效范围筛选：不限范围，显示全部快捷键
+        { id: "all",      label: qsTr("全部") },
+        //: 快捷键列表的生效范围筛选：在所有界面都生效的快捷键
+        { id: "global",   label: qsTr("全局") },
+        //: 快捷键列表的生效范围筛选：素材画廊（主浏览界面）
+        { id: "gallery",  label: qsTr("画廊") },
+        //: 快捷键列表的生效范围筛选：灯箱，即全屏大图预览
+        { id: "lightbox", label: qsTr("灯箱") },
+        //: 快捷键列表的生效范围筛选：自由白板
+        { id: "board",    label: qsTr("白板") }
     ]
 
     readonly property var groupOrder: [
@@ -56,6 +61,7 @@ ColumnLayout {
                         String(it.key || "") + " " +
                         ShortcutRegistry.formatDisplay(String(it.key || "")) + " " +
                         ShortcutRegistry.scopeLabel(scStr) + " " +
+                        ShortcutRegistry.groupLabel(gName) + " " +
                         gName
                     ).toLowerCase()
                     if (hay.indexOf(q) < 0) continue
@@ -91,12 +97,12 @@ ColumnLayout {
         const def = ShortcutRegistry.findDefinition(id)
         const res = ShortcutRegistry.applyShortcut(id, seq)
         if (!res.ok) {
-            AppShellController.showToast(String(res.reason || "快捷键设置失败"), "warn")
+            AppShellController.showToast(String(res.reason || qsTr("快捷键设置失败")), "warn")
             return
         }
         cancelRecording()
         const title = def ? String(def.title) : id
-        AppShellController.showToast("已将「" + title + "」修改为 " + ShortcutRegistry.formatDisplay(seq), "ok")
+        AppShellController.showToast(qsTr("已将「%1」修改为 %2").arg(String(title)).arg(String(ShortcutRegistry.formatDisplay(seq))), "ok")
     }
 
     spacing: 12
@@ -156,7 +162,7 @@ ColumnLayout {
             radius: 16
             leadingIconName: "search"
             clearable: true
-            placeholder: "搜索快捷键…"
+            placeholder: qsTr("搜索快捷键…")
             bgColor: Theme.bgInput
             focusBgColor: Theme.bgInputFocus
             borderColor: Theme.borderSubtle
@@ -170,8 +176,9 @@ ColumnLayout {
 
         MButton {
             text: ShortcutRegistry.customizedCount > 0
-                ? ("恢复默认 (" + ShortcutRegistry.customizedCount + ")")
-                : "恢复默认"
+                //: 按钮：把所有改过的快捷键恢复为默认；%1 是已被修改的快捷键条数
+                ? qsTr("恢复默认 (%1)").arg(String(ShortcutRegistry.customizedCount))
+                : qsTr("恢复默认")
             compact: true
             pill: true
             variant: "ghost"
@@ -229,14 +236,14 @@ ColumnLayout {
                 Layout.minimumWidth: 0
                 Layout.alignment: Qt.AlignVCenter
                 readonly property var recDef: ShortcutRegistry.findDefinition(shortcutsTab.recordingId)
-                text: "正在录制「" + (recDef ? String(recDef.title) : "") + "」— 请按下新快捷键，按 Esc 取消"
+                text: qsTr("正在录制「%1」— 请按下新快捷键，按 Esc 取消").arg(String(recDef ? String(recDef.title) : ""))
                 color: Theme.textPrimary
                 fontSize: Theme.fontSizeXs
                 fontWeight: Theme.weightEmphasis
                 elideRight: true
             }
             MButton {
-                text: "取消"
+                text: qsTr("取消")
                 compact: true
                 variant: "ghost"
                 onClicked: shortcutsTab.cancelRecording()
@@ -263,13 +270,14 @@ ColumnLayout {
                 spacing: 8
 
                 MText {
-                    text: String(sectionCol.modelData.group)
+                    text: ShortcutRegistry.groupLabel(String(sectionCol.modelData.group))
                     color: Theme.textSecondary
                     fontSize: Theme.fontSizeXs
                     fontWeight: Theme.weightEmphasis
                 }
                 MText {
-                    text: String(sectionCol.modelData.items.length) + " 项"
+                    //: 快捷键分组标题旁的计数：这个分组里的快捷键条数
+                    text: qsTr("%n 项", "", sectionCol.modelData.items.length)
                     color: Theme.textMuted
                     fontSize: Theme.fontSizeXs
                     fontFamily: Theme.fontMono
@@ -362,7 +370,8 @@ ColumnLayout {
                                 MText {
                                     id: modLbl
                                     anchors.centerIn: parent
-                                    text: "已修改"
+                                    //: 快捷键行上的徽章：这条快捷键已被用户改成了非默认键位
+                                    text: qsTr("已修改")
                                     color: Theme.accentText
                                     fontSize: Theme.fontSizeXs
                                 }
@@ -377,13 +386,14 @@ ColumnLayout {
                             visible: active
                             sourceComponent: Component {
                                 MButton {
-                                    text: "重置"
+                                    //: 按钮：把这一条快捷键恢复为默认键位
+                                    text: qsTr("重置")
                                     compact: true
                                     pill: true
                                     variant: "ghost"
                                     onClicked: {
                                         ShortcutRegistry.resetShortcut(scRow.scId)
-                                        AppShellController.showToast("已恢复「" + scRow.scTitle + "」默认快捷键", "info")
+                                        AppShellController.showToast(qsTr("已恢复「%1」默认快捷键").arg(String(scRow.scTitle)), "info")
                                     }
                                 }
                             }
@@ -415,7 +425,7 @@ ColumnLayout {
                                 id: keycapTxt
                                 anchors.centerIn: parent
                                 text: scRow.isRecording
-                                    ? "按下新快捷键..."
+                                    ? qsTr("按下新快捷键...")
                                     : ShortcutRegistry.formatDisplay(scRow.scKey)
                                 color: {
                                     if (scRow.isRecording) return Theme.accentText
@@ -437,8 +447,10 @@ ColumnLayout {
                                 onEntered: {
                                     shortcutsTab.hoveredKeycapItem = keycapBtn
                                     shortcutsTab.hoveredKeycapTip = scRow.scEditable
-                                        ? ("点击修改" + (scRow.isCustomized ? ("（默认：" + ShortcutRegistry.formatDisplay(scRow.scDefaultKey) + "）") : ""))
-                                        : "不可修改"
+                                        ? (scRow.isCustomized
+                                            ? qsTr("点击修改（默认：%1）").arg(String(ShortcutRegistry.formatDisplay(scRow.scDefaultKey)))
+                                            : qsTr("点击修改"))
+                                        : qsTr("不可修改")
                                 }
                                 onExited: {
                                     if (shortcutsTab.hoveredKeycapItem === keycapBtn) {
@@ -462,7 +474,7 @@ ColumnLayout {
 
         MText {
             anchors.centerIn: parent
-            text: "未找到匹配的快捷键"
+            text: qsTr("未找到匹配的快捷键")
             color: Theme.textMuted
             fontSize: Theme.fontSizeSm
         }

@@ -57,7 +57,7 @@ Rectangle {
             MIcon { Layout.alignment: Qt.AlignVCenter; name: "package"; size: 16; color: previewRoot.conflictsOfficial ? Theme.statusError : Theme.accentText }
             MText {
                 Layout.alignment: Qt.AlignVCenter
-                text: previewRoot.alreadyInstalled ? "准备覆盖更新插件" : "准备导入插件"
+                text: previewRoot.alreadyInstalled ? qsTr("准备覆盖更新插件") : qsTr("准备导入插件")
                 color: Theme.textPrimary; fontSize: Theme.fontSizeMd; fontWeight: Theme.weightEmphasis
             }
             MPill {
@@ -69,7 +69,7 @@ Rectangle {
             MPill { label: previewRoot.runtimeLabel }
             Item { Layout.fillWidth: true }
             MText {
-                text: String(previewRoot.previewData.fileCount || 0) + " 个文件 · "
+                text: qsTr("%n 个文件", "", Number(previewRoot.previewData.fileCount || 0)) + " · "
                     + previewRoot.formatSize(Number(previewRoot.previewData.totalBytes || 0))
                 color: Theme.textMuted; fontSize: Theme.fontSizeXs
             }
@@ -105,7 +105,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 6
 
-            MText { text: "申请权限："; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+            MText { text: qsTr("申请权限："); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
 
             Flow {
                 Layout.fillWidth: true
@@ -129,14 +129,14 @@ Rectangle {
                     }
                 }
 
-                MText { visible: previewRoot.perms.length === 0; text: "无特殊权限"; color: Theme.textMuted; fontSize: Theme.fontSizeXs }
+                MText { visible: previewRoot.perms.length === 0; text: qsTr("无特殊权限"); color: Theme.textMuted; fontSize: Theme.fontSizeXs }
             }
         }
 
         MText {
             Layout.fillWidth: true
             visible: previewRoot.actions.length > 0
-            text: "提供动作：" + previewRoot.actions.map((a) => String(a.title || a.id)).join(" / ")
+            text: qsTr("提供动作：%1").arg(String(previewRoot.actions.map((a) => String(a.title || a.id)).join(" / ")))
             color: Theme.textSecondary; fontSize: Theme.fontSizeXs; elideRight: true
         }
 
@@ -152,8 +152,8 @@ Rectangle {
                 id: warnTxt
                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 8; rightMargin: 8 }
                 text: previewRoot.conflictsOfficial
-                    ? ("冲突：插件 ID「" + previewRoot.pluginId + "」与官方内置插件重名，禁止覆盖导入。")
-                    : ("提示：" + previewRoot.entryWarning)
+                    ? qsTr("冲突：插件 ID「%1」与官方内置插件重名，禁止覆盖导入。").arg(String(previewRoot.pluginId))
+                    : qsTr("提示：%1").arg(String(previewRoot.entryWarning))
                 color: previewRoot.conflictsOfficial ? Theme.statusError : Theme.statusBusy
                 fontSize: Theme.fontSizeXs; wrap: true
             }
@@ -163,9 +163,9 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 8
             Item { Layout.fillWidth: true }
-            MButton { text: "取消"; compact: true; variant: "ghost"; enabled: !previewRoot.busy; onClicked: previewRoot.cancelled() }
+            MButton { text: qsTr("取消"); compact: true; variant: "ghost"; enabled: !previewRoot.busy; onClicked: previewRoot.cancelled() }
             MButton {
-                text: previewRoot.busy ? "导入中..." : (previewRoot.alreadyInstalled ? "确认覆盖更新" : "确认导入插件")
+                text: previewRoot.busy ? qsTr("导入中...") : (previewRoot.alreadyInstalled ? qsTr("确认覆盖更新") : qsTr("确认导入插件"))
                 compact: true; variant: "primary"
                 enabled: !previewRoot.busy && !previewRoot.conflictsOfficial && previewRoot.sourcePath.length > 0
                 onClicked: previewRoot.confirmImport(previewRoot.sourcePath, true)

@@ -1,5 +1,6 @@
 #include "platform/DisplayTierProbe.h"
 
+#include <QCoreApplication>
 #include <QGuiApplication>
 #include <QScreen>
 
@@ -23,10 +24,15 @@ DisplayTierProfile computeDisplayTierProfile(int maxPhysicalWidth, double maxDpr
     };
     const int mQualityBucket = (safeDpr >= 1.5) ? 768 : 512;
     const TierSpec kTiers[] = {
-        {2400, "S", 0, 384, 512, "S 档 (FHD · %1px @ %2%)"},
-        {3400, "M", 1, 384, mQualityBucket, "M 档 (2K QHD · %1px @ %2%)"},
-        {4800, "L", 2, 512, 768, "L 档 (4K HiDPI · %1px @ %2%)"},
-        {0, "XL", 3, 512, 768, "XL 档 (5K/6K · %1px @ %2%)"},
+        //: 显示器档位摘要：%1 是屏幕物理像素宽度，%2 是系统缩放百分比
+        {2400, "S", 0, 384, 512, QT_TRANSLATE_NOOP("MiaoPic", "S 档 (FHD · %1px @ %2%)")},
+        //: 显示器档位摘要：%1 是屏幕物理像素宽度，%2 是系统缩放百分比
+        {3400, "M", 1, 384, mQualityBucket,
+         QT_TRANSLATE_NOOP("MiaoPic", "M 档 (2K QHD · %1px @ %2%)")},
+        //: 显示器档位摘要：%1 是屏幕物理像素宽度，%2 是系统缩放百分比
+        {4800, "L", 2, 512, 768, QT_TRANSLATE_NOOP("MiaoPic", "L 档 (4K HiDPI · %1px @ %2%)")},
+        //: 显示器档位摘要：%1 是屏幕物理像素宽度，%2 是系统缩放百分比
+        {0, "XL", 3, 512, 768, QT_TRANSLATE_NOOP("MiaoPic", "XL 档 (5K/6K · %1px @ %2%)")},
     };
 
     const TierSpec* chosen = &kTiers[3];
@@ -43,7 +49,7 @@ DisplayTierProfile computeDisplayTierProfile(int maxPhysicalWidth, double maxDpr
         safeDpr,
         chosen->speed,
         chosen->quality,
-        QString::fromUtf8(chosen->label).arg(safePhysW).arg(scalePct),
+        QCoreApplication::translate("MiaoPic", chosen->label).arg(safePhysW).arg(scalePct),
     };
 }
 

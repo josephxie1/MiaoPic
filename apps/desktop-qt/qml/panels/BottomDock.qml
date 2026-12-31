@@ -110,9 +110,9 @@ Item {
                 Repeater {
                     id: modeRepeater
                     model: [
-                        { id: "masonry",  icon: "masonry",   tip: "瀑布流" },
-                        { id: "grid",     icon: "all",       tip: "等比网格" },
-                        { id: "adaptive", icon: "justified", tip: "等高行" }
+                        { id: "masonry",  icon: "masonry",   tip: qsTr("瀑布流") },
+                        { id: "grid",     icon: "all",       tip: qsTr("等比网格") },
+                        { id: "adaptive", icon: "justified", tip: qsTr("等高行") }
                     ]
                     delegate: Rectangle {
                         id: modeChip
@@ -143,7 +143,7 @@ Item {
         RowLayout {
             spacing: 4
 
-            MIconButton { iconName: "minus"; iconSize: 13; tooltipText: "缩小 (Ctrl+滚轮)"; buttonSize: 24; circular: true; enabled: AppShellController.galleryColumns < 12; onClicked: AppShellController.galleryColumns = AppShellController.galleryColumns + 1 }
+            MIconButton { iconName: "minus"; iconSize: 13; tooltipText: qsTr("缩小 (Ctrl+滚轮)"); buttonSize: 24; circular: true; enabled: AppShellController.galleryColumns < 12; onClicked: AppShellController.galleryColumns = AppShellController.galleryColumns + 1 }
 
             Item {
                 id: colSlider
@@ -178,10 +178,10 @@ Item {
                     onPressed: (m) => updateFromX(m.x)
                     onPositionChanged: (m) => { if (pressed) updateFromX(m.x) }
                 }
-                MTooltip { visible: colMouse.containsMouse || colMouse.pressed; text: AppShellController.galleryColumns + " 列" }
+                MTooltip { visible: colMouse.containsMouse || colMouse.pressed; text: qsTr("%n 列", "", AppShellController.galleryColumns) }
             }
 
-            MIconButton { iconName: "plus"; iconSize: 13; tooltipText: "放大 (Ctrl+滚轮)"; buttonSize: 24; circular: true; enabled: AppShellController.galleryColumns > 2; onClicked: AppShellController.galleryColumns = AppShellController.galleryColumns - 1 }
+            MIconButton { iconName: "plus"; iconSize: 13; tooltipText: qsTr("放大 (Ctrl+滚轮)"); buttonSize: 24; circular: true; enabled: AppShellController.galleryColumns > 2; onClicked: AppShellController.galleryColumns = AppShellController.galleryColumns - 1 }
 
             MText {
                 text: String(AppShellController.galleryColumns)
@@ -248,9 +248,9 @@ Item {
 
                     Repeater {
                         model: [
-                            { id: "importedAt", label: "导入时间" }, { id: "resolution", label: "分辨率" },
-                            { id: "size", label: "文件大小" }, { id: "rating", label: "星级评分" },
-                            { id: "name", label: "文件名称" }, { id: "random", label: "随机漫游" }
+                            { id: "importedAt", label: qsTr("导入时间") }, { id: "resolution", label: qsTr("分辨率") },
+                            { id: "size", label: qsTr("文件大小") }, { id: "rating", label: qsTr("星级评分") },
+                            { id: "name", label: qsTr("文件名称") }, { id: "random", label: qsTr("随机漫游") }
                         ]
                         delegate: Rectangle {
                             id: sortOptRow
@@ -288,7 +288,7 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true; spacing: 4
                         Repeater {
-                            model: [{ id: "desc", label: "↓ 降序" }, { id: "asc", label: "↑ 升序" }]
+                            model: [{ id: "desc", label: qsTr("↓ 降序") }, { id: "asc", label: qsTr("↑ 升序") }]
                             delegate: Rectangle {
                                 id: orderBtn
                                 required property var modelData
@@ -317,7 +317,7 @@ Item {
             MIconButton {
                 iconName: "shuffle"; buttonSize: 28; iconSize: 15; circular: true
                 active: LibraryController.sortField === "random"
-                tooltipText: "随机排序"
+                tooltipText: qsTr("随机排序")
                 onClicked: LibraryController.shuffleGallery()
             }
 
@@ -325,7 +325,7 @@ Item {
                 iconName: AppShellController.showCardMeta ? "eye" : "eye-off"
                 buttonSize: 28; iconSize: 15; circular: true
                 active: AppShellController.showCardMeta
-                tooltipText: AppShellController.showCardMeta ? "隐藏底栏信息" : "显示底栏信息"
+                tooltipText: AppShellController.showCardMeta ? qsTr("隐藏底栏信息") : qsTr("显示底栏信息")
                 onClicked: AppShellController.toggleShowCardMeta()
             }
         }
@@ -347,11 +347,11 @@ Item {
             }
 
             MIconButton {
-                iconName: "maximize"; tooltipText: "大图预览 (Space)"; buttonSize: 28; iconSize: 15; circular: true
+                iconName: "maximize"; tooltipText: qsTr("大图预览 (Space)"); buttonSize: 28; iconSize: 15; circular: true
                 onClicked: dockRoot.requestOpenLightbox()
             }
             MIconButton {
-                iconName: "copy"; tooltipText: "复制图片 (Ctrl+C)"; buttonSize: 28; iconSize: 15; circular: true
+                iconName: "copy"; tooltipText: qsTr("复制图片 (Ctrl+C)"); buttonSize: 28; iconSize: 15; circular: true
                 enabled: !TransferController.busyCopy
                 onClicked: TransferController.copyBitmapToClipboard(dockRoot.selectedAssetIds[0])
             }

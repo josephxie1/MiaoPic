@@ -93,7 +93,7 @@ void SyncController::refreshSyncStatus() {
 }
 
 void SyncController::ensureManagedRoot(const QString& nameHint) {
-    if (rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止初始化托管根目录"))) return;
+    if (rejectIfReadOnly(tr("当前素材库处于只读模式，禁止初始化托管根目录"))) return;
     dispatchSyncJson(
         miaopic_library_ensure_managed_async,
         [this](const QJsonObject& obj) {
@@ -104,7 +104,7 @@ void SyncController::ensureManagedRoot(const QString& nameHint) {
                 m_library->syncKnownLibraryKind(QStringLiteral("managed"));
                 m_library->refreshSnapshot();
             }
-            showToast(QStringLiteral("托管素材根目录已就绪，可开启跨端增量同步"),
+            showToast(tr("托管素材根目录已就绪，可开启跨端增量同步"),
                       QStringLiteral("success"));
         },
         [this](const FfiCallResult& res) { failSync(res); },
@@ -112,7 +112,7 @@ void SyncController::ensureManagedRoot(const QString& nameHint) {
 }
 
 void SyncController::ensureIndexedRoot(const QString& nameHint) {
-    if (rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止初始化索引根目录"))) return;
+    if (rejectIfReadOnly(tr("当前素材库处于只读模式，禁止初始化索引根目录"))) return;
     dispatchSyncJson(
         miaopic_library_ensure_indexed_async,
         [this](const QJsonObject& obj) {
@@ -125,8 +125,8 @@ void SyncController::ensureIndexedRoot(const QString& nameHint) {
                 m_library->refreshSnapshot();
                 m_library->refreshOffline();
             }
-            showToast(libName.isEmpty() ? QStringLiteral("索引素材库已就绪，正在扫描磁盘目录…")
-                                        : QStringLiteral("已创建索引素材库「%1」，正在扫描磁盘目录…").arg(libName),
+            showToast(libName.isEmpty() ? tr("索引素材库已就绪，正在扫描磁盘目录…")
+                                        : tr("已创建索引素材库「%1」，正在扫描磁盘目录…").arg(libName),
                       QStringLiteral("ok"));
             emit indexedRootInitialized(currentDbPath());
         },
@@ -135,7 +135,7 @@ void SyncController::ensureIndexedRoot(const QString& nameHint) {
 }
 
 void SyncController::initNasSharedRoot(const QString& nasDir, const QString& nameHint) {
-    if (rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止初始化 NAS 共享库"))) return;
+    if (rejectIfReadOnly(tr("当前素材库处于只读模式，禁止初始化 NAS 共享库"))) return;
     const QString cleanNas = normalizePathOrUrl(nasDir);
     if (cleanNas.isEmpty()) return;
     const QString dbPath = currentDbPath();
@@ -155,7 +155,7 @@ void SyncController::initNasSharedRoot(const QString& nasDir, const QString& nam
                 m_library->refreshSnapshot();
                 m_library->refreshOffline();
             }
-            showToast(QStringLiteral("已连接 NAS 共享库「%1」，正在拉取目录与元数据…").arg(libName),
+            showToast(tr("已连接 NAS 共享库「%1」，正在拉取目录与元数据…").arg(libName),
                       QStringLiteral("ok"));
             // 两阶段连接：阶段 1 秒级拉取 checkpoint/OpLog 并展示目录与占位图；阶段 2 后台骨架对账 SMB 目录
             startNasTwoPhaseSync(false, false);
@@ -176,7 +176,7 @@ void SyncController::saveSyncConfigInternal(const QString& backendType, const QS
                                             bool ensureManaged, bool triggerSyncAfter,
                                             int nasDiskScanIntervalSec) {
     if (triggerSyncAfter && m_syncing) return;
-    if (rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止修改同步配置"))) {
+    if (rejectIfReadOnly(tr("当前素材库处于只读模式，禁止修改同步配置"))) {
         if (triggerSyncAfter) emit syncCompleted(false, m_lastError);
         return;
     }
@@ -199,7 +199,7 @@ void SyncController::saveSyncConfigInternal(const QString& backendType, const QS
             if (triggerSyncAfter) {
                 syncNow();
             } else {
-                showToast(QStringLiteral("增量同步配置已保存"), QStringLiteral("success"));
+                showToast(tr("增量同步配置已保存"), QStringLiteral("success"));
             }
         },
         [this, triggerSyncAfter](const FfiCallResult& res) {
@@ -211,13 +211,13 @@ void SyncController::saveSyncConfigInternal(const QString& backendType, const QS
 
 void SyncController::syncNowInternal(bool silent, bool scanDisk) {
     if (m_engine == nullptr || !m_engine->ready() || m_syncing) return;
-    if (rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止执行同步"), silent)) {
+    if (rejectIfReadOnly(tr("当前素材库处于只读模式，禁止执行同步"), silent)) {
         if (!silent) emit syncCompleted(false, m_lastError);
         return;
     }
     const QString dbPath = currentDbPath();
     if (dbPath.isEmpty()) {
-        if (!silent) showToast(QStringLiteral("请先打开素材库"), QStringLiteral("warning"));
+        if (!silent) showToast(tr("请先打开素材库"), QStringLiteral("warning"));
         return;
     }
 
@@ -270,18 +270,16 @@ void SyncController::syncNowInternal(bool silent, bool scanDisk) {
             m_lastSyncSummary =
                 m_isNasShared
                     ? (diskScanned
-                           ? QStringLiteral("NAS 同步完成：发现 %1 图 / %2 目录，推送 %3 条 / 合并 %4 条（%5 ms）")
+                           ? tr("NAS 同步完成：发现 %1 图 / %2 目录，推送 %n 条 / 合并 %3 条（%4 ms）",
+                                nullptr, pushed)
                                  .arg(diskAdded)
                                  .arg(diskFolders)
-                                 .arg(pushed)
                                  .arg(applied)
                                  .arg(ms)
-                           : QStringLiteral("NAS 元数据同步完成：推送 %1 条 / 合并 %2 条（%3 ms）")
-                                 .arg(pushed)
+                           : tr("NAS 元数据同步完成：推送 %n 条 / 合并 %1 条（%2 ms）", nullptr, pushed)
                                  .arg(applied)
                                  .arg(ms))
-                    : QStringLiteral("同步完成：推送 %1 条 / 合并 %2 条，原图 ↑%3 ↓%4（%5 ms）")
-                          .arg(pushed)
+                    : tr("同步完成：推送 %n 条 / 合并 %1 条，原图 ↑%2 ↓%3（%4 ms）", nullptr, pushed)
                           .arg(applied)
                           .arg(iv("blobsUploaded"))
                           .arg(iv("blobsDownloaded"))
@@ -296,8 +294,8 @@ void SyncController::syncNowInternal(bool silent, bool scanDisk) {
             if (!silent) {
                 if (chainingDiskScan) {
                     if (applied > 0) {
-                        showToast(QStringLiteral("已快速加载 %1 条共享库目录与元数据，后台正在校验 NAS 文件…")
-                                      .arg(applied),
+                        showToast(tr("已快速加载 %n 条共享库目录与元数据，后台正在校验 NAS 文件…",
+                                     nullptr, applied),
                                   QStringLiteral("ok"));
                         m_pendingDiskScanSilent = true;
                     }
@@ -309,7 +307,7 @@ void SyncController::syncNowInternal(bool silent, bool scanDisk) {
                 const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
                 if (nowMs - m_lastSilentToastMs >= 8'000) {
                     m_lastSilentToastMs = nowMs;
-                    showToast(QStringLiteral("已实时同步更新（新图 %1 · 变更 %2）")
+                    showToast(tr("已实时同步更新（新图 %1 · 变更 %2）")
                                   .arg(diskAdded)
                                   .arg(applied + diskFolders + diskUpdated + diskRelocated),
                               QStringLiteral("info"));
@@ -334,7 +332,7 @@ void SyncController::syncNowInternal(bool silent, bool scanDisk) {
 
 void SyncController::fetchOriginal(const QString& assetId) {
     if (assetId.isEmpty()) return;
-    if (rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止拉取原图"))) {
+    if (rejectIfReadOnly(tr("当前素材库处于只读模式，禁止拉取原图"))) {
         emit originalFetched(assetId, false, false, QString());
         return;
     }
@@ -343,7 +341,7 @@ void SyncController::fetchOriginal(const QString& assetId) {
         [this, assetId](const QJsonObject& obj) {
             const bool downloaded = obj.value(QStringLiteral("downloaded")).toBool(false);
             if (downloaded) {
-                showToast(QStringLiteral("原图下载完成"),
+                showToast(tr("原图下载完成"),
                           QStringLiteral("success"));
                 if (m_library != nullptr) m_library->refreshSnapshot();
             }
@@ -380,7 +378,7 @@ void SyncController::refreshNasTrashStatus() {
 void SyncController::emptyNasTrash() {
     if (!m_isNasShared || m_nasTrashBusy) return;
     if (m_engine == nullptr || !m_engine->ready() || currentDbPath().isEmpty()) return;
-    if (rejectIfReadOnly(QStringLiteral("当前素材库处于只读模式，禁止清空 NAS 回收隔离区"))) return;
+    if (rejectIfReadOnly(tr("当前素材库处于只读模式，禁止清空 NAS 回收隔离区"))) return;
     m_nasTrashBusy = true;
     emit nasTrashChanged();
     dispatchSyncJson(
@@ -393,12 +391,11 @@ void SyncController::emptyNasTrash() {
             refreshNasTrashStatus();
             if (errs.isEmpty()) {
                 showToast(removed > 0
-                              ? QStringLiteral("已清空 NAS 回收隔离区（释放 %1 个文件）").arg(removed)
-                              : QStringLiteral("NAS 回收隔离区已为空"),
+                              ? tr("已清空 NAS 回收隔离区（释放 %n 个文件）", nullptr, removed)
+                              : tr("NAS 回收隔离区已为空"),
                           QStringLiteral("ok"));
             } else {
-                showToast(QStringLiteral("已清理 %1 个文件，%2 个文件因占用或权限未删除")
-                              .arg(removed)
+                showToast(tr("已清理 %n 个文件，%1 个文件因占用或权限未删除", nullptr, removed)
                               .arg(errs.size()),
                           QStringLiteral("warning"));
             }
@@ -406,7 +403,7 @@ void SyncController::emptyNasTrash() {
         [this](const FfiCallResult& res) {
             m_nasTrashBusy = false;
             emit nasTrashChanged();
-            showToast(QStringLiteral("清空 NAS 回收隔离区失败：") + res.message,
+            showToast(tr("清空 NAS 回收隔离区失败：") + res.message,
                       QStringLiteral("error"));
         });
 }

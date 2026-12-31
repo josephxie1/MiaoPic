@@ -36,13 +36,13 @@ void AiMcpController::importComfyTemplate(const QString& name, const QString& ca
                                           const QString& description,
                                           const QString& workflowJsonText) {
     if (!m_engine || !m_engine->engineHandle().isValid() || !m_library || !m_library->libraryOpen()) {
-        showToast(QStringLiteral("请先打开一个素材库再导入 ComfyUI 工作流模板"),
+        showToast(tr("请先打开一个素材库再导入 ComfyUI 工作流模板"),
                   QStringLiteral("info"));
         return;
     }
     const QJsonDocument doc = QJsonDocument::fromJson(workflowJsonText.toUtf8());
     if (!doc.isObject()) {
-        showToast(QStringLiteral("工作流必须为合法的 ComfyUI API Format JSON 对象"),
+        showToast(tr("工作流必须为合法的 ComfyUI API Format JSON 对象"),
                   QStringLiteral("error"));
         return;
     }
@@ -101,7 +101,7 @@ void AiMcpController::importComfyTemplate(const QString& name, const QString& ca
     }
 
     QJsonObject payload;
-    payload.insert(QStringLiteral("name"), name.trimmed().isEmpty() ? QStringLiteral("导入的工作流")
+    payload.insert(QStringLiteral("name"), name.trimmed().isEmpty() ? tr("导入的工作流")
                                                                     : name.trimmed());
     payload.insert(QStringLiteral("category"),
                    category.trimmed().isEmpty() ? QStringLiteral("general") : category.trimmed());
@@ -118,11 +118,11 @@ void AiMcpController::importComfyTemplate(const QString& name, const QString& ca
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_comfy_upsert_template_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("导入 ComfyUI 模板失败：%1").arg(res.message),
+                showToast(tr("导入 ComfyUI 模板失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
-            showToast(QStringLiteral("已导入 ComfyUI 工作流模板"),
+            showToast(tr("已导入 ComfyUI 工作流模板"),
                       QStringLiteral("ok"));
             refreshComfyTemplates();
         },
@@ -141,7 +141,7 @@ void AiMcpController::deleteComfyTemplate(const QString& templateId) {
         [this](const FfiCallResult& res) {
             if (res.isOk()) {
                 refreshComfyTemplates();
-                showToast(QStringLiteral("已删除工作流模板"), QStringLiteral("info"));
+                showToast(tr("已删除工作流模板"), QStringLiteral("info"));
             }
         },
         dbUtf8.constData(), ro, tidUtf8.constData());
@@ -152,11 +152,11 @@ void AiMcpController::generateImage(const QString& provider, const QString& work
                                     const QStringList& referenceAssetIds,
                                     bool placeOnCurrentBoard) {
     if (m_generatingImage || m_aiTaskRunning) {
-        showToast(QStringLiteral("当前已有 AI 生成或视觉任务在执行"), QStringLiteral("info"));
+        showToast(tr("当前已有 AI 生成或视觉任务在执行"), QStringLiteral("info"));
         return;
     }
     if (!m_engine || !m_engine->engineHandle().isValid() || !m_library || !m_library->libraryOpen()) {
-        showToast(QStringLiteral("请先打开一个素材库再执行 AI 生图"), QStringLiteral("info"));
+        showToast(tr("请先打开一个素材库再执行 AI 生图"), QStringLiteral("info"));
         return;
     }
 
@@ -185,10 +185,10 @@ void AiMcpController::generateImage(const QString& provider, const QString& work
     m_generatingImage = true;
     m_aiTaskRunning = true;
     m_aiTaskIsGlobal = false;
-    m_aiTaskLabel = QStringLiteral("AI 生图 / ComfyUI");
+    m_aiTaskLabel = tr("AI 生图 / ComfyUI");
     m_aiTaskDone = 0;
     m_aiTaskTotal = 1;
-    m_aiTaskCurrentItem = QStringLiteral("正在提交生图请求...");
+    m_aiTaskCurrentItem = tr("正在提交生图请求...");
     emit genStateChanged();
     emit aiTaskChanged();
 
@@ -205,16 +205,17 @@ void AiMcpController::generateImage(const QString& provider, const QString& work
             emit genStateChanged();
             emit aiTaskChanged();
             if (!res.isOk()) {
-                showToast(QStringLiteral("AI 生图失败：%1").arg(res.message),
+                showToast(tr("AI 生图失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
             const QJsonObject obj = JsonUtil::parseObject(res.payloadJsonUtf8);
             const int cnt = obj.value(QStringLiteral("generatedAssetIds")).toArray().size();
             const int placed = obj.value(QStringLiteral("placedNodeIds")).toArray().size();
-            showToast(QStringLiteral("已生成 %1 张图片%2")
-                          .arg(cnt)
-                          .arg(placed > 0 ? QStringLiteral("，已放入白板") : QString()),
+            //: %1 要么为空，要么是后缀「，已放入白板」
+            showToast(tr("已生成 %n 张图片%1", nullptr, cnt)
+                          //: 接在「已生成 N 张图片」后面的后缀
+                          .arg(placed > 0 ? tr("，已放入白板") : QString()),
                       QStringLiteral("ok"));
         },
         dirUtf8.constData(), dbUtf8.constData(), ro, reqUtf8.constData());
@@ -237,7 +238,7 @@ void AiMcpController::saveExternalMcpServer(const QString& id, const QString& na
     QJsonObject srv;
     srv.insert(QStringLiteral("id"), effId);
     srv.insert(QStringLiteral("name"),
-               name.trimmed().isEmpty() ? QStringLiteral("外部 MCP 服务") : name.trimmed());
+               name.trimmed().isEmpty() ? tr("外部 MCP 服务") : name.trimmed());
     srv.insert(QStringLiteral("transport"),
                transport.trimmed().isEmpty() ? QStringLiteral("http") : transport.trimmed());
     srv.insert(QStringLiteral("endpoint"), endpoint.trimmed());
@@ -257,12 +258,12 @@ void AiMcpController::saveExternalMcpServer(const QString& id, const QString& na
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_ext_mcp_save_server_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("保存外部 MCP 配置失败：%1").arg(res.message),
+                showToast(tr("保存外部 MCP 配置失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }
             applyLoadedPayload(JsonUtil::parseObject(res.payloadJsonUtf8));
-            showToast(QStringLiteral("已添加外部 MCP 工具"),
+            showToast(tr("已添加外部 MCP 工具"),
                       QStringLiteral("ok"));
         },
         dirUtf8.constData(), payUtf8.constData());
@@ -277,7 +278,7 @@ void AiMcpController::deleteExternalMcpServer(const QString& serverId) {
         [this](const FfiCallResult& res) {
             if (res.isOk()) {
                 applyLoadedPayload(JsonUtil::parseObject(res.payloadJsonUtf8));
-                showToast(QStringLiteral("已移除外部 MCP 工具"), QStringLiteral("info"));
+                showToast(tr("已移除外部 MCP 工具"), QStringLiteral("info"));
             }
         },
         dirUtf8.constData(), sidUtf8.constData());
@@ -291,7 +292,7 @@ void AiMcpController::testExternalMcpServer(const QString& serverId) {
         m_engine->engineHandle(), m_engine->dispatcher(), this, miaopic_ext_mcp_test_server_async,
         [this](const FfiCallResult& res) {
             if (!res.isOk()) {
-                showToast(QStringLiteral("外部 MCP 测试失败：%1").arg(res.message),
+                showToast(tr("外部 MCP 测试失败：%1").arg(res.message),
                           QStringLiteral("error"));
                 return;
             }

@@ -46,7 +46,7 @@ void EngineController::shutdown() {
 void EngineController::ping(const QString& message, int waitMs) {
     if (!m_engine.isValid()) {
         m_lastErrorCode = QStringLiteral("ERR_INVALID_ARGS");
-        m_lastErrorMessage = QStringLiteral("引擎句柄尚未初始化");
+        m_lastErrorMessage = tr("引擎句柄尚未初始化");
         emit pingStateChanged();
         emit pingFailed(m_lastErrorCode, m_lastErrorMessage);
         return;

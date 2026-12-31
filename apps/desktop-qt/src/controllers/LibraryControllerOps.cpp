@@ -68,14 +68,14 @@ void LibraryController::rebuildLayoutFromAssets() {
 void LibraryController::refreshOffline(bool notifyUser) {
     if (!m_libraryOpen || m_engineCtrl == nullptr || !m_engineCtrl->engineHandle().isValid()) {
         if (notifyUser && m_shellCtrl != nullptr) {
-            m_shellCtrl->showToast(QStringLiteral("请先打开素材库"), QStringLiteral("warn"));
+            m_shellCtrl->showToast(tr("请先打开素材库"), QStringLiteral("warn"));
         }
         return;
     }
     const uint64_t expectedOpenSeq = m_openSeq;
     auto toastErr = [this, notifyUser](const FfiCallResult& res) {
         if (notifyUser && m_shellCtrl != nullptr) {
-            m_shellCtrl->showToast(QStringLiteral("刷新与离线检测失败：") + res.message,
+            m_shellCtrl->showToast(tr("刷新与离线检测失败：") + res.message,
                                    QStringLiteral("error"));
         }
     };
@@ -110,12 +110,12 @@ void LibraryController::refreshOffline(bool notifyUser) {
             if (notifyUser && m_shellCtrl != nullptr) {
                 const QString msg =
                     offline > 0
-                        ? QStringLiteral("刷新完成：检测到 %1 个离线存储目录，%2 个在线").arg(offline).arg(online)
+                        ? tr("刷新完成：检测到 %n 个离线存储目录，%1 个在线", nullptr, offline).arg(online)
                     : recovered > 0
-                        ? QStringLiteral("刷新完成：已恢复 %1 个存储目录，全部 %2 个目录在线").arg(recovered).arg(online)
+                        ? tr("刷新完成：已恢复 %n 个存储目录，全部 %1 个目录在线", nullptr, recovered).arg(online)
                     : online > 0
-                        ? QStringLiteral("刷新完成：全部 %1 个存储目录均在线").arg(online)
-                        : QStringLiteral("刷新完成：当前素材库无外部存储目录，素材状态正常");
+                        ? tr("刷新完成：全部 %n 个存储目录均在线", nullptr, online)
+                        : tr("刷新完成：当前素材库无外部存储目录，素材状态正常");
                 m_shellCtrl->showToast(msg, offline > 0 ? QStringLiteral("warn") : QStringLiteral("ok"));
             }
         },
@@ -128,7 +128,7 @@ void LibraryController::relocateRoot(const QString& rootId, const QString& newPa
     }
     if (m_readOnly) {
         if (m_shellCtrl != nullptr) {
-            m_shellCtrl->showToast(QStringLiteral("当前素材库处于只读模式，禁止重定位根目录"),
+            m_shellCtrl->showToast(tr("当前素材库处于只读模式，禁止重定位根目录"),
                                    QStringLiteral("error"));
         }
         return;
@@ -146,8 +146,8 @@ void LibraryController::relocateRoot(const QString& rootId, const QString& newPa
             const int affected = obj.value(QStringLiteral("affectedAssets")).toInt();
             if (m_shellCtrl != nullptr) {
                 m_shellCtrl->showToast(
-                    reachable ? QStringLiteral("已重新定位根目录并恢复 %1 个素材").arg(affected)
-                              : QStringLiteral("新路径当前仍不可达，请确认磁盘已连接"),
+                    reachable ? tr("已重新定位根目录并恢复 %n 个素材", nullptr, affected)
+                              : tr("新路径当前仍不可达，请确认磁盘已连接"),
                     reachable ? QStringLiteral("ok") : QStringLiteral("error"));
             }
             notifyDataMutated();
@@ -156,7 +156,7 @@ void LibraryController::relocateRoot(const QString& rootId, const QString& newPa
         },
         [this](const FfiCallResult& res) {
             if (m_shellCtrl != nullptr) {
-                m_shellCtrl->showToast(QStringLiteral("重定位失败：") + res.message,
+                m_shellCtrl->showToast(tr("重定位失败：") + res.message,
                                        QStringLiteral("error"));
             }
         },
@@ -176,7 +176,7 @@ void LibraryController::checkpointNow() {
         [this, expectedOpenSeq]() { return expectedOpenSeq == m_openSeq && m_libraryOpen; },
         [this](const QJsonObject& obj) {
             m_lastCheckpointSummary =
-                QStringLiteral("WAL 已刷盘（剩余 %1 B）")
+                tr("WAL 已刷盘（剩余 %1 B）")
                     .arg(obj.value(QStringLiteral("walSizeBytes")).toInteger());
             emit checkpointChanged();
         },
@@ -218,7 +218,8 @@ void LibraryController::startIndexedWatchers() {
                     (void)FfiCallResult::takeRaw(
                         miaopic_watcher_stop_all(m_engineCtrl->engineHandle().raw()));
                     m_watcherCount = 0;
-                    m_watcherSummary = QStringLiteral("未监听");
+                    //: 外部目录监听状态：当前没有在监听
+                    m_watcherSummary = tr("未监听");
                     emit watcherStateChanged();
                     if (m_libraryOpen && !m_readOnly &&
                         (m_libraryEpoch != expectedEpoch ||
@@ -230,8 +231,10 @@ void LibraryController::startIndexedWatchers() {
             }
             m_watcherCount = startedCount;
             m_watcherSummary = startedCount > 0
-                                   ? QStringLiteral("监听中（%1 槽）").arg(startedCount)
-                                   : QStringLiteral("无索引监听");
+                                   //: 外部目录监听状态；「槽」指正在监听的目录个数
+                                   ? tr("监听中（%n 槽）", nullptr, startedCount)
+                                   //: 外部目录监听状态：没有需要监听的索引目录
+                                   : tr("无索引监听");
             emit watcherStateChanged();
         },
         [](const FfiCallResult&) {}, dbUtf8.constData(), static_cast<uint32_t>(500),
@@ -246,7 +249,7 @@ void LibraryController::stopAllWatchers() {
     if (m_engineCtrl == nullptr || !m_engineCtrl->engineHandle().isValid()) return;
     (void)FfiCallResult::takeRaw(miaopic_watcher_stop_all(m_engineCtrl->engineHandle().raw()));
     m_watcherCount = 0;
-    m_watcherSummary = QStringLiteral("未监听");
+    m_watcherSummary = tr("未监听");
     emit watcherStateChanged();
 }
 
@@ -370,11 +373,13 @@ void LibraryController::handleWatchEventOnGui(const QByteArray& payloadJsonUtf8,
         resetIdleCheckpointTimer();
         m_watchRefreshDebounce.start();
         if (m_shellCtrl != nullptr) {
-            QString msg = QStringLiteral("外部目录同步：+%1 / 恢复 %2 / 离线 %3")
+            //: 外部目录变更的统计：新增 %1、恢复 %2、转为离线 %3（都是素材数量）
+            QString msg = tr("外部目录同步：+%1 / 恢复 %2 / 离线 %3")
                               .arg(created)
                               .arg(restored)
                               .arg(markedOffline);
-            if (updated > 0) msg += QStringLiteral(" / 更新 %1").arg(updated);
+            //: 接在「外部目录同步：+%1 / 恢复 %2 / 离线 %3」后面，%1 是更新的素材数量
+            if (updated > 0) msg += tr(" / 更新 %1").arg(updated);
             m_shellCtrl->showToast(msg, QStringLiteral("info"));
         }
     }
@@ -391,7 +396,7 @@ QString LibraryController::cardSubtitleForIndex(uint32_t itemIndex) const {
     if (itemIndex >= m_assets.size()) return {};
     const AssetCardRecord& rec = m_assets[itemIndex];
     const QString extUp = rec.ext.toUpper();
-    if (rec.isOffline) return QStringLiteral("离线卷 · %1").arg(extUp);
+    if (rec.isOffline) return tr("离线卷 · %1").arg(extUp);
     if (rec.naturalWidth > 0 && rec.naturalHeight > 0) {
         return QStringLiteral("%1×%2 · %3").arg(rec.naturalWidth).arg(rec.naturalHeight).arg(extUp);
     }
@@ -411,7 +416,7 @@ void LibraryController::fillCardSnapshot(uint32_t itemIndex, MasonryCardSnapshot
                                            .arg(m_mediaRevision);
     out.title = rec.fileName;
     if (rec.isOffline) {
-        out.subtitle = QStringLiteral("离线卷 · %1").arg(extUp);
+        out.subtitle = tr("离线卷 · %1").arg(extUp);
     } else if (rec.naturalWidth > 0 && rec.naturalHeight > 0) {
         out.subtitle =
             QStringLiteral("%1×%2 · %3").arg(rec.naturalWidth).arg(rec.naturalHeight).arg(extUp);
@@ -571,7 +576,7 @@ void LibraryController::locateAssetInLibrary(const QString& assetId) {
         },
         [this](const FfiCallResult& res) {
             if (m_shellCtrl != nullptr) {
-                m_shellCtrl->showToast(QStringLiteral("无法定位原图：") + res.message,
+                m_shellCtrl->showToast(tr("无法定位原图：") + res.message,
                                        QStringLiteral("error"));
             }
         },

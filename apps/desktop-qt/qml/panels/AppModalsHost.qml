@@ -73,7 +73,7 @@ Item {
 
     function openBatchExport(ids: var): void {
         if (!ids || ids.length === 0) {
-            AppShellController.showToast("请先选择要导出的素材", "info")
+            AppShellController.showToast(qsTr("请先选择要导出的素材"), "info")
             return
         }
         host.batchExportAssetIds = ids
@@ -215,46 +215,54 @@ Item {
 
                 dialogWidth: 480
                 open: folderDeleteChoiceLoader.shown
-                title: "删除文件夹"
-                summaryText: "请选择删除该文件夹时如何处理其中的素材："
-                warningTitle: "删除「" + fname + "」" + (subCount > 0 ? ("（含 " + subCount + " 个子文件夹）") : "")
+                title: qsTr("删除文件夹")
+                summaryText: qsTr("请选择删除该文件夹时如何处理其中的素材：")
+                warningTitle: subCount > 0
+                    ? qsTr("删除「%1」（含 %n 个子文件夹）", "", subCount).arg(String(fname))
+                    : qsTr("删除「%1」").arg(String(fname))
                 bullets: {
                     const list = [
                         {
-                            text: "• 保留素材：仅删除文件夹" + (subCount > 0 ? "及子文件夹层级" : "层级")
-                                + "，内部素材将保留在「全部素材」中，不删除原文件。"
+                            text: subCount > 0
+                                ? qsTr("• 保留素材：仅删除文件夹及子文件夹层级，内部素材将保留在「全部素材」中，不删除原文件。")
+                                : qsTr("• 保留素材：仅删除文件夹层级，内部素材将保留在「全部素材」中，不删除原文件。")
                         }
                     ]
                     if (exclCount > 0) {
                         list.push({
-                            text: "• 删除素材：仅在此文件夹的 " + exclCount + " 项素材原文件将移入"
-                                + (isNas ? " NAS 回收隔离区" : "系统回收站")
-                                + (sharedCount > 0 ? ("；同时在其他文件夹的 " + sharedCount + " 项素材将保留在其他文件夹中。") : "。"),
+                            text: isNas
+                                ? (sharedCount > 0
+                                    ? qsTr("• 删除素材：仅在此文件夹的 %n 项素材原文件将移入 NAS 回收隔离区；同时在其他文件夹的 %1 项素材将保留在其他文件夹中。", "", exclCount).arg(String(sharedCount))
+                                    : qsTr("• 删除素材：仅在此文件夹的 %n 项素材原文件将移入 NAS 回收隔离区。", "", exclCount))
+                                : (sharedCount > 0
+                                    ? qsTr("• 删除素材：仅在此文件夹的 %n 项素材原文件将移入系统回收站；同时在其他文件夹的 %1 项素材将保留在其他文件夹中。", "", exclCount).arg(String(sharedCount))
+                                    : qsTr("• 删除素材：仅在此文件夹的 %n 项素材原文件将移入系统回收站。", "", exclCount)),
                             danger: true
                         })
                     } else if (sharedCount > 0) {
                         list.push({
-                            text: "• 删除素材：此文件夹内无独占素材，同时在其他文件夹的 " + sharedCount + " 项素材将保留在其他文件夹中。"
+                            text: qsTr("• 删除素材：此文件夹内无独占素材，同时在其他文件夹的 %n 项素材将保留在其他文件夹中。", "", sharedCount)
                         })
                     } else {
                         list.push({
-                            text: "• 删除素材：当前文件夹内暂无素材，将直接删除文件夹" + (subCount > 0 ? "及子文件夹" : "") + "。"
+                            text: subCount > 0
+                                ? qsTr("• 删除素材：当前文件夹内暂无素材，将直接删除文件夹及子文件夹。")
+                                : qsTr("• 删除素材：当前文件夹内暂无素材，将直接删除文件夹。")
                         })
                     }
                     if (relocateCount > 0) {
                         list.push({
-                            text: "• 若选择删除素材：其中 " + relocateCount + " 项物理驻留于本目录的共享原图将先迁往「"
-                                + (relocateTarget.length > 0 ? relocateTarget : "其他引用文件夹")
-                                + "」，非受管私有文件将保留不删。"
+                            text: qsTr("• 若选择删除素材：其中 %n 项物理驻留于本目录的共享原图将先迁往「%1」，非受管私有文件将保留不删。", "", relocateCount)
+                                .arg(String(relocateTarget.length > 0 ? relocateTarget : qsTr("其他引用文件夹")))
                         })
                     }
                     return list
                 }
                 cancelOnLeft: true
-                cancelText: "取消"
-                secondaryText: "保留素材"
+                cancelText: qsTr("取消")
+                secondaryText: qsTr("保留素材")
                 secondaryVariant: "default"
-                confirmText: "删除素材"
+                confirmText: qsTr("删除素材")
                 confirmVariant: "danger"
                 onClosed: host.folderDeleteChoiceOpen = false
                 onSecondaryClicked: {
@@ -287,26 +295,29 @@ Item {
                 readonly property bool isNas: LibraryController.libraryKind === "nas_shared" || SyncController.isNasShared
 
                 open: folderDeleteLoader.shown
-                title: "删除文件夹及素材"
-                warningTitle: "删除「" + fname + "」" + (subCount > 0 ? ("（含 " + subCount + " 个子文件夹）") : "")
+                title: qsTr("删除文件夹及素材")
+                warningTitle: subCount > 0
+                    ? qsTr("删除「%1」（含 %n 个子文件夹）", "", subCount).arg(String(fname))
+                    : qsTr("删除「%1」").arg(String(fname))
                 bullets: {
                     const list = [
                         {
-                            text: "• 仅在此文件夹的 " + exclCount + " 项素材：原文件移入" + (isNas ? " NAS 回收隔离区" : "系统回收站") + "。",
+                            text: isNas
+                                ? qsTr("• 仅在此文件夹的 %n 项素材：原文件移入 NAS 回收隔离区。", "", exclCount)
+                                : qsTr("• 仅在此文件夹的 %n 项素材：原文件移入系统回收站。", "", exclCount),
                             danger: true
                         },
-                        { text: "• 同时在其他文件夹的 " + sharedCount + " 项素材：保留在其他文件夹中。" }
+                        { text: qsTr("• 同时在其他文件夹的 %n 项素材：保留在其他文件夹中。", "", sharedCount) }
                     ]
                     if (relocateCount > 0) {
                         list.push({
-                            text: "• 其中 " + relocateCount + " 项物理驻留于本目录的共享原图将先迁往「"
-                                + (relocateTarget.length > 0 ? relocateTarget : "其他引用文件夹")
-                                + "」，非受管私有文件将保留不删。"
+                            text: qsTr("• 其中 %n 项物理驻留于本目录的共享原图将先迁往「%1」，非受管私有文件将保留不删。", "", relocateCount)
+                                .arg(String(relocateTarget.length > 0 ? relocateTarget : qsTr("其他引用文件夹")))
                         })
                     }
                     return list
                 }
-                confirmText: exclCount > 0 ? "确认删除" : "删除文件夹"
+                confirmText: exclCount > 0 ? qsTr("确认删除") : qsTr("删除文件夹")
                 onClosed: host.folderDeleteConfirmOpen = false
                 onPrimaryClicked: {
                     const target = fid
@@ -331,22 +342,22 @@ Item {
                 readonly property int uncatCount: Number(host.folderDissolvePlan.uncategorizedAssetCount || 0)
 
                 open: folderDissolveLoader.shown
-                title: "解散文件夹"
-                warningTitle: "解散「" + fname + "」"
+                title: qsTr("解散文件夹")
+                warningTitle: qsTr("解散「%1」").arg(String(fname))
                 bullets: [
                     {
                         text: pname.length > 0
-                            ? ("• " + childCount + " 个子文件夹与 " + assetCount + " 项素材将移至「" + pname + "」。")
-                            : ("• " + childCount + " 个子文件夹将移至根目录，" + uncatCount + " 项素材移至「未分类」。"),
+                            ? qsTr("• %n 个子文件夹与 %1 项素材将移至「%2」。", "", childCount).arg(String(assetCount)).arg(String(pname))
+                            : qsTr("• %n 个子文件夹将移至根目录，%1 项素材移至「未分类」。", "", childCount).arg(String(uncatCount)),
                         danger: true
                     },
                     {
                         text: (LibraryController.libraryKind === "indexed" || LibraryController.libraryKind === "nas_shared")
-                            ? "• 同步将子目录与受管原图移至上级磁盘目录，仅在原目录彻底为空时删除（保留非受管私有文件）。"
-                            : "• 仅移除文件夹层级，不会删除原图文件。"
+                            ? qsTr("• 同步将子目录与受管原图移至上级磁盘目录，仅在原目录彻底为空时删除（保留非受管私有文件）。")
+                            : qsTr("• 仅移除文件夹层级，不会删除原图文件。")
                     }
                 ]
-                confirmText: "确认解散"
+                confirmText: qsTr("确认解散")
                 onClosed: host.folderDissolveConfirmOpen = false
                 onPrimaryClicked: {
                     const target = fid
