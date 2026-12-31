@@ -41,7 +41,7 @@ extern "C" MiaoFfiResult miaopic_update_download_verified_async(
 namespace miaopic {
 
 namespace {
-constexpr const char* kGithubRepoSlug = "LLLEIHH/MiaoPic";
+constexpr const char* kGithubRepoSlug = "josephxie1/MiaoPic";
 
 enum class AuthenticodeStatus {
     ValidSigned,

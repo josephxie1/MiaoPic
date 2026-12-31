@@ -16,7 +16,7 @@ use crate::error::MiaoFfiResult;
 use crate::ffi_util::json_ok;
 use crate::runtime::MiaoFfiEventCallback;
 
-pub const DEFAULT_GITHUB_REPO: &str = "LLLEIHH/MiaoPic";
+pub const DEFAULT_GITHUB_REPO: &str = "josephxie1/MiaoPic";
 
 /// 内置可信国内 GitHub 镜像加速节点（仅 HTTPS，按稳定性顺序自动回退）。
 pub const CHINA_GITHUB_MIRRORS: &[&str] = &[
